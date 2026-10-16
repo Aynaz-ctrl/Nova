@@ -18,10 +18,10 @@
   }
 
   .sidebar.is-open { transform: translateX(0); }
-  .sidebar .brand { display: block !important; margin: 0 14px 32px !important; }
-  .sidebar nav { height: auto !important; display: grid !important; grid-template-columns: 1fr !important; gap: 7px !important; }
-  .sidebar nav a { display: flex !important; justify-content: flex-start; align-items: center; gap: 13px; min-height: 48px; padding: 12px 14px !important; border-radius: 13px; font-size: .92rem !important; text-align: right; }
-  .sidebar nav a b { width: 24px !important; font-size: 1.2rem !important; line-height: 1; }
+  .sidebar .brand { display: block !important; margin: 0 12px 28px !important; font-size: 1.15rem !important; }
+  .sidebar nav { height: auto !important; display: grid !important; grid-template-columns: 1fr !important; gap: 6px !important; }
+  .sidebar nav a { display: flex !important; justify-content: flex-start; align-items: center; gap: 11px; min-height: 46px; padding: 11px 12px !important; border-radius: 12px; font-size: .86rem !important; text-align: right; }
+  .sidebar nav a b { width: 22px !important; font-size: 1.05rem !important; line-height: 1; }
 
   .mobile-nav-backdrop {
     position: fixed;

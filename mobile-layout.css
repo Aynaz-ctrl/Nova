@@ -2,8 +2,8 @@
   html { -webkit-text-size-adjust: 100%; }
   body { font-size: 14px; }
 
-  h1 { font-size: clamp(1.8rem, 8vw, 2.2rem) !important; line-height: 1.35 !important; }
-  h2 { line-height: 1.45; }
+  h1 { font-size: clamp(1.7rem, 7vw, 2.1rem) !important; line-height: 1.35 !important; }
+  h2 { font-size: 1.2rem !important; line-height: 1.45; }
   .title > span, .profile-title > span, .challenge-title > span, .quiz-title > span, .progress-title > span, .chat-title > span, .best-title > span { font-size: .84rem !important; line-height: 1.9; }
   .title p, .profile-title p, .challenge-title p, .quiz-title p, .progress-title p, .chat-title p, .best-title p { font-size: .78rem !important; }
 
@@ -14,6 +14,10 @@
 
   .lesson-row, .challenge-card, .quiz-card { font-size: .84rem !important; }
   .lesson-row { min-height: 48px; }
+  .lesson-header .back, .lesson-header p { font-size: .78rem !important; }
+  .lesson-intro, .lesson-points ul { font-size: .9rem !important; line-height: 1.95 !important; }
+  .lesson-actions { gap: 10px !important; margin-top: 26px !important; }
+  .mark-done, .next-part { min-height: 50px; font-size: .82rem !important; }
   .leaderboard { gap: 10px !important; }
   .leader-card { min-height: 226px !important; }
   .stats span { font-size: .56rem !important; }

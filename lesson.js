@@ -15,11 +15,14 @@ document.title = `${lessonTitle} | AyNova AI`;
 document.querySelector('#chapter-name').textContent = `فصل ${chapterId.toLocaleString('fa-IR')}: ${chapterTitles[chapterId]}`;
 document.querySelector('#lesson-title').textContent = lessonTitle;
 
-const saved = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
-if (saved[lessonId]) {
+function showDoneState() {
   markDone.textContent = 'انجام شد ✓';
   markDone.classList.add('done');
+  markDone.setAttribute('aria-pressed', 'true');
 }
+
+const saved = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
+if (saved[lessonId]) showDoneState();
 
 const nextId = lessonNumber < lessons[chapterId].length ? `${chapterId}-${lessonNumber + 1}` : null;
 if (nextId) {
@@ -33,6 +36,5 @@ markDone.addEventListener('click', () => {
   const current = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
   current[lessonId] = true;
   localStorage.setItem('aynovaLessons', JSON.stringify(current));
-  markDone.textContent = 'انجام شد ✓';
-  markDone.classList.add('done');
+  showDoneState();
 });
