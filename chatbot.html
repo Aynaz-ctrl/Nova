@@ -7,12 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="chatbot.css?v=7" />
+    <link rel="stylesheet" href="chatbot.css?v=8" />
     <link rel="stylesheet" href="mobile-nav.css?v=3" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="session.js?v=2" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
-    <script src="chatbot.js?v=2" defer></script>
+    <script src="chatbot.js?v=3" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -26,7 +26,7 @@
       <section class="chat-card" aria-label="گفت‌وگو با نوا">
         <div class="welcome-message"><strong>سلام <span id="student-name">دوست من</span>!</strong><p>من نوا هستم. می‌توانم در مسیر یادگیری هوش مصنوعی کنارت باشم.</p></div>
         <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
-        <form class="chat-form" id="chat-form"><label class="sr-only" for="chat-input">پیامت را بنویس</label><input id="chat-input" autocomplete="off" placeholder="سوالت را اینجا بنویس..." /><button type="submit">ارسال</button></form>
+        <form class="chat-form" id="chat-form"><label class="sr-only" for="chat-input">پیامت را بنویس</label><input id="chat-input" autocomplete="off" placeholder="سوالت را اینجا بنویس..." /><button class="voice-input" id="voice-input" type="button" aria-label="گفتن پیام با صدا" title="گفتن پیام با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v5a3.5 3.5 0 0 0 3.5 3.5Z"/><path d="M18 10.5a6 6 0 0 1-12 0M12 16.5v4M8.5 20.5h7"/></svg></button><button type="submit">ارسال</button></form>
       </section>
     </main>
   </body>
