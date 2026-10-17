@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const filePath = path.join(__dirname, 'data', 'database.json');
+const dataDirectory = process.env.DATA_DIR || path.join(__dirname, 'data');
+const filePath = path.join(dataDirectory, 'database.json');
 
 function read() {
   if (!fs.existsSync(filePath)) {

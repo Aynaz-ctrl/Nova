@@ -76,6 +76,11 @@ const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
 
   try {
+    if (request.method === 'GET' && url.pathname === '/health') {
+      sendJson(response, 200, { status: 'ok' });
+      return;
+    }
+
     if (request.method === 'POST' && url.pathname === '/api/learners') {
       const body = await readBody(request);
       const learner = upsertLearner(learnerId(body.learnerId), typeof body.name === 'string' ? body.name.trim().slice(0, 50) : '');
@@ -129,3 +134,10 @@ const server = http.createServer(async (request, response) => {
 server.listen(port, () => {
   console.log(`AyNova is running on port ${port}`);
 });
+
+function shutdown() {
+  server.close(() => process.exit(0));
+}
+
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
