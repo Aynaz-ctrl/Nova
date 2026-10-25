@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addMessage, getLearner, saveProgress, upsertLearner } = require('./database');
+const { addMessage, addQuestion, getLearner, saveProgress, upsertLearner } = require('./database');
 const { generateReply } = require('./ai-client');
 
 const port = Number(process.env.PORT) || 3000;
@@ -78,6 +78,21 @@ const server = http.createServer(async (request, response) => {
   try {
     if (request.method === 'GET' && url.pathname === '/health') {
       sendJson(response, 200, { status: 'ok' });
+      return;
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/questions') {
+      const body = await readBody(request);
+      const firstName = typeof body.firstName === 'string' ? body.firstName.trim().slice(0, 50) : '';
+      const lastName = typeof body.lastName === 'string' ? body.lastName.trim().slice(0, 50) : '';
+      const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+      const question = typeof body.question === 'string' ? body.question.trim().slice(0, maxMessageLength) : '';
+      if (!firstName || !lastName || !/^09\d{9}$/.test(phone) || !question) {
+        sendJson(response, 400, { error: 'اطلاعات سؤال کامل یا معتبر نیست.' });
+        return;
+      }
+      addQuestion({ id: randomUUID(), firstName, lastName, phone, question });
+      sendJson(response, 201, { saved: true });
       return;
     }
 

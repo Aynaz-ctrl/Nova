@@ -59,4 +59,12 @@ function addMessage(id, role, text) {
   write(database);
 }
 
-module.exports = { addMessage, getLearner, saveProgress, upsertLearner };
+function addQuestion(question) {
+  const database = read();
+  database.questions = database.questions || [];
+  database.questions.push({ ...question, createdAt: new Date().toISOString() });
+  database.questions = database.questions.slice(-1000);
+  write(database);
+}
+
+module.exports = { addMessage, addQuestion, getLearner, saveProgress, upsertLearner };

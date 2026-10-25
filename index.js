@@ -18,7 +18,7 @@ function showNotice(message, isError) {
   questionNotice.focus();
 }
 
-questionForm.addEventListener('submit', (event) => {
+questionForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const firstName = document.querySelector('#question-first-name').value.trim();
   const lastName = document.querySelector('#question-last-name').value.trim();
@@ -35,5 +35,16 @@ questionForm.addEventListener('submit', (event) => {
     return;
   }
 
-  showNotice('اطلاعات کامل است. برای ارسال واقعی سؤال، فعلاً از یکی از راه‌های ارتباطی آی‌نوا استفاده کنید.', false);
+  try {
+    const response = await fetch('/api/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ firstName, lastName, phone, question })
+    });
+    if (!response.ok) throw new Error();
+    questionForm.reset();
+    showNotice('سؤال شما ثبت شد. به‌زودی با شما تماس می‌گیریم.', false);
+  } catch {
+    showNotice('ثبت سؤال انجام نشد. لطفاً دوباره تلاش کنید.', true);
+  }
 });
