@@ -35,12 +35,15 @@ function localProgress() {
 
 function applyServerLearner(learner) {
   const profile = learner.profile || {};
-  if (!localStorage.getItem('aynovaFirstName') && profile.firstName) localStorage.setItem('aynovaFirstName', profile.firstName);
-  if (!localStorage.getItem('aynovaLastName') && profile.lastName) localStorage.setItem('aynovaLastName', profile.lastName);
-  if (!localStorage.getItem('aynovaAge') && profile.age) localStorage.setItem('aynovaAge', profile.age);
-  if (!localStorage.getItem('aynovaParentPhone') && profile.parentPhone) localStorage.setItem('aynovaParentPhone', profile.parentPhone);
-  if (!localStorage.getItem('aynovaGender') && profile.gender) localStorage.setItem('aynovaGender', profile.gender);
-  if (!localStorage.getItem('aynovaLessons') && learner.lessons) localStorage.setItem('aynovaLessons', JSON.stringify(learner.lessons));
+  if (profile.firstName) localStorage.setItem('aynovaFirstName', profile.firstName);
+  if (profile.lastName) localStorage.setItem('aynovaLastName', profile.lastName);
+  if (profile.age) localStorage.setItem('aynovaAge', profile.age);
+  if (profile.parentPhone) localStorage.setItem('aynovaParentPhone', profile.parentPhone);
+  if (profile.gender) localStorage.setItem('aynovaGender', profile.gender);
+  if (learner.character?.gender) localStorage.setItem('aynovaCharacter', learner.character.gender);
+  localStorage.setItem('aynovaLessons', JSON.stringify(learner.lessons || {}));
+  Object.entries(learner.quizzes || {}).forEach(([id, result]) => localStorage.setItem(`aynovaQuiz${id}`, JSON.stringify(result)));
+  Object.entries(learner.challenges || {}).forEach(([id, result]) => localStorage.setItem(`aynovaChallenge${id}`, JSON.stringify(result)));
 }
 
 async function saveLearnerData() {
@@ -64,16 +67,25 @@ async function saveLearnerData() {
 
 async function startLearnerSync() {
   try {
+    const learnerId = localStorage.getItem('aynovaLearnerId');
+    if (learnerId) {
+      const response = await fetch(`/api/learners/${learnerId}/progress`);
+      if (response.ok) {
+        const data = await response.json();
+        applyServerLearner(data.learner);
+        return;
+      }
+    }
+
     const profile = localProfile();
     const response = await fetch('/api/learners', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ learnerId: localStorage.getItem('aynovaLearnerId'), name: profile.firstName, profile })
+      body: JSON.stringify({ name: profile.firstName, profile })
     });
     if (!response.ok) return;
     const data = await response.json();
     localStorage.setItem('aynovaLearnerId', data.learner.id);
-    applyServerLearner(data.learner);
     await saveLearnerData();
   } catch {
     return;

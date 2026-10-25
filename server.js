@@ -55,6 +55,10 @@ function publicLearner(learner) {
   return { id: learner.id, name: learner.name, profile: learner.profile || {}, character: learner.character || null, lessons: learner.lessons, quizzes: learner.quizzes, challenges: learner.challenges, updatedAt: learner.updatedAt };
 }
 
+function learnerProgress(learner) {
+  return { id: learner.id, name: learner.name, profile: { firstName: learner.profile?.firstName || learner.name, gender: learner.profile?.gender || '' }, lessons: learner.lessons || {}, quizzes: learner.quizzes || {}, challenges: learner.challenges || {}, updatedAt: learner.updatedAt };
+}
+
 function serveStatic(request, response) {
   const requestPath = new URL(request.url, `http://${request.headers.host}`).pathname;
   const fileName = requestPath === '/' ? 'index.html' : decodeURIComponent(requestPath).replace(/^\/+/, '');
@@ -114,6 +118,15 @@ const server = http.createServer(async (request, response) => {
     }
 
     const progressMatch = url.pathname.match(/^\/api\/learners\/([a-zA-Z0-9-]{10,80})\/progress$/);
+    if (request.method === 'GET' && progressMatch) {
+      const learner = getLearner(progressMatch[1]);
+      if (!learner) {
+        sendJson(response, 404, { error: 'پروفایل پیدا نشد.' });
+        return;
+      }
+      sendJson(response, 200, { learner: learnerProgress(learner) });
+      return;
+    }
     if (request.method === 'PUT' && progressMatch) {
       const body = await readBody(request);
       const learner = saveProgress(progressMatch[1], body);

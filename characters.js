@@ -6,7 +6,7 @@ if (!requiredProfileFields.every((field) => localStorage.getItem(field))) {
   window.location.replace('signup.html');
 }
 
-characterForm.addEventListener('submit', (event) => {
+characterForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const selectedCharacter = document.querySelector('input[name="character"]:checked');
 
@@ -18,5 +18,6 @@ characterForm.addEventListener('submit', (event) => {
 
   characterError.hidden = true;
   localStorage.setItem('aynovaCharacter', selectedCharacter.value);
+  await window.aynovaSync?.save();
   window.location.href = characterForm.action;
 });
