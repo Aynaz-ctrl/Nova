@@ -39,12 +39,29 @@ function saveProgress(id, progress) {
   const database = read();
   const learner = database.learners[id];
   if (!learner) return null;
+  const timestamp = new Date().toISOString();
+  learner.lessons = learner.lessons || {};
+  learner.quizzes = learner.quizzes || {};
+  learner.challenges = learner.challenges || {};
+  learner.activity = learner.activity || [];
+
+  Object.entries(progress.lessons || {}).forEach(([lessonId, complete]) => {
+    if (complete && !learner.lessons[lessonId]) learner.activity.push({ type: 'lesson', points: 10, createdAt: timestamp });
+  });
+  Object.entries(progress.quizzes || {}).forEach(([quizId, result]) => {
+    if (result?.score && learner.quizzes[quizId]?.score !== result.score) learner.activity.push({ type: 'quiz', points: result.score, createdAt: timestamp });
+  });
+  Object.entries(progress.challenges || {}).forEach(([challengeId, result]) => {
+    if (result?.score && learner.challenges[challengeId]?.score !== result.score) learner.activity.push({ type: 'challenge', points: result.score, createdAt: timestamp });
+  });
+
   learner.lessons = progress.lessons || learner.lessons;
   learner.quizzes = progress.quizzes || learner.quizzes;
   learner.challenges = progress.challenges || learner.challenges;
   learner.profile = { ...learner.profile, ...(progress.profile || {}) };
   if (progress.character) learner.character = progress.character;
-  learner.updatedAt = new Date().toISOString();
+  learner.activity = learner.activity.slice(-1000);
+  learner.updatedAt = timestamp;
   write(database);
   return learner;
 }
@@ -67,4 +84,27 @@ function addQuestion(question) {
   write(database);
 }
 
-module.exports = { addMessage, addQuestion, getLearner, saveProgress, upsertLearner };
+function weeklyLeaders() {
+  const database = read();
+  const start = new Date();
+  start.setUTCHours(0, 0, 0, 0);
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+
+  return Object.values(database.learners)
+    .map((learner) => {
+      const activity = (learner.activity || []).filter((item) => new Date(item.createdAt) >= start);
+      const totals = activity.reduce((result, item) => {
+        result.points += item.points || 0;
+        if (item.type === 'lesson') result.lessons += 1;
+        if (item.type === 'quiz') result.quizzes += 1;
+        if (item.type === 'challenge') result.challenges += 1;
+        return result;
+      }, { points: 0, lessons: 0, quizzes: 0, challenges: 0 });
+      return { firstName: learner.profile?.firstName || learner.name, lastName: learner.profile?.lastName || '', gender: learner.profile?.gender || learner.character?.gender || 'girl', ...totals };
+    })
+    .filter((learner) => learner.points > 0)
+    .sort((first, second) => second.points - first.points || second.lessons - first.lessons || second.quizzes - first.quizzes)
+    .slice(0, 20);
+}
+
+module.exports = { addMessage, addQuestion, getLearner, saveProgress, upsertLearner, weeklyLeaders };

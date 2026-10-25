@@ -1,8 +1,8 @@
 const chapters = [
-  { id: 1, lessons: 4, title: 'فصل ۱: آشنایی با دنیای هوش مصنوعی' },
-  { id: 2, lessons: 3, title: 'فصل ۲: آشنایی با ابزارهای هوش مصنوعی' },
-  { id: 3, lessons: 3, title: 'فصل ۳: هنر Prompt نویسی' },
-  { id: 4, lessons: 3, title: 'فصل ۴: ساختن با AI' }
+  { id: 1, lessons: 3, title: 'فصل ۱: آشنایی با دنیای هوش مصنوعی' },
+  { id: 2, lessons: 3, title: 'فصل ۲: جیمیل و ورود' },
+  { id: 3, lessons: 4, title: 'فصل ۳: هنر Prompt نویسی' },
+  { id: 4, lessons: 4, title: 'فصل ۴: معرفی ابزارهای AI' }
 ];
 const savedLessons = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
 const name = localStorage.getItem('aynovaFirstName') || 'تو';

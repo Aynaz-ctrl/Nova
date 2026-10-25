@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addMessage, addQuestion, getLearner, saveProgress, upsertLearner } = require('./database');
+const { addMessage, addQuestion, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 
 const port = Number(process.env.PORT) || 3000;
@@ -78,6 +78,11 @@ const server = http.createServer(async (request, response) => {
   try {
     if (request.method === 'GET' && url.pathname === '/health') {
       sendJson(response, 200, { status: 'ok' });
+      return;
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/leaderboard') {
+      sendJson(response, 200, { leaders: weeklyLeaders() });
       return;
     }
 
