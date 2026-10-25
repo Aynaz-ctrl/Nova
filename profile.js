@@ -77,6 +77,7 @@ function renderPicker(gender) {
         ? { id: character.id, gender, source: 'initial' }
         : { id: character.id, gender, image: character.image, position: character.position };
       localStorage.setItem('aynovaCharacterSelection', JSON.stringify(selection));
+      window.aynovaSync?.save();
       applySelection(selection);
       pickerNotice.textContent = `کاراکتر ${character.label} انتخاب شد.`;
       pickerNotice.hidden = false;
@@ -116,6 +117,7 @@ form.addEventListener('submit', (event) => {
   localStorage.setItem('aynovaLastName', fields.lastName.value.trim());
   localStorage.setItem('aynovaAge', fields.age.value);
   localStorage.setItem('aynovaParentPhone', fields.phone.value.trim());
+  window.aynovaSync?.save();
   document.querySelector('#saved-message').hidden = false;
   editableFields.forEach((field) => { field.disabled = true; });
   document.querySelector('#start-edit').hidden = false;

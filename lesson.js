@@ -36,5 +36,6 @@ markDone.addEventListener('click', () => {
   const current = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
   current[lessonId] = true;
   localStorage.setItem('aynovaLessons', JSON.stringify(current));
+  window.aynovaSync?.save();
   showDoneState();
 });

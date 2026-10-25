@@ -38,5 +38,6 @@ if (challenges[selectedId]) {
     result.hidden = false;
     result.innerHTML = `<strong>امتیاز تو: ${score.toLocaleString('fa-IR')} از ۱۰</strong><p>ارزیابی آزمایشی ثبت شد. پاسخ دقیق‌تر و با جزئیات بیشتر، امتیاز بالاتری می‌گیرد.</p>`;
     localStorage.setItem(`aynovaChallenge${selectedId}`, JSON.stringify({ answer, score }));
+    window.aynovaSync?.save();
   });
 }

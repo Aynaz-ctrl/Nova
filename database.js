@@ -23,10 +23,12 @@ function getLearner(id) {
   return database.learners[id] || null;
 }
 
-function upsertLearner(id, name) {
+function upsertLearner(id, name, profile = {}, character = null) {
   const database = read();
-  const learner = database.learners[id] || { id, name: 'دوست من', lessons: {}, quizzes: {}, challenges: {}, messages: [], createdAt: new Date().toISOString() };
+  const learner = database.learners[id] || { id, name: 'دوست من', profile: {}, character: null, lessons: {}, quizzes: {}, challenges: {}, messages: [], createdAt: new Date().toISOString() };
   learner.name = name || learner.name;
+  learner.profile = { ...learner.profile, ...profile };
+  if (character) learner.character = character;
   learner.updatedAt = new Date().toISOString();
   database.learners[id] = learner;
   write(database);
@@ -40,6 +42,8 @@ function saveProgress(id, progress) {
   learner.lessons = progress.lessons || learner.lessons;
   learner.quizzes = progress.quizzes || learner.quizzes;
   learner.challenges = progress.challenges || learner.challenges;
+  learner.profile = { ...learner.profile, ...(progress.profile || {}) };
+  if (progress.character) learner.character = progress.character;
   learner.updatedAt = new Date().toISOString();
   write(database);
   return learner;

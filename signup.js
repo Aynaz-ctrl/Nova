@@ -6,7 +6,7 @@ function toEnglishDigits(value) {
   return value.replace(/[۰-۹]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit));
 }
 
-signupForm.addEventListener('submit', (event) => {
+signupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const firstName = document.querySelector('#first-name').value.trim();
   const lastName = document.querySelector('#last-name').value.trim();
@@ -38,5 +38,20 @@ signupForm.addEventListener('submit', (event) => {
   localStorage.removeItem('aynovaFullAccess');
   localStorage.removeItem('aynovaLessons');
   sessionStorage.setItem('aynovaSessionStarted', 'true');
+  try {
+    const response = await fetch('/api/learners', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: firstName,
+        profile: { firstName, lastName, age, parentPhone: phoneDigits, gender: gender.value },
+        character: { gender: gender.value }
+      })
+    });
+    if (response.ok) {
+      const data = await response.json();
+      localStorage.setItem('aynovaLearnerId', data.learner.id);
+    }
+  } catch {}
   window.location.href = signupForm.action;
 });

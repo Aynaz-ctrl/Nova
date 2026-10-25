@@ -52,7 +52,7 @@ function learnerId(value) {
 }
 
 function publicLearner(learner) {
-  return { id: learner.id, name: learner.name, lessons: learner.lessons, quizzes: learner.quizzes, challenges: learner.challenges, updatedAt: learner.updatedAt };
+  return { id: learner.id, name: learner.name, profile: learner.profile || {}, character: learner.character || null, lessons: learner.lessons, quizzes: learner.quizzes, challenges: learner.challenges, updatedAt: learner.updatedAt };
 }
 
 function serveStatic(request, response) {
@@ -83,7 +83,12 @@ const server = http.createServer(async (request, response) => {
 
     if (request.method === 'POST' && url.pathname === '/api/learners') {
       const body = await readBody(request);
-      const learner = upsertLearner(learnerId(body.learnerId), typeof body.name === 'string' ? body.name.trim().slice(0, 50) : '');
+      const learner = upsertLearner(
+        learnerId(body.learnerId),
+        typeof body.name === 'string' ? body.name.trim().slice(0, 50) : '',
+        body.profile && typeof body.profile === 'object' ? body.profile : {},
+        body.character && typeof body.character === 'object' ? body.character : null
+      );
       sendJson(response, 201, { learner: publicLearner(learner) });
       return;
     }

@@ -30,6 +30,7 @@ function showQuiz(id) {
     result.hidden = false;
     result.innerHTML = `<strong>${correct ? 'آفرین! پاسخ درست بود.' : 'تلاش خوبی بود؛ یکبار دیگر درس را مرور کن.'}</strong><p>امتیاز این آزمون: ${correct ? '۱۰' : '۵'} از ۱۰</p>`;
     localStorage.setItem(`aynovaQuiz${id}`, JSON.stringify({ correct, score: correct ? 10 : 5 }));
+    window.aynovaSync?.save();
   });
 }
 
