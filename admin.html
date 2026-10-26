@@ -7,16 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="admin.css?v=1" />
-    <script src="admin.js?v=1" defer></script>
+    <link rel="stylesheet" href="admin.css?v=2" />
+    <script src="admin.js?v=2" defer></script>
   </head>
   <body>
     <main class="admin-page">
-      <section class="login-card" id="login-card">
-        <p>پنل خصوصی</p><h1>مدیریت آی‌نوا</h1><span>برای مشاهدهٔ اطلاعات دانش‌آموزان وارد شوید.</span>
-        <form id="login-form"><label for="admin-password">رمز مدیریت</label><input id="admin-password" type="password" autocomplete="current-password" required /><p id="login-error" role="alert" hidden></p><button type="submit">ورود به پنل</button></form>
-      </section>
-      <section class="dashboard" id="dashboard" hidden>
+      <section class="dashboard" id="dashboard">
         <header><div><p>پنل خصوصی</p><h1>مدیریت آی‌نوا</h1><span id="updated-at">اطلاعات ثبت‌شدهٔ دانش‌آموزان و سؤال‌ها</span></div><button id="logout" type="button">خروج</button></header>
         <section class="summary" aria-label="خلاصه"><article><span>دانش‌آموز</span><strong id="learner-count">۰</strong></article><article><span>سؤال ثبت‌شده</span><strong id="question-count">۰</strong></article></section>
         <section class="panel"><div class="panel-title"><h2>دانش‌آموزان</h2><input id="learner-search" type="search" placeholder="جست‌وجوی نام یا شماره" /></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>شمارهٔ والد</th><th>سن</th><th>درس</th><th>آزمون</th><th>چالش</th><th>آخرین فعالیت</th></tr></thead><tbody id="learners"></tbody></table></div></section>
