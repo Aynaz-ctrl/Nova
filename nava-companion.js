@@ -1,44 +1,38 @@
 (() => {
   const activities = [
-    { name: 'دانشمند کوچک', tile: 0, prop: 'brain', message: 'نوا دارد ایده‌های تازه پیدا می‌کند.' },
-    { name: 'کار با لپ‌تاپ', tile: 1, prop: 'laptop', message: 'نوا مشغول کار با لپ‌تاپ است.' },
-    { name: 'کتاب‌خوانی', tile: 2, prop: 'book', message: 'نوا روی صندلی نشسته و کتاب می‌خواند.' },
-    { name: 'ساختن و تعمیر', tile: 3, prop: 'tools', message: 'نوا دارد یک چیز تازه می‌سازد.' },
-    { name: 'کشف فضا', tile: 4, prop: 'space', message: 'نوا در حال کشف کهکشان‌هاست.' },
-    { name: 'نقاشی', tile: 5, prop: 'painting', message: 'نوا دارد نقاشی می‌کشد.' },
-    { name: 'آب دادن به گل‌ها', tile: 6, prop: 'plant', message: 'نوا به گل‌ها آب می‌دهد.' },
-    { name: 'آهنگ خواندن', tile: 7, prop: 'music', message: 'نوا دارد آهنگ می‌خواند.' },
-    { name: 'ورزش', tile: 8, prop: 'exercise', message: 'نوا دارد ورزش می‌کند.' },
-    { name: 'آموزش دادن', tile: 9, prop: 'teaching', message: 'نوا دارد چیزهای جالب یاد می‌دهد.' }
+    ['لپ‌تاپ', 'laptop', 'نوا پشت میز مشغول کار است.'],
+    ['کتاب‌خوانی', 'book', 'نوا روی صندلی نشسته و کتاب می‌خواند.'],
+    ['ورزش روی تردمیل', 'treadmill', 'نوا دارد روی تردمیل ورزش می‌کند.'],
+    ['وزنه‌زدن', 'weights', 'نوا دارد تمرین قدرتی انجام می‌دهد.'],
+    ['نقاشی', 'painting', 'نوا دارد با قلم‌مو نقاشی می‌کشد.'],
+    ['آب دادن به گل‌ها', 'garden', 'نوا از گل‌ها و سبزه‌ها مراقبت می‌کند.'],
+    ['چای خوردن', 'tea', 'نوا نشسته و یک فنجان چای می‌نوشد.'],
+    ['مدیتیشن', 'meditation', 'نوا چند دقیقه آرام مدیتیشن می‌کند.'],
+    ['خواب', 'bed', 'نوا در تختش خوابیده است.'],
+    ['آهنگ خواندن', 'music', 'نوا دارد آهنگ می‌خواند.']
   ];
   const places = ['top', 'bottom', 'courses', 'side'];
   const hour = new Date().getHours();
-  const activity = activities[Math.floor(Math.random() * activities.length)];
-  const sleep = hour >= 22 || hour < 7;
+  const activity = hour >= 22 || hour < 7 ? activities[8] : activities[Math.floor(Math.random() * activities.length)];
   const place = places[Math.floor(Math.random() * places.length)];
   const companion = document.createElement('aside');
-  companion.className = `nava-companion place-${place} ${sleep ? 'is-sleeping' : ''}`;
-  companion.dataset.tile = activity.tile;
-  companion.dataset.activity = activity.prop;
-  companion.setAttribute('aria-label', `نوا؛ ${activity.name}`);
-  companion.innerHTML = `<div class="nava-bubble">${sleep ? 'شب بخیر! نوا کمی خوابیده است.' : activity.message}</div><div class="nava-robot" role="button" tabindex="0" aria-label="گفت‌وگو با نوا"><div class="nava-sprite" role="img" aria-label="نوا در حال ${activity.name}"></div><span class="nava-zzz" aria-hidden="true">Z<span>z</span><i>z</i></span></div>`;
+  companion.className = `nava-companion place-${place} scene-${activity[1]}`;
+  companion.setAttribute('aria-label', `نوا؛ ${activity[0]}`);
+  companion.innerHTML = `<div class="nava-bubble">${activity[2]}</div><div class="nava-scene"><div class="nava-desk"><span class="nava-screen"></span><span class="nava-keyboard"></span></div><div class="nava-chair"></div><div class="nava-book-prop"><i></i><i></i></div><div class="nava-treadmill"><span></span></div><div class="nava-weights"><i></i><i></i></div><div class="nava-easel"><span></span></div><div class="nava-palette"><i></i><i></i><i></i></div><div class="nava-garden"><i></i><i></i><i></i><span></span></div><div class="nava-watering"><span></span></div><div class="nava-table"><span></span></div><div class="nava-cup"></div><div class="nava-bed"><span></span></div><div class="nava-music"><i></i><i></i><i></i></div><div class="nava-robot" role="button" tabindex="0" aria-label="گفت‌وگو با نوا"><img class="nava-cutout" src="assets/nava-robot-cutout.png" alt="ربات نوا" /><span class="nava-zzz" aria-hidden="true">Z<span>z</span><i>z</i></span></div></div>`;
   document.body.append(companion);
   const robot = companion.querySelector('.nava-robot');
   const toggle = () => companion.classList.toggle('is-talking');
   robot.addEventListener('click', toggle);
   robot.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      toggle();
-    }
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
   });
   const anchor = () => {
     if (place !== 'courses') return;
     const courses = document.querySelector('.courses');
     if (!courses) return;
     const box = courses.getBoundingClientRect();
-    companion.style.top = `${Math.max(82, box.top - 112)}px`;
-    companion.style.right = `${Math.max(12, window.innerWidth - box.right + 24)}px`;
+    companion.style.top = `${Math.max(82, box.top - 145)}px`;
+    companion.style.right = `${Math.max(12, window.innerWidth - box.right + 16)}px`;
   };
   anchor();
   window.addEventListener('resize', anchor);
