@@ -1,13 +1,32 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
-const { addMessage, addQuestion, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
+const { randomBytes, randomUUID, timingSafeEqual } = require('node:crypto');
+const { addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 
 const port = Number(process.env.PORT) || 3000;
 const publicDirectory = __dirname;
 const maxMessageLength = 600;
+const adminPassword = process.env.ADMIN_PASSWORD || '';
+const adminSessions = new Map();
+
+function parseCookies(request) {
+  return Object.fromEntries((request.headers.cookie || '').split(';').map((item) => item.trim().split('=').map(decodeURIComponent)).filter(([key]) => key));
+}
+
+function isAdmin(request) {
+  const session = adminSessions.get(parseCookies(request).aynovaAdminSession);
+  if (!session || session.expiresAt < Date.now()) return false;
+  return true;
+}
+
+function passwordsMatch(value) {
+  if (!adminPassword || typeof value !== 'string') return false;
+  const submitted = Buffer.from(value);
+  const expected = Buffer.from(adminPassword);
+  return submitted.length === expected.length && timingSafeEqual(submitted, expected);
+}
 
 function replyFor(message, name) {
   const text = message.trim().toLowerCase();
@@ -82,6 +101,35 @@ const server = http.createServer(async (request, response) => {
   try {
     if (request.method === 'GET' && url.pathname === '/health') {
       sendJson(response, 200, { status: 'ok' });
+      return;
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/admin/session') {
+      const body = await readBody(request);
+      if (!passwordsMatch(body.password)) {
+        sendJson(response, 401, { error: 'رمز ورود صحیح نیست.' });
+        return;
+      }
+      const token = randomBytes(32).toString('hex');
+      adminSessions.set(token, { expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
+      response.writeHead(204, { 'Set-Cookie': `aynovaAdminSession=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800`, 'Cache-Control': 'no-store' });
+      response.end();
+      return;
+    }
+
+    if (request.method === 'DELETE' && url.pathname === '/api/admin/session') {
+      adminSessions.delete(parseCookies(request).aynovaAdminSession);
+      response.writeHead(204, { 'Set-Cookie': 'aynovaAdminSession=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0', 'Cache-Control': 'no-store' });
+      response.end();
+      return;
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/admin/overview') {
+      if (!isAdmin(request)) {
+        sendJson(response, 401, { error: 'ورود مدیر لازم است.' });
+        return;
+      }
+      sendJson(response, 200, adminOverview());
       return;
     }
 

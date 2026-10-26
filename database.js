@@ -107,4 +107,22 @@ function weeklyLeaders() {
     .slice(0, 20);
 }
 
-module.exports = { addMessage, addQuestion, getLearner, saveProgress, upsertLearner, weeklyLeaders };
+function adminOverview() {
+  const database = read();
+  const learners = Object.values(database.learners).map((learner) => ({
+    id: learner.id,
+    firstName: learner.profile?.firstName || learner.name,
+    lastName: learner.profile?.lastName || '',
+    parentPhone: learner.profile?.parentPhone || '',
+    age: learner.profile?.age || '',
+    gender: learner.profile?.gender || '',
+    lessons: Object.values(learner.lessons || {}).filter(Boolean).length,
+    quizScore: Object.values(learner.quizzes || {}).reduce((total, quiz) => total + (quiz.score || 0), 0),
+    challengeScore: Object.values(learner.challenges || {}).reduce((total, challenge) => total + (challenge.score || 0), 0),
+    messages: (learner.messages || []).length,
+    updatedAt: learner.updatedAt || learner.createdAt
+  })).sort((first, second) => new Date(second.updatedAt) - new Date(first.updatedAt));
+  return { learners, questions: [...(database.questions || [])].reverse() };
+}
+
+module.exports = { addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders };
