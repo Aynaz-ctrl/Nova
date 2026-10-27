@@ -1,0 +1,1 @@
+.nava-standing { position: fixed; right: 255px; bottom: 26px; z-index: 4; width: min(220px, 19vw); pointer-events: none; user-select: none; } .nava-standing img { display: block; width: 100%; height: auto; } @media (max-width: 760px) { .nava-standing { display: none; } }
