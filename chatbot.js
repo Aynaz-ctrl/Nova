@@ -6,10 +6,18 @@ const input = document.querySelector('#chat-input');
 const messages = document.querySelector('#chat-messages');
 const submitButton = form.querySelector('[type="submit"]');
 const voiceInput = document.querySelector('#voice-input');
+const voiceMode = document.querySelector('#voice-mode');
+const voiceModeToggle = document.querySelector('#voice-mode-toggle');
+const voiceModeClose = document.querySelector('#voice-mode-close');
+const voiceOrbButton = document.querySelector('#voice-orb-button');
+const voiceModeStatus = document.querySelector('#voice-mode-status');
+let voiceModeEnabled = false;
+let recognition;
 let speakingMessage;
 
 function stopSpeaking() {
   window.speechSynthesis?.cancel();
+  voiceMode.classList.remove('is-speaking');
   speakingMessage?.classList.remove('is-speaking');
   speakingMessage?.setAttribute('aria-pressed', 'false');
   speakingMessage = undefined;
@@ -27,10 +35,14 @@ function speakMessage(button, text) {
   utterance.lang = 'fa-IR';
   utterance.rate = 0.92;
   speakingMessage = button;
+  if (voiceModeEnabled && !voiceMode.hidden) voiceMode.classList.add('is-speaking');
   button.classList.add('is-speaking');
   button.setAttribute('aria-pressed', 'true');
   utterance.onend = utterance.onerror = () => {
-    if (speakingMessage === button) stopSpeaking();
+    if (speakingMessage === button) {
+      stopSpeaking();
+      if (voiceModeEnabled) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
+    }
   };
   window.speechSynthesis.speak(utterance);
 }
@@ -53,6 +65,7 @@ function addVoiceOutput(message, text) {
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   button.addEventListener('click', () => speakMessage(button, text));
   message.append(body, button);
+  return button;
 }
 
 function appendMessage(text, type) {
@@ -64,12 +77,35 @@ function appendMessage(text, type) {
   return message;
 }
 
+function openVoiceMode() {
+  voiceModeEnabled = true;
+  voiceMode.hidden = false;
+  voiceModeStatus.textContent = 'برای شروع، دایرهٔ آبی را لمس کن.';
+}
+
+function closeVoiceMode() {
+  voiceModeEnabled = false;
+  recognition?.stop();
+  stopSpeaking();
+  voiceMode.hidden = true;
+}
+
+voiceModeToggle.addEventListener('click', openVoiceMode);
+voiceModeClose.addEventListener('click', closeVoiceMode);
+voiceOrbButton.addEventListener('click', () => {
+  if (!recognition) {
+    voiceModeStatus.textContent = 'گفت‌وگوی صوتی در این مرورگر پشتیبانی نمی‌شود.';
+    return;
+  }
+  recognition.start();
+});
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRecognition) {
   voiceInput.disabled = true;
   voiceInput.title = 'گفتن پیام با صدا در این مرورگر پشتیبانی نمی‌شود';
 } else {
-  const recognition = new SpeechRecognition();
+  recognition = new SpeechRecognition();
   recognition.lang = 'fa-IR';
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
@@ -84,18 +120,25 @@ if (!SpeechRecognition) {
 
   recognition.onstart = () => {
     voiceInput.classList.add('is-listening');
+    if (voiceModeEnabled) {
+      voiceMode.classList.add('is-listening');
+      voiceModeStatus.textContent = 'دارم گوش می‌دهم…';
+    }
     voiceInput.setAttribute('aria-pressed', 'true');
     voiceInput.title = 'پایان گفتن پیام';
   };
   recognition.onresult = (event) => {
     input.value = event.results[0][0].transcript.trim();
-    input.focus();
+    if (voiceModeEnabled) form.requestSubmit();
+    else input.focus();
   };
   recognition.onerror = () => {
     input.placeholder = 'صدا دریافت نشد؛ دوباره تلاش کن.';
   };
   recognition.onend = () => {
     voiceInput.classList.remove('is-listening');
+    voiceMode.classList.remove('is-listening');
+    if (voiceModeEnabled) voiceModeStatus.textContent = 'نوا در حال پاسخ‌دادن است…';
     voiceInput.setAttribute('aria-pressed', 'false');
     voiceInput.title = 'گفتن پیام با صدا';
   };
@@ -123,7 +166,11 @@ form.addEventListener('submit', async (event) => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'پاسخی دریافت نشد.');
     localStorage.setItem(learnerKey, data.learnerId);
-    addVoiceOutput(pendingReply, data.reply);
+    const replyVoiceButton = addVoiceOutput(pendingReply, data.reply);
+    if (voiceModeEnabled) {
+      voiceModeStatus.textContent = 'نوا در حال صحبت است…';
+      speakMessage(replyVoiceButton, data.reply);
+    }
   } catch (error) {
     pendingReply.textContent = error.message || 'ارتباط با نوا برقرار نشد. دوباره تلاش کن.';
     pendingReply.classList.add('error');
