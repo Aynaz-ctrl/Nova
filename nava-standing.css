@@ -1,10 +1,8 @@
-.nava-state { position: fixed; left: max(22px, calc((100vw - 1180px) / 2)); bottom: 22px; z-index: 4; width: min(310px, 28vw); pointer-events: none; user-select: none; } .nava-state img { display: block; width: min(220px, 19vw); height: auto; } .nava-state video { display: block; width: 100%; height: auto; } .nava-state img[hidden], .nava-state video[hidden] { display: none; } .nava-blink, .nava-smile, .nava-heart { display: none; }
+.nava-state { position: fixed; left: max(22px, calc((100vw - 1180px) / 2)); bottom: 22px; z-index: 4; width: min(310px, 28vw); pointer-events: none; user-select: none; } .nava-state img { display: block; width: min(220px, 19vw); height: auto; } .nava-state video { display: block; width: 100%; height: auto; } .nava-state img[hidden], .nava-state video[hidden] { display: none; } .nava-blink, .nava-heart { display: none; }
 .sitting-state .nava-state img { animation: nava-sitting-breathe 2.8s ease-in-out infinite; }
 .sitting-state .nava-blink { position: absolute; left: 35%; top: 24%; width: 13px; height: 4px; border-radius: 99px; background: #0f1e3f; display: block; opacity: 0; animation: nava-blink 4.2s ease-in-out infinite; }
-.sitting-state .nava-smile { position: absolute; left: 39%; top: 31%; width: 22px; height: 10px; border-bottom: 3px solid #0f1e3f; border-radius: 0 0 50% 50%; display: block; animation: nava-smile 3.6s ease-in-out infinite; }
-.sitting-state .nava-heart { position: absolute; left: 38%; bottom: 48%; display: block; color: #ef6d86; font: 700 1.35rem/1 Arial, sans-serif; animation: nava-heart-float 3.2s ease-in-out infinite; }
+.sitting-state .nava-heart { position: absolute; left: 38%; bottom: 48%; display: block; color: #43bde4; font: 700 1.35rem/1 Arial, sans-serif; animation: nava-heart-float 3.2s ease-in-out infinite; }
 @keyframes nava-sitting-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes nava-blink { 0%, 42%, 46%, 100% { opacity: 0; transform: scaleY(1); } 43%, 45% { opacity: 1; transform: scaleY(.35); } }
-@keyframes nava-smile { 0%, 35%, 100% { opacity: .35; transform: scale(.9); } 48%, 72% { opacity: 1; transform: scale(1); } }
 @keyframes nava-heart-float { 0%, 100% { opacity: 0; transform: translate(0, 8px) scale(.7); } 20%, 70% { opacity: 1; } 80% { opacity: 0; transform: translate(12px, -48px) scale(1.15); } }
 @media (max-width: 760px) { .nava-state { display: none; } }
