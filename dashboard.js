@@ -16,6 +16,7 @@ const state = navaStates[stateIndex];
 localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % navaStates.length));
 document.body.classList.toggle('garden-theme', state.theme === 'garden');
 document.body.classList.toggle('sitting-state', state.type === 'image' && state.src.includes('nava-sitting-home'));
+document.body.classList.toggle('standing-state', state.type === 'image' && state.src.includes('nava-standing'));
 const image = document.querySelector('#nava-state-image');
 const video = document.querySelector('#nava-state-video');
 if (state.type === 'video') {
