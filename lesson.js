@@ -10,6 +10,9 @@ const [chapterId, lessonNumber] = lessonId.split('-').map(Number);
 const lessonTitle = lessons[chapterId]?.[lessonNumber - 1] || 'درس آموزشی';
 const markDone = document.querySelector('#mark-done');
 const nextPart = document.querySelector('#next-part');
+const celebration = document.querySelector('#chapter-celebration');
+const celebrationTitle = document.querySelector('#celebration-title');
+const celebrationMessage = document.querySelector('#celebration-message');
 
 document.title = `${lessonTitle} | AyNova AI`;
 document.querySelector('#chapter-name').textContent = `فصل ${chapterId.toLocaleString('fa-IR')}: ${chapterTitles[chapterId]}`;
@@ -32,10 +35,21 @@ if (nextId) {
   nextPart.textContent = 'بازگشت به دوره‌ها';
 }
 
+function showChapterCelebration() {
+  const completedChapters = JSON.parse(localStorage.getItem('aynovaCompletedChapters') || '{}');
+  if (completedChapters[chapterId]) return;
+  completedChapters[chapterId] = true;
+  localStorage.setItem('aynovaCompletedChapters', JSON.stringify(completedChapters));
+  celebrationTitle.textContent = `فصل ${chapterId.toLocaleString('fa-IR')} را کامل کردی`;
+  celebrationMessage.textContent = `آفرین! همهٔ درس‌های ${chapterTitles[chapterId]} را با موفقیت گذراندی.`;
+  celebration.hidden = false;
+}
+
 markDone.addEventListener('click', () => {
   const current = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
   current[lessonId] = true;
   localStorage.setItem('aynovaLessons', JSON.stringify(current));
   window.aynovaSync?.save();
   showDoneState();
+  if (lessons[chapterId].every((_, index) => current[`${chapterId}-${index + 1}`])) showChapterCelebration();
 });
