@@ -6,7 +6,8 @@ document.querySelector('#progress-fill').style.width = `${progress}%`;
 
 const navaStates = [
   { type: 'image', src: 'assets/nava-standing.png?v=5' },
-  { type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2' },
+  { type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
+  { type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
   { type: 'image', src: 'assets/nava-sitting-home.png?v=1' }
 ];
 const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % navaStates.length;
@@ -16,8 +17,10 @@ const image = document.querySelector('#nava-state-image');
 const video = document.querySelector('#nava-state-video');
 if (state.type === 'video') {
   video.src = state.src;
+  video.setAttribute('aria-label', state.label);
   video.hidden = false;
   video.autoplay = true;
+  video.loop = true;
   video.play().catch(() => {});
 } else {
   image.src = state.src;
