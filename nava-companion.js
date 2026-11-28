@@ -1,16 +1,20 @@
 const navaStates = [
   {
+    key: 'tea',
     type: 'video',
     src: 'assets/nava-sofa-tea-motion.webm?v=2',
     fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
     label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای'
   },
   { type: 'image', src: 'assets/nava-standing.png?v=5' },
-  { type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
-  { type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
-  { type: 'video', src: 'assets/nava-watering-flower.mp4?v=1', label: 'ربات نوا در حال آب دادن به گل‌ها', theme: 'garden' },
+  { key: 'desk', type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
+  { key: 'painting', type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
+  { key: 'garden', type: 'video', src: 'assets/nava-watering-flower.mp4?v=1', label: 'ربات نوا در حال آب دادن به گل‌ها', theme: 'garden' },
   { type: 'image', src: 'assets/nava-sitting-home.png?v=1' }
 ];
+
+// کلیدهای ویدیوی شخصیت‌محور که ساخته شده‌اند: assets/nava-motion-<id>-<state>.webm
+const navaVariantKeys = {};
 
 const navaPersonalities = [
   { id: 'scientist', name: 'عاشق علم', hint: 'کنجکاو و اهل آزمایش', src: 'assets/nava-personality-scientist.jpg?v=1' },
@@ -192,13 +196,21 @@ function initNavaCompanion() {
     }
 
     image.hidden = true;
-    video.src = state.src;
-    video.setAttribute('aria-label', state.label);
+
+    const variantReady = personality && state.key && (navaVariantKeys[personality.id] || []).includes(state.key);
+    if (variantReady) {
+      video.src = `assets/nava-motion-${personality.id}-${state.key}.webm?v=1`;
+      video.setAttribute('aria-label', `ربات نوا در شخصیت ${personality.name}، ${state.label}`);
+    } else {
+      video.src = state.src;
+      video.setAttribute('aria-label', state.label);
+    }
+
     video.hidden = false;
     video.loop = true;
     video.play().catch(() => {});
 
-    if (!state.fallback) return;
+    if (variantReady || !state.fallback) return;
 
     videoSupportsAlpha(video, (supported) => {
       if (!supported) showImage(state.fallback, state.label, 'sofa-state');
