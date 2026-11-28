@@ -144,15 +144,9 @@ function buildPersonalityPicker(onPick, onReset, currentId) {
 function initNavaCompanion() {
   const image = document.querySelector('#nava-state-image');
   const video = document.querySelector('#nava-state-video');
-  const aside = document.querySelector('.nava-state');
   if (!image || !video) return;
 
   let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
-
-  const chip = document.createElement('span');
-  chip.className = 'nava-personality-chip';
-  chip.hidden = true;
-  aside?.appendChild(chip);
 
   const pickButton = () => document.querySelector('.nava-pick');
   const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'personality-state'];
@@ -169,8 +163,6 @@ function initNavaCompanion() {
   const render = () => {
     stateClasses.forEach((name) => document.body.classList.remove(name));
 
-    chip.hidden = !personality;
-    if (personality) chip.textContent = `نوا · ${personality.name}`;
     const button = pickButton();
     if (button) button.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
 
