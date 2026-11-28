@@ -1,10 +1,10 @@
 const navaStates = [
+  { type: 'video', src: 'assets/nava-sofa-tea.mp4?v=1', label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای', framed: true },
   { type: 'image', src: 'assets/nava-standing.png?v=5' },
   { type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
   { type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
   { type: 'video', src: 'assets/nava-watering-flower.mp4?v=1', label: 'ربات نوا در حال آب دادن به گل‌ها', theme: 'garden' },
-  { type: 'image', src: 'assets/nava-sitting-home.png?v=1' },
-  { type: 'video', src: 'assets/nava-sofa-tea.mp4?v=1', label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای', framed: true }
+  { type: 'image', src: 'assets/nava-sitting-home.png?v=1' }
 ];
 
 function initNavaCompanion() {
