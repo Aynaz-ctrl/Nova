@@ -1,7 +1,7 @@
 const navaStates = [
   {
     type: 'video',
-    src: 'assets/nava-sofa-tea-motion.webm?v=1',
+    src: 'assets/nava-sofa-tea-motion.webm?v=2',
     fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
     label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای'
   },
