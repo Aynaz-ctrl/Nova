@@ -12,6 +12,20 @@ const navaStates = [
   { type: 'image', src: 'assets/nava-sitting-home.png?v=1' }
 ];
 
+const navaPersonalities = [
+  { id: 'scientist', name: 'عاشق علم', hint: 'کنجکاو و اهل آزمایش', src: 'assets/nava-personality-scientist.jpg?v=1' },
+  { id: 'thinker', name: 'متفکر', hint: 'دنبال جواب‌های عمیق', src: 'assets/nava-personality-thinker.jpg?v=1' },
+  { id: 'dark', name: 'دارک', hint: 'مرموز و متفاوت', src: 'assets/nava-personality-dark.jpg?v=1' },
+  { id: 'cool', name: 'باحال', hint: 'بااعتمادبه‌نفس و خفن', src: 'assets/nava-personality-cool.jpg?v=1' },
+  { id: 'athlete', name: 'ورزشکار', hint: 'پرانرژی و پیگیر', src: 'assets/nava-personality-athlete.jpg?v=1' },
+  { id: 'artist', name: 'هنرمند', hint: 'خلاق و رنگ‌دوست', src: 'assets/nava-personality-artist.jpg?v=1' },
+  { id: 'musician', name: 'موزیسین', hint: 'اهل ریتم و صدا', src: 'assets/nava-personality-musician.jpg?v=1' },
+  { id: 'chef', name: 'آشپز', hint: 'مهمان‌نواز و خوش‌ذوق', src: 'assets/nava-personality-chef.jpg?v=1' },
+  { id: 'explorer', name: 'ماجراجو', hint: 'عاشق کشف مسیر تازه', src: 'assets/nava-personality-explorer.jpg?v=1' }
+];
+
+const PERSONALITY_KEY = 'aynovaNavaPersonality';
+
 function videoSupportsAlpha(video, done) {
   let settled = false;
   const finish = (supported) => {
@@ -42,10 +56,135 @@ function videoSupportsAlpha(video, done) {
   setTimeout(() => finish(false), 2500);
 }
 
+function buildPersonalityPicker(onPick, onReset, currentId) {
+  const overlay = document.createElement('div');
+  overlay.className = 'nava-picker';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'nava-picker-title');
+  overlay.hidden = true;
+
+  overlay.innerHTML = `
+    <div class="nava-picker-panel">
+      <button class="nava-picker-close" type="button" aria-label="بستن انتخاب ربات">×</button>
+      <p class="nava-picker-eyebrow">همراه تو در آی‌نوا</p>
+      <h2 id="nava-picker-title">کدام نوا باشه؟</h2>
+      <p class="nava-picker-intro">هر شخصیت یک حال‌وهوای متفاوت دارد. یکی را انتخاب کن تا نوا با همان ظاهر کنارت بماند.</p>
+      <div class="nava-picker-grid" role="radiogroup" aria-label="شخصیت‌های نوا"></div>
+      <div class="nava-picker-footer">
+        <button class="nava-picker-reset" type="button" hidden>بازگشت به حالت‌های همیشگی</button>
+        <span class="nava-picker-note" role="status" aria-live="polite"></span>
+      </div>
+    </div>`;
+
+  const grid = overlay.querySelector('.nava-picker-grid');
+  const note = overlay.querySelector('.nava-picker-note');
+  const reset = overlay.querySelector('.nava-picker-reset');
+
+  navaPersonalities.forEach((item) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'nava-picker-card';
+    card.dataset.navaId = item.id;
+    card.setAttribute('role', 'radio');
+    card.setAttribute('aria-checked', String(item.id === currentId));
+    card.innerHTML = `<img src="${item.src}" alt="نوا در شخصیت ${item.name}" loading="lazy" /><strong>${item.name}</strong><small>${item.hint}</small><span class="nava-picker-check" aria-hidden="true">✓</span>`;
+    card.addEventListener('click', () => {
+      grid.querySelectorAll('.nava-picker-card').forEach((other) => other.setAttribute('aria-checked', String(other === card)));
+      reset.hidden = false;
+      note.textContent = `«${item.name}» انتخاب شد`;
+      window.setTimeout(() => {
+        close();
+        onPick(item);
+      }, 550);
+    });
+    grid.appendChild(card);
+  });
+
+  if (currentId) reset.hidden = false;
+  reset.addEventListener('click', () => {
+    note.textContent = 'به حالت‌های همیشگی برگشتی';
+    window.setTimeout(() => {
+      close();
+      onReset();
+    }, 450);
+  });
+
+  const close = () => {
+    overlay.hidden = true;
+    document.body.classList.remove('nava-picker-open');
+    lastFocus?.focus?.();
+  };
+
+  let lastFocus = null;
+  const open = (trigger) => {
+    lastFocus = trigger || document.activeElement;
+    overlay.hidden = false;
+    document.body.classList.add('nava-picker-open');
+    const active = overlay.querySelector('.nava-picker-card[aria-checked="true"]') || overlay.querySelector('.nava-picker-card');
+    active?.focus();
+  };
+
+  overlay.querySelector('.nava-picker-close').addEventListener('click', close);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !overlay.hidden) close();
+  });
+
+  document.body.appendChild(overlay);
+  return { open, close };
+}
+
 function initNavaCompanion() {
   const image = document.querySelector('#nava-state-image');
   const video = document.querySelector('#nava-state-video');
   if (!image || !video) return;
+
+  const savedId = localStorage.getItem(PERSONALITY_KEY);
+  const savedPersonality = navaPersonalities.find((item) => item.id === savedId) || null;
+
+  const applySkin = (personality) => {
+    const pickButton = document.querySelector('.nava-pick');
+    if (pickButton) pickButton.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
+  };
+
+  const showPersonality = (personality) => {
+    video.hidden = true;
+    video.pause();
+    image.src = personality.src;
+    image.alt = `ربات نوا در شخصیت ${personality.name}`;
+    image.hidden = false;
+    document.body.classList.add('personality-state');
+    document.body.classList.remove('sofa-state', 'sitting-state', 'standing-state', 'garden-theme');
+    applySkin(personality);
+  };
+
+  const picker = buildPersonalityPicker(
+    (personality) => {
+      localStorage.setItem(PERSONALITY_KEY, personality.id);
+      showPersonality(personality);
+    },
+    () => {
+      localStorage.removeItem(PERSONALITY_KEY);
+      applySkin(null);
+      window.location.reload();
+    },
+    savedPersonality?.id || null
+  );
+
+  document.querySelectorAll('.nava-pick').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      picker.open(button);
+    });
+  });
+
+  if (savedPersonality) {
+    showPersonality(savedPersonality);
+    return;
+  }
 
   const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % navaStates.length;
   const state = navaStates[stateIndex];
