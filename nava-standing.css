@@ -12,4 +12,4 @@
 @keyframes nava-smile { 0%, 35%, 100% { opacity: .35; transform: scale(.9); } 48%, 72% { opacity: 1; transform: scale(1); } }
 @keyframes nava-standing-smile { 0%, 30%, 100% { opacity: .45; transform: scale(.9); } 45%, 75% { opacity: 1; transform: scale(1); } }
 @keyframes nava-heart-float { 0%, 100% { opacity: 0; transform: translate(0, 8px) scale(.7); } 20%, 70% { opacity: 1; } 80% { opacity: 0; transform: translate(12px, -48px) scale(1.15); } }
-@media (max-width: 760px) { .nava-state { display: none; } }
+@media (max-width: 760px) { .nava-state { left: 10px; bottom: calc(78px + env(safe-area-inset-bottom)); width: 96px; } .nava-state img { width: 88px; } .nava-menu { left: auto; right: calc(100% + 8px); bottom: 0; width: 132px; transform-origin: bottom left; } }
