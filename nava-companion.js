@@ -1,5 +1,5 @@
 const navaStates = [
-  { type: 'video', src: 'assets/nava-sofa-tea.mp4?v=1', label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای', framed: true },
+  { type: 'image', src: 'assets/nava-sofa-tea-transparent.png?v=1', label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای' },
   { type: 'image', src: 'assets/nava-standing.png?v=5' },
   { type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
   { type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
@@ -20,7 +20,7 @@ function initNavaCompanion() {
   document.body.classList.toggle('garden-theme', gardenActive);
   document.body.classList.toggle('sitting-state', state.type === 'image' && state.src.includes('nava-sitting-home'));
   document.body.classList.toggle('standing-state', state.type === 'image' && state.src.includes('nava-standing'));
-  document.body.classList.toggle('sofa-state', Boolean(state.framed));
+  document.body.classList.toggle('sofa-state', state.type === 'image' && state.src.includes('nava-sofa-tea'));
 
   if (state.type === 'video') {
     video.src = state.src;
@@ -31,6 +31,7 @@ function initNavaCompanion() {
     video.play().catch(() => {});
   } else {
     image.src = state.src;
+    if (state.label) image.alt = state.label;
     image.hidden = false;
   }
 }
