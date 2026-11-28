@@ -140,38 +140,83 @@ function buildPersonalityPicker(onPick, onReset, currentId) {
 function initNavaCompanion() {
   const image = document.querySelector('#nava-state-image');
   const video = document.querySelector('#nava-state-video');
+  const aside = document.querySelector('.nava-state');
   if (!image || !video) return;
 
-  const savedId = localStorage.getItem(PERSONALITY_KEY);
-  const savedPersonality = navaPersonalities.find((item) => item.id === savedId) || null;
+  let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
 
-  const applySkin = (personality) => {
-    const pickButton = document.querySelector('.nava-pick');
-    if (pickButton) pickButton.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
-  };
+  const chip = document.createElement('span');
+  chip.className = 'nava-personality-chip';
+  chip.hidden = true;
+  aside?.appendChild(chip);
 
-  const showPersonality = (personality) => {
+  const pickButton = () => document.querySelector('.nava-pick');
+  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'personality-state'];
+
+  const showImage = (src, label, extraClass) => {
     video.hidden = true;
     video.pause();
-    image.src = personality.src;
-    image.alt = `ربات نوا در شخصیت ${personality.name}`;
+    image.src = src;
+    image.alt = label || 'ربات نوا';
     image.hidden = false;
-    document.body.classList.add('personality-state');
-    document.body.classList.remove('sofa-state', 'sitting-state', 'standing-state', 'garden-theme');
-    applySkin(personality);
+    if (extraClass) document.body.classList.add(extraClass);
+  };
+
+  const render = () => {
+    stateClasses.forEach((name) => document.body.classList.remove(name));
+
+    chip.hidden = !personality;
+    if (personality) chip.textContent = `نوا · ${personality.name}`;
+    const button = pickButton();
+    if (button) button.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
+
+    const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % navaStates.length;
+    const state = navaStates[stateIndex];
+    localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % navaStates.length));
+
+    const gardenActive = state.theme === 'garden' && Boolean(document.querySelector('.garden-decor'));
+    if (gardenActive) document.body.classList.add('garden-theme');
+
+    if (state.type !== 'video') {
+      if (personality) {
+        showImage(personality.src, `ربات نوا در شخصیت ${personality.name}`, 'personality-state');
+        return;
+      }
+      const classMap = {
+        'nava-sitting-home': 'sitting-state',
+        'nava-standing': 'standing-state'
+      };
+      const extra = Object.entries(classMap).find(([key]) => state.src.includes(key))?.[1];
+      showImage(state.src, state.label, extra);
+      return;
+    }
+
+    image.hidden = true;
+    video.src = state.src;
+    video.setAttribute('aria-label', state.label);
+    video.hidden = false;
+    video.loop = true;
+    video.play().catch(() => {});
+
+    if (!state.fallback) return;
+
+    videoSupportsAlpha(video, (supported) => {
+      if (!supported) showImage(state.fallback, state.label, 'sofa-state');
+    });
   };
 
   const picker = buildPersonalityPicker(
-    (personality) => {
-      localStorage.setItem(PERSONALITY_KEY, personality.id);
-      showPersonality(personality);
+    (picked) => {
+      localStorage.setItem(PERSONALITY_KEY, picked.id);
+      personality = picked;
+      render();
     },
     () => {
       localStorage.removeItem(PERSONALITY_KEY);
-      applySkin(null);
-      window.location.reload();
+      personality = null;
+      render();
     },
-    savedPersonality?.id || null
+    personality?.id || null
   );
 
   document.querySelectorAll('.nava-pick').forEach((button) => {
@@ -181,46 +226,7 @@ function initNavaCompanion() {
     });
   });
 
-  if (savedPersonality) {
-    showPersonality(savedPersonality);
-    return;
-  }
-
-  const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % navaStates.length;
-  const state = navaStates[stateIndex];
-  localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % navaStates.length));
-
-  const gardenActive = state.theme === 'garden' && Boolean(document.querySelector('.garden-decor'));
-  document.body.classList.toggle('garden-theme', gardenActive);
-  document.body.classList.toggle('sitting-state', state.type === 'image' && state.src.includes('nava-sitting-home'));
-  document.body.classList.toggle('standing-state', state.type === 'image' && state.src.includes('nava-standing'));
-  document.body.classList.toggle('sofa-state', Boolean(state.fallback));
-
-  const showImage = (src, label, className) => {
-    video.hidden = true;
-    video.pause();
-    image.src = src;
-    if (label) image.alt = label;
-    image.hidden = false;
-    if (className) document.body.classList.add(className);
-  };
-
-  if (state.type !== 'video') {
-    showImage(state.src, state.label);
-    return;
-  }
-
-  video.src = state.src;
-  video.setAttribute('aria-label', state.label);
-  video.hidden = false;
-  video.loop = true;
-  video.play().catch(() => {});
-
-  if (!state.fallback) return;
-
-  videoSupportsAlpha(video, (supported) => {
-    if (!supported) showImage(state.fallback, state.label, 'sofa-state');
-  });
+  render();
 }
 
 initNavaCompanion();
