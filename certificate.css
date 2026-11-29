@@ -196,7 +196,15 @@ body.certificate-unlocked .certificate-lock { display: none; }
   .certificate-signature { justify-self: start; }
   .certificate-meta { justify-self: end; }
   .certificate-seal { grid-column: 1 / -1; justify-self: center; width: 74px; order: 3; }
-  .certificate-lock { position: relative; inset: auto; margin-top: -6px; border: 1px solid #e1eaf0; background: #fff; backdrop-filter: none; }
+  .certificate-lock { position: absolute; inset: 0; margin: 0; padding: 16px 13px; border: 0; border-radius: 4px; background: rgb(249 252 254 / 86%); backdrop-filter: blur(7px) saturate(.85); overflow-y: auto; align-content: start; }
+  .lock-badge { width: 44px; height: 44px; font-size: 1.15rem; }
+  .certificate-lock h2 { font-size: 1.05rem; }
+  .certificate-lock > p { font-size: .74rem; line-height: 1.8; }
+  .lock-checklist { margin-top: 10px; gap: 6px; }
+  .lock-checklist li { padding: 7px 11px; font-size: .72rem; }
+  .lock-progress { margin-top: 11px; }
+  .lock-actions { margin-top: 12px; gap: 6px; }
+  .lock-actions a { padding: 8px 12px; font-size: .72rem; }
   .certificate-nava img { width: 84px; }
   .nava-bubble { margin-bottom: 10px; font-size: .76rem; padding: 9px 13px; }
 }
