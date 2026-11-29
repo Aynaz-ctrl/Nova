@@ -17,6 +17,9 @@ let recognition;
 let speakingMessage;
 let voiceListening = false;
 let voiceTranscript = '';
+let voiceInterim = '';
+let voiceFinishing = false;
+let voiceFinishTimer = 0;
 
 function stopSpeaking() {
   window.speechSynthesis?.cancel();
@@ -87,6 +90,7 @@ function setOrbState(listening) {
 
 function resetVoiceTranscript() {
   voiceTranscript = '';
+  voiceInterim = '';
   if (voiceModeTranscript) {
     voiceModeTranscript.textContent = '';
     voiceModeTranscript.hidden = true;
@@ -95,6 +99,7 @@ function resetVoiceTranscript() {
 
 function openVoiceMode() {
   voiceModeEnabled = true;
+  voiceFinishing = false;
   voiceMode.hidden = false;
   resetVoiceTranscript();
   setOrbState(false);
@@ -102,6 +107,9 @@ function openVoiceMode() {
 }
 
 function closeVoiceMode() {
+  window.clearTimeout(voiceFinishTimer);
+  voiceFinishTimer = 0;
+  voiceFinishing = false;
   voiceModeEnabled = false;
   voiceListening = false;
   try {
@@ -122,6 +130,9 @@ function startVoiceMode() {
     voiceModeStatus.textContent = 'گفت‌وگوی صوتی در این مرورگر پشتیبانی نمی‌شود.';
     return;
   }
+  window.clearTimeout(voiceFinishTimer);
+  voiceFinishTimer = 0;
+  voiceFinishing = false;
   resetVoiceTranscript();
   voiceListening = true;
   voiceModeStatus.textContent = 'حرف بزن؛ هر چه بگویی همین‌جا نوشته می‌شود.';
@@ -133,29 +144,47 @@ function startVoiceMode() {
   }
 }
 
+// متن نهایی = هر چیزی که تا این لحظه شنیده و در پنل نوشته شده (نهایی + موقت)
+function spokenText() {
+  return `${voiceTranscript} ${voiceInterim}`.replace(/\s+/g, ' ').trim();
+}
+
+function commitSpokenText() {
+  voiceFinishing = false;
+  const text = spokenText();
+
+  if (!text) {
+    voiceModeStatus.textContent = 'چیزی نشنیدم؛ دوباره «شروع گفت‌وگو» را بزن.';
+    resetVoiceTranscript();
+    return;
+  }
+
+  resetVoiceTranscript();
+  voiceModeStatus.textContent = 'برای شروع، دکمهٔ پایین را بزن.';
+  input.value = text;
+  form.requestSubmit();
+}
+
 function endVoiceMode() {
   voiceListening = false;
   setOrbState(false);
   voiceMode.classList.remove('is-listening');
+  hideRecording();
+
+  // از حالت گفت‌وگوی صوتی خارج می‌شویم؛ متن داخل چت اصلی می‌رود.
+  voiceMode.hidden = true;
+  voiceModeEnabled = false;
+  voiceFinishing = true;
+
   try {
     recognition?.stop();
   } catch {
     /* already stopped */
   }
-  hideRecording();
 
-  const text = voiceTranscript.trim();
-  if (!text) {
-    voiceModeStatus.textContent = 'چیزی نشنیدم؛ دوباره «شروع گفت‌وگو» را بزن.';
-    return;
-  }
-
-  voiceMode.hidden = true;
-  voiceModeEnabled = false;
-  resetVoiceTranscript();
-  input.value = text;
-  form.requestSubmit();
-  voiceModeStatus.textContent = 'برای شروع، دکمهٔ پایین را بزن.';
+  // کمی صبر می‌کنیم تا آخرین نتیجهٔ تشخیص برسد، بعد متن را به چت اصلی می‌فرستیم.
+  window.clearTimeout(voiceFinishTimer);
+  voiceFinishTimer = window.setTimeout(commitSpokenText, 280);
 }
 
 voiceModeToggle.addEventListener('click', openVoiceMode);
@@ -301,6 +330,8 @@ if (!SpeechRecognition) {
   });
 
   recognition.onstart = () => {
+    if (voiceFinishing) return;
+    voiceInterim = '';
     voiceInput.classList.add('is-listening');
     showRecording();
     voiceInput.setAttribute('aria-pressed', 'true');
@@ -321,7 +352,10 @@ if (!SpeechRecognition) {
       else interim += ` ${piece}`;
     }
     if (finalText.trim()) voiceTranscript = `${voiceTranscript} ${finalText}`.trim();
-    const live = `${voiceTranscript} ${interim}`.trim();
+    voiceInterim = interim.trim();
+    const live = spokenText();
+
+    if (voiceFinishing) return;
 
     if (voiceModeEnabled) {
       if (voiceModeTranscript) {
