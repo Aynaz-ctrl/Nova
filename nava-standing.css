@@ -34,14 +34,29 @@
 .nava-picker-reset { padding: 10px 16px; border: 1px solid #d5e4ec; border-radius: 12px; color: #42627d; background: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }.nava-picker-reset:hover, .nava-picker-reset:focus-visible { color: #0f1e3f; background: #eaf8fc; outline: none; }
 .nava-picker-note { color: #2c6f8c; font-size: .82rem; font-weight: 700; }
 body.nava-picker-open { overflow: hidden; }
-@media (max-width: 760px) { .nava-state { left: max(8px, calc(env(safe-area-inset-left) + 4px)); bottom: calc(78px + env(safe-area-inset-bottom)); width: clamp(188px, 56vw, 248px); max-width: 68vw; } .nava-state img { display: block; width: auto; height: auto; max-width: 100%; max-height: clamp(200px, 56vw, 248px); margin-right: auto; object-fit: contain; object-position: bottom left; } .nava-state video { display: block; width: 100%; height: auto; } .sofa-state .nava-state, .personality-state .nava-state { width: clamp(188px, 56vw, 248px); max-width: 68vw; } .sofa-state .nava-state video, .sofa-state .nava-state img, .personality-state .nava-state img { width: auto; height: auto; max-width: 100%; max-height: clamp(200px, 56vw, 248px); } .sofa-state .nava-state video { width: 100%; height: auto; } .nava-state:active img, .nava-state:active video { transform: scale(.97); } .nava-menu { left: 0; right: auto; bottom: calc(100% + 8px); width: 168px; transform-origin: bottom left; transform: translateY(8px) scale(.96); } .nava-state:hover .nava-menu, .nava-state:focus-within .nava-menu, .nava-state.is-open .nava-menu { transform: translateY(0) scale(1); } .nava-menu strong { font-size: .8rem; } .nava-menu a, .nava-menu .nava-pick { padding: 10px 9px; font-size: .82rem; } .nava-picker { padding: 12px; align-items: end; } .nava-picker-panel { padding: 24px 14px 16px; border-radius: 22px; max-height: 92vh; } .nava-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .nava-picker-card { padding: 6px 6px 9px; border-radius: 13px; } .nava-picker-card strong { font-size: .76rem; } .nava-picker-card small { display: none; } .nava-picker-check { width: 21px; height: 21px; font-size: .68rem; } .nava-picker-intro { font-size: .8rem; margin-bottom: 14px; } }
+@media (max-width: 760px) {
+  /* در موبایل ربات به‌جای گوشهٔ شناور، نوار تمام‌عرض انتهای صفحه است
+     تا کل بخش پایین را پر کند و روی هیچ متنی نیفتد. */
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  body > main { flex: 1 0 auto; }
+  body > main.dashboard { margin-block: 0; padding-bottom: 18px; }
+  body > .site-footer { order: 2; }
+  body > .nava-state { order: 1; }
+  .nava-state { position: relative; left: auto; right: auto; bottom: auto; z-index: 4; flex: 0 0 auto; width: 100%; max-width: none; display: grid; justify-items: center; align-content: end; gap: 6px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #e1edf2; background: linear-gradient(180deg, #f9fcfe 0%, #e7f7fd 100%); }
+  .nava-state img { display: block; width: auto; height: auto; max-width: min(82vw, 340px); max-height: min(68vw, 330px); margin: 0 auto; object-fit: contain; object-position: bottom center; }
+  .nava-state video { display: block; width: min(94vw, 440px); max-width: 100%; height: auto; margin: 0 auto; }
+  .sofa-state .nava-state, .personality-state .nava-state { width: 100%; max-width: none; }
+  .sofa-state .nava-state img, .personality-state .nava-state img { width: auto; height: auto; max-width: min(82vw, 340px); max-height: min(68vw, 330px); object-fit: contain; }
+  .sofa-state .nava-state video { width: min(94vw, 440px); max-width: 100%; height: auto; }
+  .nava-state:active img, .nava-state:active video { transform: scale(.99); }
+  .nava-menu { left: 12px; right: auto; bottom: calc(100% + 8px); width: 168px; transform-origin: bottom left; transform: translateY(8px) scale(.96); }
+  .nava-state:hover .nava-menu, .nava-state:focus-within .nava-menu, .nava-state.is-open .nava-menu { transform: translateY(0) scale(1); }
+  .nava-menu strong { font-size: .8rem; } .nava-menu a, .nava-menu .nava-pick { padding: 10px 9px; font-size: .82rem; }
+  .nava-picker { padding: 12px; align-items: end; } .nava-picker-panel { padding: 24px 14px 16px; border-radius: 22px; max-height: 92vh; } .nava-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .nava-picker-card { padding: 6px 6px 9px; border-radius: 13px; } .nava-picker-card strong { font-size: .76rem; } .nava-picker-card small { display: none; } .nava-picker-check { width: 21px; height: 21px; font-size: .68rem; } .nava-picker-intro { font-size: .8rem; margin-bottom: 14px; }
+}
 
 /* ستون اختصاصی ربات: محتوا دقیقاً به اندازهٔ عرض ربات از لبهٔ چپ فاصله می‌گیرد
    تا هیچ متنی زیر کاراکتر نیفتد. */
 @media (min-width: 761px) {
   .dashboard, .section-shell { padding-left: calc(var(--nava-rail) + 36px); }
-}
-@media (max-width: 760px) {
-  .dashboard { padding-bottom: calc(78px + clamp(200px, 56vw, 248px) + 24px + env(safe-area-inset-bottom)); }
-  .site-footer { margin-bottom: calc(clamp(200px, 56vw, 248px) + 12px); }
 }

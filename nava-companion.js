@@ -172,6 +172,7 @@ function initNavaCompanion() {
     aside.addEventListener('click', (event) => {
       if (aside.classList.contains('nava-menu')) return;
       if (event.target.closest('.nava-menu')) return;
+      if (!event.target.closest('#nava-state-image, #nava-state-video')) return;
       setMenuOpen(!aside.classList.contains('is-open'));
     });
     document.addEventListener('click', (event) => {
