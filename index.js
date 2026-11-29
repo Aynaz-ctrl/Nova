@@ -36,7 +36,7 @@ questionForm.addEventListener('submit', async (event) => {
   }
 
   try {
-    const response = await fetch('/api/questions', {
+    const response = await fetch(aynApi('/api/questions'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ firstName, lastName, phone, question })

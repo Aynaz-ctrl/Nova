@@ -73,7 +73,7 @@ renderProgress(browserProgress());
 
 const learnerId = localStorage.getItem('aynovaLearnerId');
 if (learnerId) {
-  fetch(`/api/learners/${learnerId}/progress`)
+  fetch(aynApi(`/api/learners/${learnerId}/progress`))
     .then((response) => response.ok ? response.json() : Promise.reject())
     .then((data) => renderProgress(data.learner))
     .catch(() => undefined);

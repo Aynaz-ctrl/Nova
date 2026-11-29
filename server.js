@@ -9,6 +9,26 @@ const port = Number(process.env.PORT) || 3000;
 const publicDirectory = __dirname;
 const maxMessageLength = 600;
 
+// دامنه‌هایی که اجازه دارند از مرورگر به این API وصل شوند.
+// پیش‌فرض: سایت گیت‌هاب. دامنهٔ دیگر را با ALLOWED_ORIGINS و جدا‌شده با کاما اضافه کنید.
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://aynaz-ctrl.github.io,http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((item) => item.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+function applyCors(request, response) {
+  const origin = request.headers.origin;
+  if (!origin) return;
+  const allowed = allowedOrigins.includes(origin);
+  if (allowed) {
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    response.setHeader('Vary', 'Origin');
+    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    response.setHeader('Access-Control-Max-Age', '86400');
+  }
+}
+
 function replyFor(message, name) {
   const text = message.trim().toLowerCase();
   const learner = name || 'دوست من';
@@ -78,6 +98,14 @@ function serveStatic(request, response) {
 
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
+
+  applyCors(request, response);
+
+  if (request.method === 'OPTIONS') {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
 
   try {
     if (request.method === 'GET' && url.pathname === '/health') {

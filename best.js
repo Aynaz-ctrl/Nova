@@ -28,7 +28,7 @@ function renderLeaders(leaders) {
   });
 }
 
-fetch('/api/leaderboard')
+fetch(aynApi('/api/leaderboard'))
   .then((response) => response.ok ? response.json() : Promise.reject())
   .then((data) => renderLeaders(data.leaders || []))
   .catch(() => {

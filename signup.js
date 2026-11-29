@@ -39,7 +39,7 @@ signupForm.addEventListener('submit', async (event) => {
   localStorage.removeItem('aynovaLessons');
   sessionStorage.setItem('aynovaSessionStarted', 'true');
   try {
-    const response = await fetch('/api/learners', {
+    const response = await fetch(aynApi('/api/learners'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

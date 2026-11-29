@@ -158,7 +158,7 @@ form.addEventListener('submit', async (event) => {
   const pendingReply = appendMessage('نوا در حال فکرکردن است…', 'assistant pending');
 
   try {
-    const response = await fetch('/api/chat', {
+    const response = await fetch(aynApi('/api/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text, name, learnerId: localStorage.getItem(learnerKey) })

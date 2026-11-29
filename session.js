@@ -49,7 +49,7 @@ function applyServerLearner(learner) {
 async function saveLearnerData() {
   const profile = localProfile();
   const character = localObject('aynovaCharacterSelection', null) || { gender: localStorage.getItem('aynovaCharacter') || '' };
-  const response = await fetch('/api/learners', {
+  const response = await fetch(aynApi('/api/learners'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ learnerId: localStorage.getItem('aynovaLearnerId'), name: profile.firstName, profile, character })
@@ -58,7 +58,7 @@ async function saveLearnerData() {
   const data = await response.json();
   localStorage.setItem('aynovaLearnerId', data.learner.id);
   const progress = localProgress();
-  await fetch(`/api/learners/${data.learner.id}/progress`, {
+  await fetch(aynApi(`/api/learners/${data.learner.id}/progress`), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...progress, profile, character })
@@ -69,7 +69,7 @@ async function startLearnerSync() {
   try {
     const learnerId = localStorage.getItem('aynovaLearnerId');
     if (learnerId) {
-      const response = await fetch(`/api/learners/${learnerId}/progress`);
+      const response = await fetch(aynApi(`/api/learners/${learnerId}/progress`));
       if (response.ok) {
         const data = await response.json();
         applyServerLearner(data.learner);
@@ -78,7 +78,7 @@ async function startLearnerSync() {
     }
 
     const profile = localProfile();
-    const response = await fetch('/api/learners', {
+    const response = await fetch(aynApi('/api/learners'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: profile.firstName, profile })

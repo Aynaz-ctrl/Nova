@@ -36,7 +36,7 @@ function showDashboard() {
 }
 
 async function loadOverview() {
-  const response = await fetch('/api/admin/overview');
+  const response = await fetch(aynApi('/api/admin/overview'));
   if (!response.ok) throw new Error();
   overview = await response.json();
   showDashboard();
