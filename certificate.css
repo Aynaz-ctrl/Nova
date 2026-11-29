@@ -195,7 +195,9 @@ body.certificate-unlocked .certificate-lock { display: none; }
   .certificate-signature { justify-self: start; }
   .certificate-meta { justify-self: end; }
   .certificate-seal { grid-column: 1 / -1; justify-self: center; width: 74px; order: 3; }
-  .certificate-lock { position: absolute; inset: 0; margin: 0; padding: 16px 13px; border: 0; border-radius: 4px; background: rgb(249 252 254 / 86%); backdrop-filter: blur(7px) saturate(.85); overflow-y: auto; align-content: start; }
+  .certificate-lock { position: static; inset: auto; margin: 0; padding: 18px 14px 16px; border: 1px solid #e3ecf1; border-radius: 18px; background: linear-gradient(180deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 88%)), url("assets/certificate-paper.jpg?v=1") center / cover no-repeat; box-shadow: 0 16px 34px -20px rgb(15 30 63 / 26%); backdrop-filter: none; overflow: visible; align-content: start; }
+  /* در موبایل مدرکِ پشتِ قفل پنهان می‌ماند تا زیر قفل فضای خالیِ بلند نماند. */
+  body:not(.certificate-unlocked) .certificate { display: none; }
   .lock-badge { width: 44px; height: 44px; font-size: 1.15rem; }
   .certificate-lock h2 { font-size: 1.05rem; }
   .certificate-lock > p { font-size: .74rem; line-height: 1.8; }
