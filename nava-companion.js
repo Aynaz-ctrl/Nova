@@ -152,6 +152,16 @@ function initNavaCompanion() {
   const pickButton = () => document.querySelector('.nava-pick');
   const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'personality-state'];
 
+  // در نسخهٔ موبایل حالت‌های نشسته و ایستاده کلاً کنار گذاشته می‌شوند.
+  const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
+  const isMobile = () => Boolean(mobileQuery && mobileQuery.matches);
+  const availableStates = () => (isMobile()
+    ? navaStates.filter((item) => !/nava-(sitting-home|standing)\.png/.test(item.src || ''))
+    : navaStates);
+  if (mobileQuery && mobileQuery.addEventListener) {
+    mobileQuery.addEventListener('change', () => render());
+  }
+
   // لمس کاراکتر روی موبایل، همان منوی دسکتاپ را باز و بسته می‌کند.
   const setMenuOpen = (open) => {
     aside.classList.toggle('is-open', open);
@@ -194,9 +204,10 @@ function initNavaCompanion() {
     const button = pickButton();
     if (button) button.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
 
-    const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % navaStates.length;
-    const state = navaStates[stateIndex];
-    localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % navaStates.length));
+    const states = availableStates();
+    const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % states.length;
+    const state = states[stateIndex];
+    localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % states.length));
 
     const gardenActive = state.theme === 'garden' && Boolean(document.querySelector('.garden-decor'));
     if (gardenActive) document.body.classList.add('garden-theme');
