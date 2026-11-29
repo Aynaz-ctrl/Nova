@@ -7,13 +7,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="chatbot.css?v=11" />
+    <link rel="stylesheet" href="chatbot.css?v=12" />
     <link rel="stylesheet" href="mobile-nav.css?v=3" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
     <script src="session.js?v=2" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
-    <script src="chatbot.js?v=4" defer></script>
+    <script src="chatbot.js?v=5" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -27,13 +27,14 @@
       <section class="chat-card" aria-label="گفت‌وگو با نوا">
         <div class="welcome-message"><strong>سلام <span id="student-name">دوست من</span>!</strong><p>من نوا هستم. می‌توانم در مسیر یادگیری هوش مصنوعی کنارت باشم.</p></div>
         <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+        <div class="voice-recording" id="voice-recording" role="status" aria-live="polite" hidden><span class="voice-recording-dot" aria-hidden="true"></span><div class="voice-bars" id="voice-bars" aria-hidden="true"></div><span class="voice-recording-text">در حال ضبط صدا… برای پایان، دوباره میکروفن را بزن</span></div>
         <form class="chat-form" id="chat-form"><label class="sr-only" for="chat-input">پیامت را بنویس</label><input id="chat-input" autocomplete="off" placeholder="سوالت را اینجا بنویس..." /><button class="voice-input" id="voice-input" type="button" aria-label="گفتن پیام با صدا" title="گفتن پیام با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v5a3.5 3.5 0 0 0 3.5 3.5Z"/><path d="M18 10.5a6 6 0 0 1-12 0M12 16.5v4M8.5 20.5h7"/></svg></button><button class="voice-mode-toggle" id="voice-mode-toggle" type="button" aria-label="حالت گفت‌وگوی صوتی" title="حالت گفت‌وگوی صوتی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5"/><path d="M12 11.5a.5.5 0 1 0 .01 0"/></svg></button><button type="submit">ارسال</button></form>
       </section>
     </main>
     <section class="voice-mode" id="voice-mode" role="dialog" aria-modal="true" aria-labelledby="voice-mode-title" hidden>
       <button class="voice-mode-close" id="voice-mode-close" type="button" aria-label="بستن حالت گفت‌وگوی صوتی">×</button>
       <div class="voice-orb" aria-hidden="true"><span></span></div>
-      <p id="voice-mode-title">نوا گوش می‌دهد</p><small id="voice-mode-status">برای شروع، دایرهٔ آبی را لمس کن.</small>
+      <p id="voice-mode-title">نوا گوش می‌دهد</p><small id="voice-mode-status">برای شروع، دایرهٔ آبی را لمس کن.</small><div class="voice-bars voice-bars-mode" id="voice-bars-mode" aria-hidden="true" hidden></div>
       <button class="voice-orb-button" id="voice-orb-button" type="button">شروع گفت‌وگو</button>
     </section>
   </body>

@@ -100,6 +100,118 @@ voiceOrbButton.addEventListener('click', () => {
   recognition.start();
 });
 
+// ---------- موج صدا هنگام ضبط ----------
+const voiceRecording = document.querySelector('#voice-recording');
+const barSets = [document.querySelector('#voice-bars'), document.querySelector('#voice-bars-mode')]
+  .filter(Boolean)
+  .map((container) => {
+    const bars = [];
+    for (let index = 0; index < 22; index += 1) {
+      const bar = document.createElement('i');
+      container.appendChild(bar);
+      bars.push(bar);
+    }
+    return { container, bars };
+  });
+
+let meterStream = null;
+let meterContext = null;
+let meterFrame = 0;
+let meterPhase = 0;
+
+function paintBars(levels) {
+  barSets.forEach(({ bars }) => {
+    bars.forEach((bar, index) => {
+      const level = levels[index] ?? 0.12;
+      bar.style.height = `${Math.max(10, Math.round(level * 100))}%`;
+    });
+  });
+}
+
+function stopMicMeter() {
+  cancelAnimationFrame(meterFrame);
+  meterFrame = 0;
+  meterStream?.getTracks().forEach((track) => track.stop());
+  meterStream = null;
+  try {
+    meterContext?.close?.();
+  } catch {
+    /* already closed */
+  }
+  meterContext = null;
+}
+
+function startMicMeter() {
+  stopMicMeter();
+  if (!barSets.length) return;
+
+  const animate = (readLevel) => {
+    const count = barSets[0]?.bars.length || 0;
+    const step = () => {
+      meterPhase += 0.22;
+      const base = readLevel();
+      const levels = Array.from({ length: count }, (_, index) => {
+        const wave = 0.5 + 0.5 * Math.sin(meterPhase + index * 0.55);
+        const envelope = Math.sin((Math.PI * (index + 1)) / (count + 1));
+        return Math.min(1, 0.1 + base * (0.55 + wave * 0.75) * envelope + 0.08 * wave);
+      });
+      paintBars(levels);
+      meterFrame = requestAnimationFrame(step);
+    };
+    step();
+  };
+
+  const fallback = () => animate(() => 0.55);
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    fallback();
+    return;
+  }
+
+  navigator.mediaDevices.getUserMedia({ audio: true })
+    .then((stream) => {
+      meterStream = stream;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        fallback();
+        return;
+      }
+      meterContext = new AudioCtx();
+      const analyser = meterContext.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.75;
+      meterContext.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+
+      animate(() => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let index = 0; index < data.length; index += 1) {
+          const value = (data[index] - 128) / 128;
+          sum += value * value;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        return Math.min(1, rms * 6.5);
+      });
+    })
+    .catch(fallback);
+}
+
+function showRecording() {
+  if (voiceRecording) voiceRecording.hidden = false;
+  barSets.forEach(({ container }) => { container.hidden = false; });
+  startMicMeter();
+}
+
+function hideRecording() {
+  if (voiceRecording) voiceRecording.hidden = true;
+  barSets.forEach(({ container }) => { container.hidden = true; });
+  stopMicMeter();
+  paintBars([]);
+}
+
+window.addEventListener('pagehide', () => stopMicMeter());
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRecognition) {
   voiceInput.disabled = true;
@@ -120,6 +232,7 @@ if (!SpeechRecognition) {
 
   recognition.onstart = () => {
     voiceInput.classList.add('is-listening');
+    showRecording();
     if (voiceModeEnabled) {
       voiceMode.classList.add('is-listening');
       voiceModeStatus.textContent = 'دارم گوش می‌دهم…';
@@ -133,9 +246,11 @@ if (!SpeechRecognition) {
     else input.focus();
   };
   recognition.onerror = () => {
+    hideRecording();
     input.placeholder = 'صدا دریافت نشد؛ دوباره تلاش کن.';
   };
   recognition.onend = () => {
+    hideRecording();
     voiceInput.classList.remove('is-listening');
     voiceMode.classList.remove('is-listening');
     if (voiceModeEnabled) voiceModeStatus.textContent = 'نوا در حال پاسخ‌دادن است…';
