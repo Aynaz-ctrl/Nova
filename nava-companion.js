@@ -144,12 +144,40 @@ function buildPersonalityPicker(onPick, onReset, currentId) {
 function initNavaCompanion() {
   const image = document.querySelector('#nava-state-image');
   const video = document.querySelector('#nava-state-video');
+  const aside = document.querySelector('.nava-state');
   if (!image || !video) return;
 
   let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
 
   const pickButton = () => document.querySelector('.nava-pick');
   const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'personality-state'];
+
+  // لمس کاراکتر روی موبایل، همان منوی دسکتاپ را باز و بسته می‌کند.
+  const setMenuOpen = (open) => {
+    aside.classList.toggle('is-open', open);
+    aside.setAttribute('aria-expanded', String(open));
+  };
+  if (aside) {
+    aside.setAttribute('aria-expanded', 'false');
+    aside.addEventListener('click', (event) => {
+      if (aside.classList.contains('nava-menu')) return;
+      if (event.target.closest('.nava-menu')) return;
+      setMenuOpen(!aside.classList.contains('is-open'));
+    });
+    document.addEventListener('click', (event) => {
+      if (!aside.contains(event.target)) setMenuOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    });
+    aside.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        if (event.target.closest('.nava-menu')) return;
+        event.preventDefault();
+        setMenuOpen(!aside.classList.contains('is-open'));
+      }
+    });
+  }
 
   const showImage = (src, label, extraClass) => {
     video.hidden = true;
@@ -226,6 +254,8 @@ function initNavaCompanion() {
   document.querySelectorAll('.nava-pick').forEach((button) => {
     button.addEventListener('click', (event) => {
       event.preventDefault();
+      event.stopPropagation();
+      setMenuOpen(false);
       picker.open(button);
     });
   });
