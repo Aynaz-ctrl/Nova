@@ -11,9 +11,12 @@ const voiceModeToggle = document.querySelector('#voice-mode-toggle');
 const voiceModeClose = document.querySelector('#voice-mode-close');
 const voiceOrbButton = document.querySelector('#voice-orb-button');
 const voiceModeStatus = document.querySelector('#voice-mode-status');
+const voiceModeTranscript = document.querySelector('#voice-mode-transcript');
 let voiceModeEnabled = false;
 let recognition;
 let speakingMessage;
+let voiceListening = false;
+let voiceTranscript = '';
 
 function stopSpeaking() {
   window.speechSynthesis?.cancel();
@@ -77,27 +80,92 @@ function appendMessage(text, type) {
   return message;
 }
 
+function setOrbState(listening) {
+  voiceOrbButton.textContent = listening ? 'پایان گفت‌وگو' : 'شروع گفت‌وگو';
+  voiceOrbButton.classList.toggle('is-listening', listening);
+}
+
+function resetVoiceTranscript() {
+  voiceTranscript = '';
+  if (voiceModeTranscript) {
+    voiceModeTranscript.textContent = '';
+    voiceModeTranscript.hidden = true;
+  }
+}
+
 function openVoiceMode() {
   voiceModeEnabled = true;
   voiceMode.hidden = false;
-  voiceModeStatus.textContent = 'برای شروع، دایرهٔ آبی را لمس کن.';
+  resetVoiceTranscript();
+  setOrbState(false);
+  voiceModeStatus.textContent = 'برای شروع، دکمهٔ پایین را بزن.';
 }
 
 function closeVoiceMode() {
   voiceModeEnabled = false;
-  recognition?.stop();
+  voiceListening = false;
+  try {
+    recognition?.stop();
+  } catch {
+    /* already stopped */
+  }
+  hideRecording();
+  voiceMode.classList.remove('is-listening');
   stopSpeaking();
   voiceMode.hidden = true;
+  setOrbState(false);
+  resetVoiceTranscript();
+}
+
+function startVoiceMode() {
+  if (!recognition) {
+    voiceModeStatus.textContent = 'گفت‌وگوی صوتی در این مرورگر پشتیبانی نمی‌شود.';
+    return;
+  }
+  resetVoiceTranscript();
+  voiceListening = true;
+  voiceModeStatus.textContent = 'حرف بزن؛ هر چه بگویی همین‌جا نوشته می‌شود.';
+  setOrbState(true);
+  try {
+    recognition.start();
+  } catch {
+    /* already running */
+  }
+}
+
+function endVoiceMode() {
+  voiceListening = false;
+  setOrbState(false);
+  voiceMode.classList.remove('is-listening');
+  try {
+    recognition?.stop();
+  } catch {
+    /* already stopped */
+  }
+  hideRecording();
+
+  const text = voiceTranscript.trim();
+  if (!text) {
+    voiceModeStatus.textContent = 'چیزی نشنیدم؛ دوباره «شروع گفت‌وگو» را بزن.';
+    return;
+  }
+
+  voiceMode.hidden = true;
+  voiceModeEnabled = false;
+  resetVoiceTranscript();
+  input.value = text;
+  form.requestSubmit();
+  voiceModeStatus.textContent = 'برای شروع، دکمهٔ پایین را بزن.';
 }
 
 voiceModeToggle.addEventListener('click', openVoiceMode);
 voiceModeClose.addEventListener('click', closeVoiceMode);
 voiceOrbButton.addEventListener('click', () => {
-  if (!recognition) {
-    voiceModeStatus.textContent = 'گفت‌وگوی صوتی در این مرورگر پشتیبانی نمی‌شود.';
+  if (voiceListening) {
+    endVoiceMode();
     return;
   }
-  recognition.start();
+  startVoiceMode();
 });
 
 // ---------- موج صدا هنگام ضبط ----------
@@ -219,7 +287,8 @@ if (!SpeechRecognition) {
 } else {
   recognition = new SpeechRecognition();
   recognition.lang = 'fa-IR';
-  recognition.interimResults = false;
+  recognition.interimResults = true;
+  recognition.continuous = true;
   recognition.maxAlternatives = 1;
 
   voiceInput.addEventListener('click', () => {
@@ -227,35 +296,87 @@ if (!SpeechRecognition) {
       recognition.stop();
       return;
     }
+    voiceTranscript = '';
     recognition.start();
   });
 
   recognition.onstart = () => {
     voiceInput.classList.add('is-listening');
     showRecording();
-    if (voiceModeEnabled) {
-      voiceMode.classList.add('is-listening');
-      voiceModeStatus.textContent = 'دارم گوش می‌دهم…';
-    }
     voiceInput.setAttribute('aria-pressed', 'true');
     voiceInput.title = 'پایان گفتن پیام';
+    if (voiceModeEnabled) {
+      voiceMode.classList.add('is-listening');
+      voiceModeStatus.textContent = 'حرف بزن؛ هر چه بگویی همین‌جا نوشته می‌شود.';
+      setOrbState(true);
+    }
   };
+
   recognition.onresult = (event) => {
-    input.value = event.results[0][0].transcript.trim();
-    if (voiceModeEnabled) form.requestSubmit();
-    else input.focus();
+    let interim = '';
+    let finalText = '';
+    for (let index = event.resultIndex; index < event.results.length; index += 1) {
+      const piece = event.results[index][0].transcript;
+      if (event.results[index].isFinal) finalText += ` ${piece}`;
+      else interim += ` ${piece}`;
+    }
+    if (finalText.trim()) voiceTranscript = `${voiceTranscript} ${finalText}`.trim();
+    const live = `${voiceTranscript} ${interim}`.trim();
+
+    if (voiceModeEnabled) {
+      if (voiceModeTranscript) {
+        voiceModeTranscript.hidden = !live;
+        voiceModeTranscript.textContent = live;
+      }
+      return;
+    }
+
+    input.value = live;
+    if (finalText.trim()) {
+      voiceInput.classList.remove('is-listening');
+      voiceInput.setAttribute('aria-pressed', 'false');
+      voiceInput.title = 'گفتن پیام با صدا';
+      recognition.stop();
+      input.focus();
+    }
   };
-  recognition.onerror = () => {
+
+  recognition.onerror = (event) => {
+    const ignored = ['no-speech', 'aborted', 'audio-capture'].includes(event.error);
+    if (voiceModeEnabled && voiceListening) {
+      if (ignored) return;
+      voiceListening = false;
+      setOrbState(false);
+      voiceMode.classList.remove('is-listening');
+      voiceModeStatus.textContent = 'صدا دریافت نشد؛ دوباره «شروع گفت‌وگو» را بزن.';
+      hideRecording();
+      return;
+    }
     hideRecording();
     input.placeholder = 'صدا دریافت نشد؛ دوباره تلاش کن.';
   };
+
   recognition.onend = () => {
-    hideRecording();
     voiceInput.classList.remove('is-listening');
-    voiceMode.classList.remove('is-listening');
-    if (voiceModeEnabled) voiceModeStatus.textContent = 'نوا در حال پاسخ‌دادن است…';
     voiceInput.setAttribute('aria-pressed', 'false');
     voiceInput.title = 'گفتن پیام با صدا';
+
+    // در حالت گفت‌وگوی صوتی تا وقتی کاربر «پایان گفت‌وگو» را نزده، دوباره گوش می‌دهیم.
+    if (voiceModeEnabled && voiceListening) {
+      window.setTimeout(() => {
+        if (!voiceModeEnabled || !voiceListening) return;
+        try {
+          recognition.start();
+        } catch {
+          /* در حال اجراست */
+        }
+      }, 260);
+      return;
+    }
+
+    hideRecording();
+    voiceMode.classList.remove('is-listening');
+    if (voiceModeEnabled) voiceModeStatus.textContent = 'برای شروع، دکمهٔ پایین را بزن.';
   };
 }
 
