@@ -1,4 +1,4 @@
-const savedLessons = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
+const savedLessons = aynStore.get('aynovaLessons');
 const courseData = {
   2: ['ساخت جیمیل بخش ۱', 'ساخت جیمیل بخش ۲', 'ورود و ثبت نام در هوش مصنوعی'],
   3: ['Prompt چیست؟', 'اصول پرامت نویسی بخش ۱', 'اصول پرامت نویسی بخش ۲', 'تست پرامت'],
@@ -118,7 +118,7 @@ function openChapterCelebration() {
 
   // اگر فصلی کامل شده ولی پیامش هنوز دیده نشده، همان پیام یک‌بار نشان داده می‌شود.
   if (!chapter) {
-    const celebrated = JSON.parse(localStorage.getItem('aynovaChapterCelebrated') || '{}');
+    const celebrated = aynStore.get('aynovaChapterCelebrated');
     const complete = Object.keys(chapterTitles).map(Number).find((id) => {
       const total = id === 1 || id === 2 ? 3 : 4;
       const done = [...Array(total)].every((_, index) => savedLessons[`${id}-${index + 1}`]);
@@ -130,9 +130,9 @@ function openChapterCelebration() {
   if (!chapter || !chapterTitles[chapter]) return;
 
   localStorage.removeItem('aynovaPendingChapter');
-  const celebrated = JSON.parse(localStorage.getItem('aynovaChapterCelebrated') || '{}');
+  const celebrated = aynStore.get('aynovaChapterCelebrated');
   celebrated[chapter] = true;
-  localStorage.setItem('aynovaChapterCelebrated', JSON.stringify(celebrated));
+  aynStore.set('aynovaChapterCelebrated', celebrated);
 
   if (fromUrl && window.history?.replaceState) {
     window.history.replaceState(null, '', 'courses.html?v=11');

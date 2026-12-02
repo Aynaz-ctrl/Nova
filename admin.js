@@ -37,11 +37,16 @@ function showDashboard() {
 
 async function loadOverview() {
   const response = await fetch(aynApi('/api/admin/overview'));
-  if (!response.ok) throw new Error();
-  overview = await response.json();
+  if (!response.ok) throw new Error('اطلاعات پنل خوانده نشد.');
+  const data = await response.json();
+  overview = { learners: Array.isArray(data.learners) ? data.learners : [], questions: Array.isArray(data.questions) ? data.questions : [], feedback: Array.isArray(data.feedback) ? data.feedback : [] };
   showDashboard();
 }
 
 searchField.addEventListener('input', renderLearners);
 
-loadOverview().catch(() => undefined);
+loadOverview().catch((error) => {
+  // صفحهٔ خالی و بی‌توضیح نمی‌گذاریم؛ به مدیر می‌گوییم مشکل کجاست.
+  document.querySelector('#updated-at').textContent = 'دریافت اطلاعات انجام نشد؛ اتصال سرور را بررسی و صفحه را دوباره باز کن.';
+  window.aynShowError?.(error?.message || 'دریافت اطلاعات پنل انجام نشد.');
+});

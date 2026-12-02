@@ -104,12 +104,13 @@
   ratingGroup?.addEventListener('mouseleave', () => paintRating(currentRating, false));
 
   feedbackSave?.addEventListener('click', () => {
-    const text = feedbackText.value.trim();
+    const text = (feedbackText?.value || '').trim();
     if (!text) {
+      if (!feedbackNote) return;
       feedbackNote.hidden = false;
       feedbackNote.classList.add('error');
       feedbackNote.textContent = 'یک جمله بنویس تا نظرت ثبت شود.';
-      feedbackText.focus();
+      feedbackText?.focus();
       return;
     }
 

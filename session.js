@@ -46,23 +46,30 @@ function applyServerLearner(learner) {
   Object.entries(learner.challenges || {}).forEach(([id, result]) => localStorage.setItem(`aynovaChallenge${id}`, JSON.stringify(result)));
 }
 
+// ذخیره در سرور «تلاش می‌کند» ولی هیچ‌وقت درس‌خواندن را متوقف نمی‌کند:
+// اگر اینترنت نبود، پیشرفت در همین مرورگر ذخیره شده و بعداً دوباره فرستاده می‌شود.
 async function saveLearnerData() {
-  const profile = localProfile();
-  const character = localObject('aynovaCharacterSelection', null) || { gender: localStorage.getItem('aynovaCharacter') || '' };
-  const response = await fetch(aynApi('/api/learners'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ learnerId: localStorage.getItem('aynovaLearnerId'), name: profile.firstName, profile, character })
-  });
-  if (!response.ok) return;
-  const data = await response.json();
-  localStorage.setItem('aynovaLearnerId', data.learner.id);
-  const progress = localProgress();
-  await fetch(aynApi(`/api/learners/${data.learner.id}/progress`), {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...progress, profile, character })
-  });
+  try {
+    const profile = localProfile();
+    const character = localObject('aynovaCharacterSelection', null) || { gender: localStorage.getItem('aynovaCharacter') || '' };
+    const response = await fetch(aynApi('/api/learners'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ learnerId: localStorage.getItem('aynovaLearnerId'), name: profile.firstName, profile, character })
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data?.learner?.id) return;
+    localStorage.setItem('aynovaLearnerId', data.learner.id);
+    const progress = localProgress();
+    await fetch(aynApi(`/api/learners/${data.learner.id}/progress`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...progress, profile, character })
+    });
+  } catch {
+    return;
+  }
 }
 
 async function startLearnerSync() {

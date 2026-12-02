@@ -433,8 +433,15 @@ form.addEventListener('submit', async (event) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text, name, learnerId: localStorage.getItem(learnerKey) })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'پاسخی دریافت نشد.');
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (!response.ok || !data || typeof data.reply !== 'string') {
+      throw new Error(data?.error || 'نوا الان نتوانست جواب بدهد. یک‌بار دیگر بپرس.');
+    }
     localStorage.setItem(learnerKey, data.learnerId);
     const replyVoiceButton = addVoiceOutput(pendingReply, data.reply);
     if (voiceModeEnabled) {
@@ -442,7 +449,10 @@ form.addEventListener('submit', async (event) => {
       speakMessage(replyVoiceButton, data.reply);
     }
   } catch (error) {
-    pendingReply.textContent = error.message || 'ارتباط با نوا برقرار نشد. دوباره تلاش کن.';
+    const network = /Failed to fetch|NetworkError|Load failed|fetch/i.test(String(error?.message || ''));
+    pendingReply.textContent = network
+      ? 'ارتباط با نوا برقرار نشد؛ اینترنتت را بررسی کن و دوباره تلاش کن.'
+      : (error?.message || 'ارتباط با نوا برقرار نشد. دوباره تلاش کن.');
     pendingReply.classList.add('error');
   } finally {
     input.disabled = false;

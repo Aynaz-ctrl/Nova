@@ -4,11 +4,32 @@ const path = require('node:path');
 const dataDirectory = process.env.DATA_DIR || path.join(__dirname, 'data');
 const filePath = path.join(dataDirectory, 'database.json');
 
+function emptyDatabase() {
+  return { learners: {} };
+}
+
+// اگر فایل دیتابیس خراب یا نصفه باشد، سرور نباید از کار بیفتد:
+// نسخهٔ خراب کنار گذاشته می‌شود و با دیتابیس تازه ادامه می‌دهیم.
 function read() {
   if (!fs.existsSync(filePath)) {
-    write({ learners: {} });
+    const fresh = emptyDatabase();
+    write(fresh);
+    return fresh;
   }
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || !parsed.learners || typeof parsed.learners !== 'object') {
+      throw new Error('invalid-database');
+    }
+    return parsed;
+  } catch {
+    try {
+      fs.copyFileSync(filePath, `${filePath}.corrupt-${Date.now()}`);
+    } catch {}
+    const fresh = emptyDatabase();
+    write(fresh);
+    return fresh;
+  }
 }
 
 function write(database) {

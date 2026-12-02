@@ -51,19 +51,32 @@ function sendJson(response, status, body) {
 function readBody(request) {
   return new Promise((resolve, reject) => {
     let body = '';
+    let settled = false;
     request.setEncoding('utf8');
     request.on('data', (chunk) => {
+      if (settled) return;
       body += chunk;
-      if (body.length > 4096) reject(new Error('too-large'));
+      if (body.length > 4096) {
+        settled = true;
+        // بقیهٔ بدنهٔ درخواست خوانده و دور ریخته می‌شود تا مشتری پاسخ ۴۱۳ را دریافت کند.
+        request.resume();
+        reject(new Error('too-large'));
+      }
     });
     request.on('end', () => {
+      if (settled) return;
+      settled = true;
       try {
         resolve(JSON.parse(body));
       } catch {
         reject(new Error('invalid-json'));
       }
     });
-    request.on('error', reject);
+    request.on('error', (error) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    });
   });
 }
 
@@ -80,20 +93,40 @@ function learnerProgress(learner) {
 }
 
 function serveStatic(request, response) {
-  const requestPath = new URL(request.url, `http://${request.headers.host}`).pathname;
-  const fileName = requestPath === '/' ? 'index.html' : decodeURIComponent(requestPath).replace(/^\/+/, '');
-  const filePath = path.resolve(publicDirectory, fileName);
-  const privatePath = fileName.startsWith('data/') || fileName === 'server.js' || fileName === 'database.js' || fileName === 'package.json';
+  try {
+    const requestPath = new URL(request.url, `http://${request.headers.host}`).pathname;
+    const fileName = requestPath === '/' ? 'index.html' : decodeURIComponent(requestPath).replace(/^\/+/, '');
+    const filePath = path.resolve(publicDirectory, fileName);
+    const privatePath = fileName.startsWith('data/') || fileName === 'server.js' || fileName === 'database.js' || fileName === 'package.json';
 
-  if (privatePath || !filePath.startsWith(`${publicDirectory}${path.sep}`) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('صفحه پیدا نشد.');
-    return;
+    if (privatePath || !filePath.startsWith(`${publicDirectory}${path.sep}`) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('صفحه پیدا نشد.');
+      return;
+    }
+
+    const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+    const stream = fs.createReadStream(filePath);
+    // هدرها را تا بازشدن واقعی فایل نمی‌فرستیم تا خطای خواندن قابل جبران باشد.
+    stream.once('open', () => {
+      response.writeHead(200, { 'Content-Type': `${types[path.extname(filePath)] || 'application/octet-stream'}; charset=utf-8`, 'Cache-Control': 'no-store' });
+      stream.pipe(response);
+    });
+    // اگر خواندن فایل وسط کار خطا داد، به‌جای کرش‌کردن سرور، خطا را ببند.
+    stream.on('error', () => {
+      if (response.headersSent) {
+        response.destroy();
+        return;
+      }
+      response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('خواندن فایل انجام نشد.');
+    });
+  } catch {
+    if (!response.headersSent) {
+      response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('درخواست معتبر نیست.');
+    }
   }
-
-  const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
-  response.writeHead(200, { 'Content-Type': `${types[path.extname(filePath)] || 'application/octet-stream'}; charset=utf-8`, 'Cache-Control': 'no-store' });
-  fs.createReadStream(filePath).pipe(response);
 }
 
 const server = http.createServer(async (request, response) => {
@@ -225,6 +258,11 @@ const server = http.createServer(async (request, response) => {
 
 server.listen(port, () => {
   console.log(`AyNova is running on port ${port}`);
+});
+
+// خطاهای سطح اتصال (مثلاً درخواست نصفه‌کاره) نباید سرور را بخوابانند.
+server.on('clientError', (error, socket) => {
+  if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
 });
 
 function shutdown() {

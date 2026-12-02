@@ -21,7 +21,7 @@ function showDoneState() {
   markDone.setAttribute('aria-pressed', 'true');
 }
 
-const saved = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
+const saved = aynStore.get('aynovaLessons');
 if (saved[lessonId]) showDoneState();
 
 const nextId = lessonNumber < lessons[chapterId].length ? `${chapterId}-${lessonNumber + 1}` : null;
@@ -44,10 +44,10 @@ function showLessonReward() {
 }
 
 markDone.addEventListener('click', () => {
-  const current = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
+  const current = aynStore.get('aynovaLessons');
   const firstTime = !current[lessonId];
   current[lessonId] = true;
-  localStorage.setItem('aynovaLessons', JSON.stringify(current));
+  aynStore.set('aynovaLessons', current);
   window.aynovaSync?.save();
   showDoneState();
   if (!firstTime) return;
@@ -55,9 +55,9 @@ markDone.addEventListener('click', () => {
   const chapterFinished = lessons[chapterId].every((_, index) => current[`${chapterId}-${index + 1}`]);
   if (chapterFinished) {
     // پایان فصل: پیام جشن در صفحهٔ دوره‌ها نمایش داده می‌شود و کاربر همان‌جا می‌ماند.
-    const completedChapters = JSON.parse(localStorage.getItem('aynovaCompletedChapters') || '{}');
+    const completedChapters = aynStore.get('aynovaCompletedChapters');
     completedChapters[chapterId] = true;
-    localStorage.setItem('aynovaCompletedChapters', JSON.stringify(completedChapters));
+    aynStore.set('aynovaCompletedChapters', completedChapters);
     localStorage.setItem('aynovaPendingChapter', String(chapterId));
     window.location.href = `courses.html?v=11&celebrate=${chapterId}`;
     return;

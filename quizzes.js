@@ -7,7 +7,7 @@ const chapterInfo = {
 
 const quizId = new URLSearchParams(window.location.search).get('quiz');
 const page = document.querySelector('#quizzes-page');
-const savedLessons = JSON.parse(localStorage.getItem('aynovaLessons') || '{}');
+const savedLessons = aynStore.get('aynovaLessons');
 
 function isChapterComplete(id) {
   return [...Array(chapterInfo[id].lessons)].every((_, index) => savedLessons[`${id}-${index + 1}`]);
@@ -29,7 +29,7 @@ function showQuiz(id) {
     const result = document.querySelector('#quiz-result');
     result.hidden = false;
     result.innerHTML = `<strong>${correct ? 'آفرین! پاسخ درست بود.' : 'تلاش خوبی بود؛ یکبار دیگر درس را مرور کن.'}</strong><p>امتیاز این آزمون: ${correct ? '۱۰' : '۵'} از ۱۰</p>`;
-    localStorage.setItem(`aynovaQuiz${id}`, JSON.stringify({ correct, score: correct ? 10 : 5 }));
+    aynStore.set(`aynovaQuiz${id}`, { correct, score: correct ? 10 : 5 });
     window.aynovaSync?.save();
   });
 }

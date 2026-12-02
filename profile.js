@@ -37,7 +37,7 @@ function buildCharacters(gender) {
 
 const characters = { girl: buildCharacters('girl'), boy: buildCharacters('boy') };
 
-const savedSelection = JSON.parse(localStorage.getItem('aynovaCharacterSelection') || '{}');
+const savedSelection = aynStore.get('aynovaCharacterSelection');
 
 function applySelection(selection) {
   const onboardingGender = localStorage.getItem('aynovaCharacter') || 'girl';
