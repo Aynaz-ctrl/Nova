@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
+const { addFeedback, addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 
 const port = Number(process.env.PORT) || 3000;
@@ -134,6 +134,27 @@ const server = http.createServer(async (request, response) => {
         return;
       }
       addQuestion({ id: randomUUID(), firstName, lastName, phone, question });
+      sendJson(response, 201, { saved: true });
+      return;
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/feedback') {
+      const body = await readBody(request);
+      const text = typeof body.text === 'string' ? body.text.trim().slice(0, 500) : '';
+      if (!text) {
+        sendJson(response, 400, { error: 'متن نظر خالی است.' });
+        return;
+      }
+      const chapter = Number(body.chapter);
+      const rating = Number(body.rating);
+      addFeedback({
+        id: randomUUID(),
+        learnerId: typeof body.learnerId === 'string' ? body.learnerId.slice(0, 80) : '',
+        firstName: typeof body.firstName === 'string' ? body.firstName.trim().slice(0, 50) : '',
+        chapter: Number.isFinite(chapter) ? chapter : 0,
+        rating: Number.isFinite(rating) ? Math.min(5, Math.max(0, Math.round(rating))) : 0,
+        text
+      });
       sendJson(response, 201, { saved: true });
       return;
     }

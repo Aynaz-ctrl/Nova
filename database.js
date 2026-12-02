@@ -84,6 +84,14 @@ function addQuestion(question) {
   write(database);
 }
 
+function addFeedback(feedback) {
+  const database = read();
+  database.feedback = database.feedback || [];
+  database.feedback.push({ ...feedback, createdAt: new Date().toISOString() });
+  database.feedback = database.feedback.slice(-1000);
+  write(database);
+}
+
 function weeklyLeaders() {
   const database = read();
   const start = new Date();
@@ -122,7 +130,7 @@ function adminOverview() {
     messages: (learner.messages || []).length,
     updatedAt: learner.updatedAt || learner.createdAt
   })).sort((first, second) => new Date(second.updatedAt) - new Date(first.updatedAt));
-  return { learners, questions: [...(database.questions || [])].reverse() };
+  return { learners, questions: [...(database.questions || [])].reverse(), feedback: [...(database.feedback || [])].reverse() };
 }
 
-module.exports = { addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders };
+module.exports = { addFeedback, addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders };
