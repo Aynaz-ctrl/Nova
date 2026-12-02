@@ -102,3 +102,51 @@ function unlockCourses() {
 }
 
 if (localStorage.getItem('aynovaFullAccess') === 'true') unlockCourses();
+
+// پیام جشن پایان فصل، همان‌جا در صفحهٔ دوره‌ها نمایش داده می‌شود.
+const chapterTitles = {
+  1: 'آشنایی با دنیای هوش مصنوعی',
+  2: 'جیمیل و ورود',
+  3: 'هنر Prompt نویسی',
+  4: 'معرفی ابزارهای AI'
+};
+
+function openChapterCelebration() {
+  const fromUrl = new URLSearchParams(window.location.search).get('celebrate');
+  const pending = localStorage.getItem('aynovaPendingChapter');
+  let chapter = Number(fromUrl || pending || 0);
+
+  // اگر فصلی کامل شده ولی پیامش هنوز دیده نشده، همان پیام یک‌بار نشان داده می‌شود.
+  if (!chapter) {
+    const celebrated = JSON.parse(localStorage.getItem('aynovaChapterCelebrated') || '{}');
+    const complete = Object.keys(chapterTitles).map(Number).find((id) => {
+      const total = id === 1 || id === 2 ? 3 : 4;
+      const done = [...Array(total)].every((_, index) => savedLessons[`${id}-${index + 1}`]);
+      return done && !celebrated[id];
+    });
+    chapter = complete || 0;
+  }
+
+  if (!chapter || !chapterTitles[chapter]) return;
+
+  localStorage.removeItem('aynovaPendingChapter');
+  const celebrated = JSON.parse(localStorage.getItem('aynovaChapterCelebrated') || '{}');
+  celebrated[chapter] = true;
+  localStorage.setItem('aynovaChapterCelebrated', JSON.stringify(celebrated));
+
+  if (fromUrl && window.history?.replaceState) {
+    window.history.replaceState(null, '', 'courses.html?v=11');
+  }
+
+  window.aynovaCelebration?.open({
+    chapter,
+    chapterMode: true,
+    eyebrow: 'تبریک! فصل تمام شد',
+    title: `فصل ${chapter.toLocaleString('fa-IR')} را کامل کردی`,
+    message: `آفرین! همهٔ درس‌های «${chapterTitles[chapter]}» را با موفقیت گذراندی. پر قدرت ادامه بده تا به مدرک آی‌نوا برسی؛ آزمون این فصل هم برایت باز شد.`,
+    href: `quizzes.html?v=1&quiz=${chapter}`,
+    label: 'رفتن به آزمون فصل'
+  });
+}
+
+openChapterCelebration();

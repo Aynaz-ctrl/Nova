@@ -7,13 +7,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="courses.css?v=20" />
+    <link rel="stylesheet" href="courses.css?v=21" />
+    <link rel="stylesheet" href="celebration.css?v=1" />
     <link rel="stylesheet" href="mobile-nav.css?v=3" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
     <script src="session.js?v=2" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
-    <script src="courses.js?v=9" defer></script>
+    <script src="celebration.js?v=1" defer></script>
+    <script src="courses.js?v=10" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -57,6 +59,71 @@
           <p class="payment-error" id="payment-error" role="alert" hidden>لطفاً اطلاعات کارت را کامل وارد کن.</p>
           <button class="payment-submit" type="submit">پرداخت</button>
         </form>
+      </section>
+    </div>
+
+    <div class="celebration" id="celebration" role="dialog" aria-modal="true" aria-labelledby="celebration-title" hidden>
+      <section class="celebration-card" tabindex="-1">
+        <div class="spark-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="celebration-badge" aria-hidden="true">
+          <span class="badge-glow"></span>
+          <span class="badge-star badge-star-a">✦</span>
+          <span class="badge-star badge-star-b">✦</span>
+          <span class="badge-star badge-star-c">✦</span>
+          <span class="badge-star badge-star-d">✧</span>
+          <span class="badge-star badge-star-e">✧</span>
+          <svg class="badge-trophy" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="trophyGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe9a8" />
+                <stop offset=".45" stop-color="#f5c14b" />
+                <stop offset="1" stop-color="#c98a1c" />
+              </linearGradient>
+            </defs>
+            <path d="M20 8h24v14a12 12 0 0 1-24 0V8Z" fill="url(#trophyGold)" />
+            <path d="M20 11h-6a7 7 0 0 0 7 10M44 11h6a7 7 0 0 1-7 10" fill="none" stroke="url(#trophyGold)" stroke-width="3.4" stroke-linecap="round" />
+            <path d="M32 34v9" stroke="url(#trophyGold)" stroke-width="4.4" stroke-linecap="round" />
+            <rect x="22" y="43" width="20" height="5" rx="2.5" fill="url(#trophyGold)" />
+            <rect x="18" y="48" width="28" height="7" rx="3.2" fill="#c98a1c" />
+            <path d="m32 13 1.9 3.9 4.3.6-3.1 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3.1-3 4.3-.6Z" fill="#fff8e2" />
+          </svg>
+        </div>
+        <p class="celebration-eyebrow" id="celebration-eyebrow">آفرین!</p>
+        <h2 id="celebration-title">درس را کامل کردی</h2>
+        <p id="celebration-message">یک قدم دیگر جلو رفتی و یک درس را تا آخر یاد گرفتی.</p>
+        <a class="chapter-cert-link" id="chapter-cert-link" href="certificate.html" hidden>🎓 مسیرت تا مدرک</a>
+        <div class="celebration-nava">
+          <img id="celebration-nava-image" src="assets/nava-standing.png?v=5" alt="ربات نوا" />
+          <p class="nava-cheer">پر قدرت ادامه بده!</p>
+        </div>
+
+        <div class="chapter-extras" id="chapter-extras" hidden>
+          <section class="chapter-rating" aria-labelledby="rating-title">
+            <h3 id="rating-title">فصل <span id="rating-chapter">۱</span> چطور بود؟</h3>
+            <div class="rating-stars" id="rating-stars" role="radiogroup" aria-labelledby="rating-title">
+              <button class="rating-star" type="button" role="radio" aria-checked="false" data-value="1" aria-label="یک ستاره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+              <button class="rating-star" type="button" role="radio" aria-checked="false" data-value="2" aria-label="دو ستاره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+              <button class="rating-star" type="button" role="radio" aria-checked="false" data-value="3" aria-label="سه ستاره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+              <button class="rating-star" type="button" role="radio" aria-checked="false" data-value="4" aria-label="چهار ستاره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+              <button class="rating-star" type="button" role="radio" aria-checked="false" data-value="5" aria-label="پنج ستاره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+            </div>
+            <p class="rating-note" id="rating-note" role="status" aria-live="polite">با زدن ستاره‌ها بگو این فصل چقدر به کارت آمد.</p>
+          </section>
+
+          <section class="chapter-feedback">
+            <h3>حرف دل تو با نوا</h3>
+            <p>نقاط قوت و ضعف نوا را بنویس؛ اگر ایده‌ای هم داری، همین‌جا بگو.</p>
+            <label class="sr-only" for="chapter-feedback-text">نقاط قوت و ضعف نوا و ایده‌ها</label>
+            <textarea id="chapter-feedback-text" rows="3" maxlength="500" placeholder="مثلاً: نوا خیلی مهربونه و خوب توضیح می‌ده، ولی دوست دارم بیشتر بازی داشته باشه…"></textarea>
+            <button id="chapter-feedback-save" type="button">ثبت نظر</button>
+            <p class="feedback-note" id="feedback-note" role="status" aria-live="polite" hidden></p>
+          </section>
+        </div>
+
+        <div class="celebration-actions">
+          <a id="celebration-next" href="courses.html?v=10">درس بعدی</a>
+          <button id="celebration-close" type="button">بستن</button>
+        </div>
       </section>
     </div>
   </body>
