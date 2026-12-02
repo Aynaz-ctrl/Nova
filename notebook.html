@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>دفترچهٔ یادداشت | AyNova AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="notebook.css?v=1" />
+    <link rel="stylesheet" href="mobile-nav.css?v=3" />
+    <link rel="stylesheet" href="mobile-layout.css?v=2" />
+    <script src="api.js?v=1" defer></script>
+    <script src="errors.js?v=1" defer></script>
+    <script src="session.js?v=3" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
+    <script src="notebook.js?v=1" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html"><span>✦</span> Aynova <em>AI</em></a>
+      <nav aria-label="منوی اصلی">
+        <a href="dashboard.html"><b>⌂</b>خانه</a><a href="courses.html?v=13"><b>📖</b>دوره‌ها</a><a href="challenges.html?v=2"><b>★</b>چالش‌ها</a><a href="quizzes.html?v=2"><b>☑︎</b>آزمون‌ها</a><a href="progress.html?v=3"><b>📈</b>پیشرفت</a><a href="certificate.html"><b>🎓</b>مدرک</a><a href="chatbot.html?v=2"><b>✦</b>چت‌بات</a><a class="active" href="notebook.html"><b>📝</b>دفترچه</a><a href="profile.html?v=1"><b>◉</b>پروفایل</a><a href="best.html"><b>♛</b>برترین‌ها</a>
+      </nav>
+    </aside>
+
+    <main class="notebook-page">
+      <section class="notebook-title">
+        <p>جای نکته‌های تو</p>
+        <h1>دفترچهٔ یادداشت</h1>
+        <span>هر چیزی که یاد می‌گیری را همین‌جا بنویس، رنگش کن و برای همیشه داشته باش.</span>
+      </section>
+
+      <section class="notebook-bar" aria-label="ابزارهای دفترچه">
+        <button class="new-note" id="new-note" type="button"><b aria-hidden="true">＋</b> یادداشت تازه</button>
+        <label class="note-search">
+          <span class="sr-only">جست‌وجو در یادداشت‌ها</span>
+          <input id="note-search" type="search" placeholder="جست‌وجو در یادداشت‌ها…" autocomplete="off" />
+        </label>
+        <p class="save-state" id="save-state" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="notebook-layout">
+        <aside class="note-list-wrap" aria-labelledby="note-list-title">
+          <h2 class="sr-only" id="note-list-title">یادداشت‌های من</h2>
+          <div class="note-list" id="note-list"></div>
+          <p class="note-empty" id="note-empty">هنوز یادداشتی نداری. با دکمهٔ «یادداشت تازه» شروع کن.</p>
+        </aside>
+
+        <section class="note-editor" id="note-editor" hidden>
+          <div class="editor-head">
+            <label class="sr-only" for="note-title">عنوان یادداشت</label>
+            <input class="note-title-input" id="note-title" type="text" placeholder="عنوان یادداشت…" maxlength="80" autocomplete="off" />
+            <button class="note-delete" id="note-delete" type="button" aria-label="حذف این یادداشت">🗑</button>
+          </div>
+
+          <div class="editor-toolbar" role="toolbar" aria-label="قالب‌بندی یادداشت">
+            <div class="tool-group" aria-label="قالب متن">
+              <button type="button" data-command="bold" aria-label="توپر" title="توپر"><b>B</b></button>
+              <button type="button" data-command="italic" aria-label="کج" title="کج"><i>I</i></button>
+              <button type="button" data-command="underline" aria-label="زیرخط" title="زیرخط"><u>U</u></button>
+              <button type="button" data-command="strikeThrough" aria-label="خط‌خورده" title="خط‌خورده"><s>S</s></button>
+            </div>
+            <div class="tool-group" aria-label="ساختار">
+              <button type="button" data-block="h3" aria-label="تیتر" title="تیتر">H</button>
+              <button type="button" data-block="p" aria-label="متن معمولی" title="متن معمولی">¶</button>
+              <button type="button" data-command="insertUnorderedList" aria-label="فهرست نقطه‌ای" title="فهرست">•</button>
+              <button type="button" data-command="insertOrderedList" aria-label="فهرست شماره‌دار" title="فهرست شماره‌دار">۱.</button>
+            </div>
+            <div class="tool-group" aria-label="رنگ متن">
+              <span class="tool-label">رنگ</span>
+              <div class="swatches" id="text-colors"></div>
+            </div>
+            <div class="tool-group" aria-label="هایلایت">
+              <span class="tool-label">هایلایت</span>
+              <div class="swatches" id="highlight-colors"></div>
+            </div>
+            <div class="tool-group" aria-label="کاغذ">
+              <span class="tool-label">کاغذ</span>
+              <div class="paper-picks" id="paper-picks"></div>
+            </div>
+            <div class="tool-group" aria-label="طرح کاغذ">
+              <span class="tool-label">طرح</span>
+              <div class="pattern-picks" id="pattern-picks"></div>
+            </div>
+            <div class="tool-group" aria-label="تصویر">
+              <label class="image-button" for="image-input" title="افزودن عکس">🖼 عکس</label>
+              <input class="sr-only" id="image-input" type="file" accept="image/*" multiple />
+            </div>
+            <div class="tool-group" aria-label="برچسب تزئینی">
+              <button class="sticker-button" id="sticker-toggle" type="button" aria-expanded="false" title="برچسب تزئینی">✨ تزئین</button>
+              <div class="sticker-panel" id="sticker-panel" hidden></div>
+            </div>
+          </div>
+
+          <div class="note-paper paper-cream pattern-lined" id="note-paper">
+            <span class="washi" aria-hidden="true"></span>
+            <div class="note-content" id="note-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن یادداشت" data-placeholder="این‌جا بنویس… مثلاً: هوش مصنوعی از داده‌ها یاد می‌گیرد."></div>
+          </div>
+
+          <p class="editor-foot" id="editor-foot"></p>
+        </section>
+
+        <section class="note-placeholder" id="note-placeholder">
+          <span aria-hidden="true">📖</span>
+          <h2>یک یادداشت انتخاب کن</h2>
+          <p>از فهرست کنار، یکی را باز کن یا یادداشت تازه بساز.</p>
+        </section>
+      </div>
+    </main>
+
+    <div class="welcome-overlay" id="welcome" hidden>
+      <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="welcome-spark" aria-hidden="true">✦</div>
+        <img class="welcome-nava" src="assets/nava-standing.png?v=5" alt="" aria-hidden="true" />
+        <p class="welcome-eyebrow">به دفترچهٔ یادداشت خوش آمدی</p>
+        <h2 id="welcome-title">اینجا می‌تونی همهٔ نکته‌ها رو یادداشت کنی و داشته باشی</h2>
+        <p class="welcome-text">هر چیزی که در درس‌ها یاد می‌گیری، هر ایده‌ای که به ذهنت می‌رسد یا هر سؤالی که داری را همین‌جا بنویس. می‌تونی عکس بگذاری، رنگ عوض کنی و یادداشتت را تزئین کنی.</p>
+        <ul class="welcome-list">
+          <li><b>📝</b> نوشتن و نگه‌داشتن نکته‌ها</li>
+          <li><b>🖼</b> گذاشتن عکس در یادداشت</li>
+          <li><b>🎨</b> تغییر رنگ و کاغذ و تزئین</li>
+        </ul>
+        <button class="welcome-start" id="welcome-start" type="button">شروع می‌کنم!</button>
+      </section>
+    </div>
+  </body>
+</html>
