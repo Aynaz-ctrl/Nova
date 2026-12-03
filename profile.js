@@ -104,6 +104,23 @@ document.querySelectorAll('.gender-choice').forEach((button) => {
 document.querySelector('.gender-choice').classList.add('active');
 
 const editableFields = Object.values(fields);
+const accountName = document.querySelector('#account-name');
+const logoutButton = document.querySelector('#logout-account');
+const signedInAccount = window.aynAuth?.last?.();
+
+if (accountName && signedInAccount) {
+  accountName.textContent = `${signedInAccount.firstName || ''} ${signedInAccount.lastName || ''}`.trim() || 'دوست من';
+}
+
+logoutButton?.addEventListener('click', async () => {
+  logoutButton.disabled = true;
+  logoutButton.textContent = 'در حال خروج…';
+  try {
+    await window.aynovaSync?.save();
+  } catch {}
+  window.aynAuth?.logout?.();
+  window.location.href = 'index.html';
+});
 document.querySelector('#start-edit').addEventListener('click', () => {
   editableFields.forEach((field) => { field.disabled = false; });
   document.querySelector('#start-edit').hidden = true;
@@ -117,6 +134,7 @@ form.addEventListener('submit', (event) => {
   localStorage.setItem('aynovaLastName', fields.lastName.value.trim());
   localStorage.setItem('aynovaAge', fields.age.value);
   localStorage.setItem('aynovaParentPhone', fields.phone.value.trim());
+  window.aynAuth?.updateFromProfile({ characterSelection: aynStore.get('aynovaCharacterSelection') });
   window.aynovaSync?.save();
   document.querySelector('#saved-message').hidden = false;
   editableFields.forEach((field) => { field.disabled = true; });

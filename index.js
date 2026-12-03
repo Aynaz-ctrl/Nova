@@ -2,6 +2,38 @@ const questionForm = document.querySelector('#question-form');
 const questionNotice = document.querySelector('#question-notice');
 const introButton = document.querySelector('#intro-button');
 const introNotice = document.querySelector('#intro-notice');
+const heroLogin = document.querySelector('#hero-login');
+const heroWelcome = document.querySelector('#hero-welcome');
+
+// از همان اولین نگاه به صفحهٔ اول مشخص است که این دستگاه قبلاً حساب ساخته یا نه.
+function greetReturningUser() {
+  const account = window.aynAuth?.last?.();
+  if (!heroLogin) return;
+  if (!account) {
+    if (heroWelcome) heroWelcome.hidden = true;
+    return;
+  }
+
+  const name = String(account.firstName || '').trim() || 'دوست من';
+  const insideSession = sessionStorage.getItem('aynovaSessionStarted');
+  heroLogin.href = insideSession ? 'dashboard.html' : 'signup.html?v=8';
+  heroLogin.textContent = '';
+  const label = document.createElement('span');
+  label.textContent = insideSession ? `ادامهٔ خانهٔ آی‌نوا` : `ادامه با ${name}`;
+  const arrow = document.createElement('span');
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '←';
+  heroLogin.append(label, arrow);
+
+  if (heroWelcome) {
+    heroWelcome.textContent = insideSession
+      ? `سلام ${name}! خوش برگشتی؛ خانهٔ آی‌نوا منتظرت است.`
+      : `سلام ${name}! اسم تو روی این دستگاه ذخیره شده؛ برای واردشدن فقط رمز عبور خودت را وارد کن.`;
+    heroWelcome.hidden = false;
+  }
+}
+
+greetReturningUser();
 
 introButton.addEventListener('click', () => {
   introNotice.hidden = false;

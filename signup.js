@@ -1,57 +1,299 @@
+const auth = window.aynAuth;
 const signupForm = document.querySelector('#signup-form');
 const signupError = document.querySelector('#signup-error');
+const loginPanel = document.querySelector('#login-panel');
+const loginForm = document.querySelector('#login-form');
+const loginError = document.querySelector('#login-error');
+const loginName = document.querySelector('#login-name');
+const loginPassword = document.querySelector('#login-password');
+const pageEyebrow = document.querySelector('#page-eyebrow');
+const pageTitle = document.querySelector('#page-title');
+const accountsStrip = document.querySelector('#accounts-strip');
+const accountsList = document.querySelector('#accounts-list');
+const authToast = document.querySelector('#auth-toast');
+const switchToRegister = document.querySelector('#switch-to-register');
+const switchToLogin = document.querySelector('#switch-to-login');
 const completionMessage = 'بعد از تکمیل کامل این بخش می‌توانید وارد بخش بعدی شوید.';
+
+let loginTarget = null;
+let pending = false;
+let toastTimer = 0;
 
 function toEnglishDigits(value) {
   return value.replace(/[۰-۹]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit));
 }
 
+function displayName(account) {
+  return `${account.firstName || ''} ${account.lastName || ''}`.trim() || 'دوست من';
+}
+
+function nextPage(account) {
+  return account?.character ? 'dashboard.html' : 'characters.html?v=1';
+}
+
+function showToast(message) {
+  authToast.textContent = message;
+  authToast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    authToast.hidden = true;
+  }, 4000);
+}
+
+function showError(element, message) {
+  element.textContent = message;
+  element.hidden = false;
+  element.focus();
+}
+
+function clearError(element) {
+  element.hidden = true;
+  element.textContent = '';
+}
+
+function busy(button, isBusy, label) {
+  if (!button) return;
+  button.disabled = isBusy;
+  if (isBusy) {
+    button.dataset.label = button.textContent;
+    button.textContent = label || 'کمی صبر کن…';
+    return;
+  }
+  if (button.dataset.label) button.textContent = button.dataset.label;
+}
+
+// اگر این دستگاه قبلاً (قبل از اضافه‌شدن رمز) ثبت‌نام کرده باشد،
+// فیلدها با همان اطلاعات پر می‌شوند و پیشرفت قبلی با ساختن حساب حفظ می‌شود.
+function prefillFromExistingProfile() {
+  if (!auth || auth.hasAccounts()) return false;
+  const legacy = {
+    '#first-name': localStorage.getItem('aynovaFirstName'),
+    '#last-name': localStorage.getItem('aynovaLastName'),
+    '#age': localStorage.getItem('aynovaAge'),
+    '#parent-phone': localStorage.getItem('aynovaParentPhone')
+  };
+  if (!legacy['#first-name']) return false;
+  Object.entries(legacy).forEach(([selector, value]) => {
+    const field = document.querySelector(selector);
+    if (field && value) field.value = value;
+  });
+  const gender = localStorage.getItem('aynovaGender');
+  const radio = gender ? document.querySelector(`input[name="gender"][value="${gender}"]`) : null;
+  if (radio) radio.checked = true;
+  showToast('اطلاعات قبلی‌ات را آوردیم؛ فقط یک رمز دلخواه انتخاب کن تا حسابت ساخته شود.');
+  return true;
+}
+
+// صفحه دو حالت دارد: کسی که تازه می‌آید نام و رمز دلخواهش را وارد می‌کند،
+// و کسی که قبلاً حساب ساخته فقط رمز را وارد می‌کند.
+function setMode(mode, account) {
+  const isLogin = mode === 'login';
+  if (isLogin) {
+    loginTarget = account || auth?.last() || null;
+    loginName.textContent = loginTarget ? displayName(loginTarget) : 'دوست من';
+    pageEyebrow.textContent = 'خوش برگشتی';
+    pageTitle.textContent = 'ورود با رمز عبور';
+  } else {
+    pageEyebrow.textContent = 'شروع مسیر';
+    pageTitle.textContent = 'اطلاعات اولیه';
+    prefillFromExistingProfile();
+  }
+  loginPanel.hidden = !isLogin;
+  signupForm.hidden = isLogin;
+  switchToLogin.hidden = !auth?.hasAccounts() || isLogin;
+  renderAccounts();
+  if (isLogin) loginPassword.focus();
+  else document.querySelector('#first-name').focus();
+}
+
+function renderAccounts() {
+  if (!auth) return;
+  const accounts = auth.list();
+  accountsStrip.hidden = accounts.length === 0;
+  accountsList.innerHTML = '';
+  accounts.forEach((account) => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'account-pill';
+    if (loginTarget && loginTarget.key === account.key) pill.classList.add('active');
+    const name = document.createElement('b');
+    name.textContent = displayName(account);
+    const hint = document.createElement('span');
+    hint.textContent = account.character ? 'کاراکتر انتخاب کرده' : 'هنوز کاراکتر انتخاب نکرده';
+    pill.append(name, hint);
+    pill.addEventListener('click', () => {
+      setMode('login', account);
+      showToast(`رمز عبور ${displayName(account)} را وارد کن.`);
+    });
+    accountsList.append(pill);
+  });
+}
+
+// دکمهٔ چشم رمز را نشان می‌دهد تا بچه‌ها اشتباه تایپ نکنند.
+document.querySelectorAll('.peek').forEach((button) => {
+  button.addEventListener('click', () => {
+    const input = document.querySelector(`#${button.dataset.target}`);
+    if (!input) return;
+    const visible = input.type === 'text';
+    input.type = visible ? 'password' : 'text';
+    button.setAttribute('aria-pressed', String(!visible));
+    button.setAttribute('aria-label', visible ? 'نمایش رمز عبور' : 'پنهان‌کردن رمز عبور');
+  });
+});
+
+switchToRegister.addEventListener('click', () => {
+  setMode('register');
+  clearError(loginError);
+  showToast('مشخصات و یک رمز دلخواه بنویس تا حساب تازه بسازیم.');
+});
+
+switchToLogin.addEventListener('click', () => {
+  setMode('login');
+  clearError(signupError);
+});
+
 signupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (pending) return;
+  clearError(signupError);
+
   const firstName = document.querySelector('#first-name').value.trim();
   const lastName = document.querySelector('#last-name').value.trim();
   const parentPhone = document.querySelector('#parent-phone').value.trim();
   const age = document.querySelector('#age').value;
   const gender = document.querySelector('input[name="gender"]:checked');
+  const password = document.querySelector('#password').value;
+  const confirm = document.querySelector('#password-confirm').value;
+  const submit = signupForm.querySelector('button[type="submit"]');
 
   if (!firstName || !lastName || !parentPhone || !age || !gender) {
-    signupError.textContent = completionMessage;
-    signupError.hidden = false;
-    signupError.focus();
+    showError(signupError, completionMessage);
     return;
   }
 
   const phoneDigits = toEnglishDigits(parentPhone);
   if (!/^09\d{9}$/.test(phoneDigits)) {
-    signupError.textContent = 'لطفاً شمارهٔ تماس والد را به‌صورت یک شمارهٔ موبایل معتبر وارد کنید.';
-    signupError.hidden = false;
-    signupError.focus();
+    showError(signupError, 'لطفاً شمارهٔ تماس والد را به‌صورت یک شمارهٔ موبایل معتبر وارد کنید.');
     return;
   }
 
-  signupError.hidden = true;
-  localStorage.setItem('aynovaFirstName', firstName);
-  localStorage.setItem('aynovaLastName', lastName);
-  localStorage.setItem('aynovaAge', age);
-  localStorage.setItem('aynovaParentPhone', phoneDigits);
-  localStorage.setItem('aynovaGender', gender.value);
-  localStorage.removeItem('aynovaFullAccess');
-  localStorage.removeItem('aynovaLessons');
-  sessionStorage.setItem('aynovaSessionStarted', 'true');
+  if (!auth) {
+    showError(signupError, 'ساخت حساب در این مرورگر انجام نشد. صفحه را یک‌بار تازه کن و دوباره تلاش کن.');
+    return;
+  }
+
+  const passwordProblem = auth.passwordProblem(password);
+  if (passwordProblem) {
+    showError(signupError, passwordProblem);
+    document.querySelector('#password').focus();
+    return;
+  }
+
+  if (password !== confirm) {
+    showError(signupError, 'رمز عبور و تکرارش با هم یکی نیستند. یک‌بار دیگر هر دو را بنویس.');
+    document.querySelector('#password-confirm').focus();
+    return;
+  }
+
+  // جلوی حساب تکراری را می‌گیریم: اگر این نام قبلاً حساب دارد،
+  // حساب دوم ساخته نمی‌شود و همان کاربر باید رمزش را وارد کند.
+  const existing = auth.find(firstName, lastName);
+  if (existing) {
+    setMode('login', existing);
+    showError(loginError, 'این نام قبلاً حساب ساخته است. اگر خودتی، رمز عبورت را وارد کن.');
+    showToast('این نام قبلاً ثبت شده بود؛ وارد حساب همان نام شو.');
+    return;
+  }
+
+  pending = true;
+  busy(submit, true, 'ساخت حساب…');
+  const keepProgress = !auth.hasAccounts();
   try {
-    const response = await fetch(aynApi('/api/learners'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: firstName,
-        profile: { firstName, lastName, age, parentPhone: phoneDigits, gender: gender.value },
-        character: { gender: gender.value }
-      })
-    });
-    if (response.ok) {
-      const data = await response.json();
-      localStorage.setItem('aynovaLearnerId', data.learner.id);
+    const result = await auth.register({ firstName, lastName, age, parentPhone: phoneDigits, gender: gender.value, password, keepProgress });
+
+    if (!result.ok) {
+      if (result.reason === 'exists') {
+        setMode('login', result.account);
+        showError(loginError, 'این نام قبلاً حساب ساخته است. رمز عبورت را وارد کن.');
+      } else {
+        showError(signupError, result.message || 'ساخت حساب انجام نشد. دوباره تلاش کن.');
+      }
+      return;
     }
-  } catch {}
-  window.location.href = signupForm.action;
+
+    localStorage.removeItem('aynovaFullAccess');
+
+    try {
+      const response = await fetch(aynApi('/api/learners'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: firstName,
+          profile: { firstName, lastName, age, parentPhone: phoneDigits, gender: gender.value },
+          character: { gender: gender.value }
+        })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.learner?.id) {
+          localStorage.setItem('aynovaLearnerId', data.learner.id);
+          auth.updateFromProfile({ learnerId: data.learner.id });
+        }
+      }
+    } catch {}
+
+    window.location.href = 'characters.html?v=1';
+  } catch {
+    showError(signupError, 'ساخت حساب انجام نشد. اتصال یا مرورگر را بررسی کن و دوباره تلاش کن.');
+  } finally {
+    pending = false;
+    busy(submit, false);
+  }
 });
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (pending) return;
+  clearError(loginError);
+
+  const password = loginPassword.value;
+  const submit = loginForm.querySelector('button[type="submit"]');
+
+  if (!auth || !loginTarget) {
+    showError(loginError, 'حسابی روی این دستگاه نیست. یک‌بار صفحه را تازه کن.');
+    return;
+  }
+
+  if (!password) {
+    showError(loginError, 'رمز عبورت را وارد کن.');
+    loginPassword.focus();
+    return;
+  }
+
+  pending = true;
+  busy(submit, true, 'در حال ورود…');
+  try {
+    const result = await auth.login(loginTarget, password);
+
+    if (!result.ok) {
+      const message = result.reason === 'wrong'
+        ? 'رمز عبور درست نیست. دوباره امتحان کن؛ نمایش رمز (👁) هم می‌تواند کمکت کند.'
+        : result.message || 'ورود انجام نشد. دوباره تلاش کن.';
+      showError(loginError, message);
+      loginPassword.select();
+      return;
+    }
+
+    showToast(`خوش برگشتی ${displayName(result.account)}!`);
+    window.location.href = nextPage(result.account);
+  } catch {
+    showError(loginError, 'ورود انجام نشد. اتصال یا مرورگر را بررسی کن و دوباره تلاش کن.');
+  } finally {
+    pending = false;
+    busy(submit, false);
+  }
+});
+
+// از همان لحظهٔ بازشدن صفحه، اگر قبلاً حسابی ساخته شده باشد،
+// صفحه مستقیم در حالت «ورود با رمز» باز می‌شود.
+setMode(auth?.hasAccounts() && !new URLSearchParams(window.location.search).has('new') ? 'login' : 'register');

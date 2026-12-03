@@ -18,6 +18,7 @@ characterForm.addEventListener('submit', async (event) => {
 
   characterError.hidden = true;
   localStorage.setItem('aynovaCharacter', selectedCharacter.value);
+  window.aynAuth?.updateFromProfile({ character: selectedCharacter.value });
   await window.aynovaSync?.save();
   window.location.href = characterForm.action;
 });

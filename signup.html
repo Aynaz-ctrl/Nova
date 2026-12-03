@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>اطلاعات اولیه | AyNova AI</title>
+    <title>ورود و ساخت حساب | AyNova AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="signup.css?v=3" />
+    <link rel="stylesheet" href="signup.css?v=4" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
     <script src="errors.js?v=2" defer></script>
-    <script src="signup.js?v=7" defer></script>
+    <script src="auth.js?v=1" defer></script>
+    <script src="signup.js?v=8" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -25,18 +26,44 @@
       <section class="form-card" aria-labelledby="page-title">
         <div class="form-title-row">
           <div>
-            <p>شروع مسیر</p>
+            <p id="page-eyebrow">شروع مسیر</p>
             <h1 id="page-title">اطلاعات اولیه</h1>
           </div>
           <span>مرحله ۱ از ۲</span>
         </div>
 
-        <form id="signup-form" action="characters.html?v=1" novalidate>
+        <!-- حالت بازگشت: فقط رمز عبور -->
+        <div class="auth-panel" id="login-panel" hidden>
+          <div class="auth-chip">
+            <span class="auth-avatar" aria-hidden="true">✦</span>
+            <div>
+              <b>خوش برگشتی، <span id="login-name">دوست من</span>!</b>
+              <span>حساب تو در این دستگاه هست؛ فقط رمز عبورت را وارد کن تا از همان‌جایی که بودی ادامه بدهی.</span>
+            </div>
+          </div>
+
+          <form id="login-form" novalidate>
+            <label for="login-password">رمز عبور</label>
+            <div class="password-field">
+              <input id="login-password" name="login-password" type="password" autocomplete="current-password" required placeholder="رمز عبورت" />
+              <button class="peek" type="button" data-target="login-password" aria-label="نمایش رمز عبور" aria-pressed="false">👁</button>
+            </div>
+            <p class="form-error" id="login-error" role="alert" tabindex="-1" hidden></p>
+            <button type="submit">ورود به حساب</button>
+          </form>
+
+          <p class="auth-switch">
+            <button class="link-button" type="button" id="switch-to-register">حساب من نیست؛ می‌خواهم حساب بسازم</button>
+          </p>
+        </div>
+
+        <!-- حالت اولین ورود: نام، مشخصات و رمز دلخواه -->
+        <form id="signup-form" class="auth-panel" action="characters.html?v=1" novalidate>
           <label for="first-name">نام</label>
-          <input id="first-name" name="first-name" type="text" required />
+          <input id="first-name" name="first-name" type="text" autocomplete="given-name" required />
 
           <label for="last-name">نام خانوادگی</label>
-          <input id="last-name" name="last-name" type="text" required />
+          <input id="last-name" name="last-name" type="text" autocomplete="family-name" required />
 
           <label for="parent-phone">شماره تماس والد</label>
           <input id="parent-phone" name="parent-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="۰۹۱۲۱۲۳۴۵۶۷" required />
@@ -57,10 +84,32 @@
             </div>
           </fieldset>
 
+          <label for="password">رمز عبور</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required placeholder="حداقل ۶ نویسه" />
+            <button class="peek" type="button" data-target="password" aria-label="نمایش رمز عبور" aria-pressed="false">👁</button>
+          </div>
+
+          <label for="password-confirm">تکرار رمز عبور</label>
+          <input id="password-confirm" name="password-confirm" type="password" autocomplete="new-password" maxlength="64" required />
+
+          <p class="field-hint">این رمز را خودت انتخاب می‌کنی و فقط خودت می‌دانی؛ هر بار که وارد سایت می‌شوی با همین رمز وارد می‌شوی. جایی امن نگهش دار.</p>
+
           <p class="form-error" id="signup-error" role="alert" tabindex="-1" hidden>بعد از تکمیل کامل این بخش می‌توانید وارد بخش بعدی شوید.</p>
-          <button type="submit">ادامه</button>
+          <button type="submit">ساختن حساب</button>
+
+          <p class="auth-switch">
+            <button class="link-button" type="button" id="switch-to-login" hidden>قبلاً حساب ساختم؛ می‌خواهم وارد شوم</button>
+          </p>
         </form>
       </section>
+
+      <section class="accounts-strip" id="accounts-strip" hidden>
+        <p>حساب‌های این دستگاه</p>
+        <div class="accounts-list" id="accounts-list"></div>
+      </section>
     </main>
+
+    <p class="auth-toast" id="auth-toast" role="status" hidden></p>
   </body>
 </html>
