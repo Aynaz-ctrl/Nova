@@ -13,6 +13,11 @@ const accountsList = document.querySelector('#accounts-list');
 const authToast = document.querySelector('#auth-toast');
 const switchToRegister = document.querySelector('#switch-to-register');
 const switchToLogin = document.querySelector('#switch-to-login');
+const switchToReset = document.querySelector('#switch-to-reset');
+const resetPanel = document.querySelector('#reset-panel');
+const resetForm = document.querySelector('#reset-form');
+const resetError = document.querySelector('#reset-error');
+const resetBack = document.querySelector('#reset-back');
 const completionMessage = 'بعد از تکمیل کامل این بخش می‌توانید وارد بخش بعدی شوید.';
 
 let loginTarget = null;
@@ -84,25 +89,41 @@ function prefillFromExistingProfile() {
   return true;
 }
 
-// صفحه دو حالت دارد: کسی که تازه می‌آید نام و رمز دلخواهش را وارد می‌کند،
-// و کسی که قبلاً حساب ساخته فقط رمز را وارد می‌کند.
+// صفحه سه حالت دارد: ورود با رمز برای کسی که قبلاً حساب ساخته،
+// ساخت حساب برای کسی که تازه می‌آید، و انتخاب رمز تازه برای کسی که رمزش را فراموش کرده.
 function setMode(mode, account) {
   const isLogin = mode === 'login';
-  if (isLogin) {
+  const isReset = mode === 'reset';
+
+  if (isLogin || isReset) {
     loginTarget = account || auth?.last() || null;
     loginName.textContent = loginTarget ? displayName(loginTarget) : 'دوست من';
+  }
+
+  if (isLogin) {
     pageEyebrow.textContent = 'خوش برگشتی';
     pageTitle.textContent = 'ورود با رمز عبور';
+  } else if (isReset) {
+    pageEyebrow.textContent = 'فراموشی رمز';
+    pageTitle.textContent = 'رمز عبور تازه';
+    const resetFirstName = document.querySelector('#reset-first-name');
+    if (resetFirstName && !resetFirstName.value && loginTarget) {
+      resetFirstName.value = loginTarget.firstName || '';
+      document.querySelector('#reset-last-name').value = loginTarget.lastName || '';
+    }
   } else {
     pageEyebrow.textContent = 'شروع مسیر';
     pageTitle.textContent = 'اطلاعات اولیه';
     prefillFromExistingProfile();
   }
+
   loginPanel.hidden = !isLogin;
-  signupForm.hidden = isLogin;
-  switchToLogin.hidden = !auth?.hasAccounts() || isLogin;
+  resetPanel.hidden = !isReset;
+  signupForm.hidden = isLogin || isReset;
+  switchToLogin.hidden = !auth?.hasAccounts() || isLogin || isReset;
   renderAccounts();
   if (isLogin) loginPassword.focus();
+  else if (isReset) document.querySelector('#reset-first-name').focus();
   else document.querySelector('#first-name').focus();
 }
 
@@ -150,6 +171,95 @@ switchToRegister.addEventListener('click', () => {
 switchToLogin.addEventListener('click', () => {
   setMode('login');
   clearError(signupError);
+  clearError(resetError);
+});
+
+switchToReset.addEventListener('click', () => {
+  setMode('reset', loginTarget);
+  clearError(loginError);
+  showToast('نام و شمارهٔ والدت را بنویس و یک رمز تازه برای خودت انتخاب کن.');
+});
+
+resetBack.addEventListener('click', () => {
+  setMode('login');
+  clearError(resetError);
+});
+
+resetForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (pending) return;
+  clearError(resetError);
+
+  const firstName = document.querySelector('#reset-first-name').value.trim();
+  const lastName = document.querySelector('#reset-last-name').value.trim();
+  const phone = document.querySelector('#reset-phone').value.trim();
+  const password = document.querySelector('#reset-password').value;
+  const confirm = document.querySelector('#reset-password-confirm').value;
+  const submit = resetForm.querySelector('button[type="submit"]');
+
+  if (!firstName || !lastName || !phone) {
+    showError(resetError, 'نام، نام خانوادگی و شمارهٔ تماس والد را کامل بنویس.');
+    return;
+  }
+
+  if (!/^09\d{9}$/.test(toEnglishDigits(phone))) {
+    showError(resetError, 'شمارهٔ والد باید یک شمارهٔ موبایل معتبر باشد که با ۰۹ شروع شود.');
+    document.querySelector('#reset-phone').focus();
+    return;
+  }
+
+  if (!auth) {
+    showError(resetError, 'در این مرورگر انجام نشد. صفحه را یک‌بار تازه کن و دوباره تلاش کن.');
+    return;
+  }
+
+  const account = auth.find(firstName, lastName);
+  if (!account) {
+    showError(resetError, 'با این نام حسابی روی این دستگاه پیدا نشد. نام و نام خانوادگی را همان‌طور که هنگام ثبت‌نام نوشتی وارد کن.');
+    return;
+  }
+
+  if (!auth.canRecover(account, phone)) {
+    showError(resetError, 'این شماره با شمارهٔ والدی که هنگام ثبت‌نام ثبت شده یکی نیست. همان شماره را وارد کن یا از والدت بپرس.');
+    document.querySelector('#reset-phone').focus();
+    return;
+  }
+
+  const passwordProblem = auth.passwordProblem(password);
+  if (passwordProblem) {
+    showError(resetError, passwordProblem);
+    document.querySelector('#reset-password').focus();
+    return;
+  }
+
+  if (password !== confirm) {
+    showError(resetError, 'رمز تازه و تکرارش با هم یکی نیستند. یک‌بار دیگر هر دو را بنویس.');
+    document.querySelector('#reset-password-confirm').focus();
+    return;
+  }
+
+  pending = true;
+  busy(submit, true, 'ذخیرهٔ رمز…');
+  try {
+    const result = await auth.resetPassword(account, phone, password);
+
+    if (!result.ok) {
+      showError(resetError, result.message || 'رمز تازه ذخیره نشد. دوباره تلاش کن.');
+      return;
+    }
+
+    resetForm.reset();
+    setMode('login', result.account || account);
+    loginPassword.value = '';
+    loginPassword.focus();
+    showError(loginError, `رمز ${displayName(account)} عوض شد. حالا با رمز تازه‌ات وارد شو.`);
+    showToast('رمز عبور تازه ذخیره شد؛ با همان رمز وارد شو.');
+  } catch {
+    showError(resetError, 'رمز تازه ذخیره نشد. اتصال یا مرورگر را بررسی کن و دوباره تلاش کن.');
+  } finally {
+    pending = false;
+    busy(submit, false);
+  }
 });
 
 signupForm.addEventListener('submit', async (event) => {

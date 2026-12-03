@@ -7,12 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="signup.css?v=4" />
+    <link rel="stylesheet" href="signup.css?v=5" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
     <script src="errors.js?v=2" defer></script>
-    <script src="auth.js?v=1" defer></script>
-    <script src="signup.js?v=8" defer></script>
+    <script src="auth.js?v=2" defer></script>
+    <script src="signup.js?v=9" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -53,7 +53,49 @@
           </form>
 
           <p class="auth-switch">
+            <button class="link-button" type="button" id="switch-to-reset">رمز عبورم را فراموش کردم</button>
+            <span class="switch-sep" aria-hidden="true">•</span>
             <button class="link-button" type="button" id="switch-to-register">حساب من نیست؛ می‌خواهم حساب بسازم</button>
+          </p>
+        </div>
+
+        <!-- حالت فراموشی رمز: انتخاب رمز تازه بعد از تأیید شمارهٔ والد -->
+        <div class="auth-panel" id="reset-panel" hidden>
+          <div class="auth-chip">
+            <span class="auth-avatar" aria-hidden="true">🔑</span>
+            <div>
+              <b>رمز تازه انتخاب کن</b>
+              <span>نگران نباش! نام و نام‌خانوادگی‌ات را بنویس و همان شمارهٔ تماس والدی که هنگام ثبت‌نام دادی را وارد کن تا مطمئن شویم خودتی؛ بعد یک رمز تازه برای خودت بگذار.</span>
+            </div>
+          </div>
+
+          <form id="reset-form" novalidate>
+            <label for="reset-first-name">نام</label>
+            <input id="reset-first-name" name="reset-first-name" type="text" autocomplete="given-name" required />
+
+            <label for="reset-last-name">نام خانوادگی</label>
+            <input id="reset-last-name" name="reset-last-name" type="text" autocomplete="family-name" required />
+
+            <label for="reset-phone">شمارهٔ تماس والد</label>
+            <input id="reset-phone" name="reset-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="۰۹۱۲۱۲۳۴۵۶۷" required />
+
+            <label for="reset-password">رمز عبور تازه</label>
+            <div class="password-field">
+              <input id="reset-password" name="reset-password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required placeholder="حداقل ۶ نویسه" />
+              <button class="peek" type="button" data-target="reset-password" aria-label="نمایش رمز عبور" aria-pressed="false">👁</button>
+            </div>
+
+            <label for="reset-password-confirm">تکرار رمز تازه</label>
+            <input id="reset-password-confirm" name="reset-password-confirm" type="password" autocomplete="new-password" maxlength="64" required />
+
+            <p class="field-hint">رمز تازه را خوب یادت باشد؛ بعد از این با همین رمز وارد می‌شوی و درس‌ها و امتیازهایت هم همان‌جا می‌مانند.</p>
+
+            <p class="form-error" id="reset-error" role="alert" tabindex="-1" hidden></p>
+            <button type="submit">ذخیرهٔ رمز تازه</button>
+          </form>
+
+          <p class="auth-switch">
+            <button class="link-button" type="button" id="reset-back">برگشت به ورود با رمز</button>
           </p>
         </div>
 

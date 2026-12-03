@@ -48,3 +48,4 @@ button { width: 100%; height: 63px; border: 0; border-radius: 17px; color: #fff;
 @keyframes toast-in { from { opacity: 0; transform: translate(50%, -8px); } to { opacity: 1; transform: translate(50%, 0); } }
 
 @media (max-width: 600px) { .topbar { height: 67px; }.home { width: 33px; height: 33px; }.wordmark { font-size: 1.14rem; }main { width: min(100% - 28px, 470px); margin-top: 23px; }.form-card { padding: 29px 22px 28px; border-radius: 24px; }.form-title-row h1 { font-size: 1.72rem; }.form-title-row > span { font-size: .72rem; }.form-title-row { margin-bottom: 24px; }input:not([type="radio"]), select { height: 53px; margin-bottom: 10px; }.choice { height: 54px; }button { height: 58px; } .password-field .peek { top: 6px; } }
+.switch-sep { color: #b3c6d4; font-size: .72rem; margin: 0 6px; vertical-align: middle; }

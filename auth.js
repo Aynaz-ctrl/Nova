@@ -149,6 +149,36 @@
     return '';
   }
 
+  function phoneDigits(value) {
+    return String(value || '').replace(/[۰-۹]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)).replace(/\D/g, '');
+  }
+
+  // راهِ بازیابی رمز، همان اطلاعاتی است که هنگام ثبت‌نام داده شده:
+  // نام و نام‌خانوادگی برای پیدا کردن حساب، و شمارهٔ والد برای مطمئن‌شدن از اینکه خودِ اوست.
+  function canRecover(account, phone) {
+    if (!account || !account.secret) return false;
+    const expected = phoneDigits(account.parentPhone);
+    return Boolean(expected) && expected === phoneDigits(phone);
+  }
+
+  async function resetPassword(account, phone, newPassword) {
+    if (!account || !account.secret) return { ok: false, reason: 'missing' };
+    if (!canRecover(account, phone)) return { ok: false, reason: 'verify' };
+
+    const problem = passwordProblem(newPassword);
+    if (problem) return { ok: false, reason: 'password', message: problem };
+
+    const secret = await makeSecret(newPassword);
+    const map = readMap();
+    const record = map[account.key];
+    if (!record) return { ok: false, reason: 'missing' };
+    record.secret = secret;
+    record.passwordChangedAt = new Date().toISOString();
+    map[record.key] = record;
+    writeMap(map);
+    return { ok: true, account: record };
+  }
+
   // پیشرفت (درس‌ها، آزمون‌ها، امتیاز، کاراکتر) در همین مرورگر یک جا ذخیره می‌شود،
   // پس هنگام عوض‌شدن حساب از آن یک نسخه می‌گیریم و هنگام ورود دوباره برمی‌گردانیم.
   const PROGRESS_KEYS = [
@@ -258,21 +288,26 @@
   async function login(account, password) {
     if (!account || !account.secret) return { ok: false, reason: 'missing' };
 
+    // همیشه نسخهٔ تازهٔ حساب خوانده می‌شود؛ اگر رمز در همین صفحه عوض شده باشد،
+    // آبجکت قدیمی در حافظه نباید رمز قبلی را قبول کند.
+    const byKey = readMap()[account.key];
+    const record = byKey || account;
+
     // برای حساب‌هایی که با الگوریتم قدیمی‌تر ساخته شده‌اند هم سازگاریم.
     let hash = '';
     try {
-      hash = await derive(String(password || ''), account.secret.salt, account.secret.iterations, account.secret.algo);
+      hash = await derive(String(password || ''), record.secret.salt, record.secret.iterations, record.secret.algo);
     } catch {
       return { ok: false, reason: 'unsupported', message: 'این مرورگر نمی‌تواند رمز را بررسی کند. با https سایت را باز کن.' };
     }
 
-    if (hash !== account.secret.hash) return { ok: false, reason: 'wrong' };
+    if (hash !== record.secret.hash) return { ok: false, reason: 'wrong' };
 
     // پیشرفت کسی که تا حالا وارد بوده ذخیره و پیشرفت این حساب بازگردانده می‌شود.
     saveSnapshot();
 
     const map = readMap();
-    const fresh = map[account.key] || account;
+    const fresh = map[record.key] || record;
     fresh.lastLoginAt = new Date().toISOString();
     map[fresh.key] = fresh;
     writeMap(map);
@@ -349,6 +384,9 @@
     restoreSnapshot,
     clearProgress,
     passwordProblem,
+    phoneDigits,
+    canRecover,
+    resetPassword,
     minLength: MIN_LENGTH
   };
 })();
