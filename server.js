@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
+const { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, purchaseRoomItem, roomConfig, roomFor, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 
 const port = Number(process.env.PORT) || 3000;
@@ -228,8 +228,7 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
-    const progressMatch = url.pathname.match(/^\/api\/learners\/([a-zA-Z0-9-]{10,80})\/progress$/);
-    if (request.method === 'GET' && progressMatch) {
+    const progressMatch = url.pathname.match(/^\/api\/learners\/([a-zA-Z0-9-]{10,80})\/progress$/);    if (request.method === 'GET' && progressMatch) {
       const learner = getLearner(progressMatch[1]);
       if (!learner) {
         sendJson(response, 404, { error: 'پروفایل پیدا نشد.' });
@@ -246,6 +245,52 @@ const server = http.createServer(async (request, response) => {
         return;
       }
       sendJson(response, 200, { learner: publicLearner(learner) });
+      return;
+    }
+
+    // ---------- اتاق نوا ----------
+    if (request.method === 'GET' && url.pathname === '/api/room/config') {
+      sendJson(response, 200, roomConfig());
+      return;
+    }
+
+    if (request.method === 'PUT' && url.pathname === '/api/room/config') {
+      const body = await readBody(request);
+      sendJson(response, 200, saveRoomConfig(body.overrides));
+      return;
+    }
+
+    const roomMatch = url.pathname.match(/^\/api\/learners\/([a-zA-Z0-9-]{10,80})\/room$/);
+    if (request.method === 'GET' && roomMatch) {
+      const data = roomFor(roomMatch[1]);
+      if (!data) {
+        sendJson(response, 404, { error: 'پروفایل پیدا نشد.' });
+        return;
+      }
+      sendJson(response, 200, { ...data, overrides: roomConfig().overrides });
+      return;
+    }
+    if (request.method === 'PUT' && roomMatch) {
+      const body = await readBody(request);
+      const data = saveRoom(roomMatch[1], body.room);
+      if (!data) {
+        sendJson(response, 404, { error: 'پروفایل پیدا نشد.' });
+        return;
+      }
+      sendJson(response, 200, data);
+      return;
+    }
+
+    const purchaseMatch = url.pathname.match(/^\/api\/learners\/([a-zA-Z0-9-]{10,80})\/room\/purchase$/);
+    if (request.method === 'POST' && purchaseMatch) {
+      const body = await readBody(request);
+      const itemId = typeof body.itemId === 'string' ? body.itemId : '';
+      const result = purchaseRoomItem(purchaseMatch[1], itemId);
+      if (result.status !== 200) {
+        sendJson(response, result.status, { error: result.error, conflict: result.conflict, short: result.short, locked: result.locked });
+        return;
+      }
+      sendJson(response, 200, result);
       return;
     }
 

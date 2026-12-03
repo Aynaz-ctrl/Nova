@@ -202,7 +202,9 @@
     'aynovaChallenge1', 'aynovaChallenge2', 'aynovaChallenge3',
     'aynovaCompletedChapters', 'aynovaChapterCelebrated', 'aynovaChapterRatings',
     'aynovaNavaPersonality', 'aynovaNavaFeedback', 'aynovaFullAccess', 'aynovaLearnerId',
-    'aynovaCharacter', 'aynovaCharacterSelection', 'aynovaPendingChapter'
+    'aynovaCharacter', 'aynovaCharacterSelection', 'aynovaPendingChapter',
+    // اتاق نوا: آیتم‌های دریافت‌شده، لباس و اکسسوری نوا و چیدمان اتاق
+    'aynRoomConfig'
   ];
 
   function clearProgress() {

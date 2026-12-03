@@ -1,0 +1,214 @@
+:root { font-family: Vazirmatn, Tahoma, sans-serif; color: #0f1e3f; background: #f9fcfe; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9fcfe; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+button { font: inherit; }
+
+/* ---------- منوی کنار ---------- */
+.sidebar { position: fixed; inset: 0 0 0 auto; width: 235px; padding: 34px 19px; border-left: 1px solid #e1edf2; background: #fff; overflow-y: auto; }
+.brand { display: block; direction: ltr; margin: 0 14px 40px; color: #10162d; font-family: Arial, sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: -.07em; }
+.brand span, .brand em { color: #75cbe8; font-style: normal; }
+.sidebar nav { display: grid; gap: 8px; }
+.sidebar nav a { display: flex; gap: 13px; align-items: center; padding: 13px 14px; border-radius: 13px; color: #687791; font-size: .92rem; font-weight: 600; }
+.sidebar nav a b { width: 20px; color: #59bfdf; font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif; font-size: 1.15rem; text-align: center; font-weight: 500; }
+.sidebar nav a.active { color: #fff; background: #0f1e3f; box-shadow: 0 9px 20px rgb(15 30 63 / 14%); }
+
+.room-page { width: min(100% - 300px, 940px); margin-right: 275px; padding: 34px 0 80px; }
+
+/* ---------- سرصفحه ---------- */
+.room-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
+.room-heading p { margin: 0 0 4px; color: #4c8eaa; font-size: .84rem; font-weight: 800; }
+.room-heading h1 { margin: 0; font-size: 2.3rem; letter-spacing: -.05em; }
+.room-heading span { display: block; margin-top: 8px; max-width: 520px; color: #66758f; font-size: .88rem; line-height: 1.9; }
+.coin-card { display: flex; align-items: center; gap: 10px; padding: 11px 15px; border: 1px solid #cfe9f3; border-radius: 18px; background: linear-gradient(180deg, #ffffff, #eefaff); box-shadow: 0 12px 26px -18px rgb(15 30 63 / 45%); }
+.coin-gem { width: 26px; height: 29px; filter: drop-shadow(0 3px 6px rgb(44 140 200 / 35%)); }
+.coin-card > div { display: grid; line-height: 1.15; }
+.coin-card b { color: #0b4b6b; font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.coin-card span { color: #6d8497; font-size: .6rem; font-weight: 700; }
+.coin-card small { margin-top: 3px; color: #2c6f8c; font-size: .64rem; font-weight: 700; }
+
+/* ---------- صحنهٔ اتاق ---------- */
+.room-card { margin-top: 24px; overflow: hidden; border: 1px solid #e1eaf0; border-radius: 28px; background: #fff; box-shadow: 0 18px 42px -30px rgb(15 30 63 / 55%); }
+.room-stage { position: relative; aspect-ratio: 5 / 3.4; min-height: 340px; overflow: hidden; background: #0f1e3f; touch-action: manipulation; }
+.room-3d { position: absolute; inset: 0; }
+.room-wall { position: absolute; inset: 0 0 27% 0; background: linear-gradient(180deg, #eaf8fc, #d9f1fa); transition: background .4s ease; }
+.room-wall::after { content: ""; position: absolute; inset: 0; opacity: .5; background: radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 85%), transparent 60%); }
+.wall-window { position: absolute; top: 13%; left: 8%; width: 17%; height: 30%; border: 4px solid #fff; border-radius: 14px; background: linear-gradient(180deg, #a8e6fb, #e7fbff 70%); box-shadow: 0 8px 20px -12px rgb(15 30 63 / 45%); }
+.wall-window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 46%, rgb(255 255 255 / 85%) 47%, rgb(255 255 255 / 85%) 53%, transparent 54%); border-radius: 10px; }
+.wall-shadow { position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgb(44 111 140 / 10%)); }
+.room-floor { position: absolute; inset: 73% 0 0 0; background: linear-gradient(180deg, #cfe4ee, #bcd7e5); transition: background .4s ease; }
+.room-floor::after { content: ""; position: absolute; inset: 0; opacity: .5; background: repeating-linear-gradient(96deg, rgb(255 255 255 / 35%) 0 2px, transparent 2px 42px), repeating-linear-gradient(6deg, rgb(15 30 63 / 7%) 0 2px, transparent 2px 34px); }
+.room-corner { position: absolute; inset: 72.4% 0 auto 0; height: 4px; background: linear-gradient(90deg, rgb(255 255 255 / 0%), rgb(255 255 255 / 80%), rgb(255 255 255 / 0%)); }
+
+/* پس‌زمینه‌های بازشده */
+.room-stage[data-bg="sunset"] .room-wall { background: linear-gradient(180deg, #ffe3c6, #ffc39a); }
+.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(180deg, #f3c7a4, #dda37d); }
+.room-stage[data-bg="space"] { background: #081025; }
+.room-stage[data-bg="space"] .room-wall { background: radial-gradient(circle at 20% 20%, #1e3a5f, #0b1730 65%); }
+.room-stage[data-bg="space"] .room-wall::before { content: ""; position: absolute; inset: 0; opacity: .9; background-image: radial-gradient(1.6px 1.6px at 12% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 70% 14%, #cfe9ff, transparent), radial-gradient(2px 2px at 44% 42%, #fff, transparent), radial-gradient(1.4px 1.4px at 86% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 28% 58%, #bfe9f7, transparent), radial-gradient(1.3px 1.3px at 58% 8%, #fff, transparent); }
+.room-stage[data-bg="space"] .room-floor { background: linear-gradient(180deg, #22304f, #101a30); }
+.room-stage[data-bg="space"] .wall-window { display: none; }
+.room-stage[data-bg="forest"] .room-wall { background: linear-gradient(180deg, #d8f2e4, #b9e2cd); }
+.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(180deg, #b5d6b3, #93bf92); }
+
+/* جای وسایل */
+.room-slot { position: absolute; display: grid; place-items: end center; pointer-events: none; }
+.room-slot svg { width: 100%; height: auto; display: block; }
+.slot-wall-top { top: 4%; left: 50%; width: 46%; transform: translateX(-50%); z-index: 2; }
+.slot-wall-center { top: 19%; right: 9%; width: 20%; z-index: 2; }
+.slot-wall-left { top: 26%; left: 4%; width: 16%; z-index: 2; }
+.slot-floor-center { bottom: 5%; left: 50%; width: 50%; transform: translateX(-50%); z-index: 2; }
+.slot-floor-left { bottom: 12%; left: 3%; width: 22%; z-index: 3; }
+.slot-floor-right { bottom: 12%; right: 3%; width: 23%; z-index: 3; }
+
+/* ربات */
+.room-robot { position: absolute; bottom: 8%; left: 50%; z-index: 5; width: min(38%, 240px); transform: translateX(-50%); transition: transform .25s ease; }
+.room-robot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.room-robot.is-waving { animation: robot-wave .9s ease; }
+@keyframes robot-wave {
+  0%, 100% { transform: translateX(-50%) rotate(0); }
+  30% { transform: translateX(-50%) rotate(-3deg) scale(1.02); }
+  60% { transform: translateX(-50%) rotate(3deg) scale(1.02); }
+}
+.robot-shadow { position: absolute; bottom: 6.2%; left: 50%; width: 30%; height: 3.4%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(rgb(15 30 63 / 22%), transparent 70%); z-index: 4; }
+
+.robot-caption { position: absolute; top: 10px; left: 50%; z-index: 6; display: grid; padding: 7px 14px; transform: translateX(-50%); border: 1px solid #d6ecf5; border-radius: 12px; background: rgb(255 255 255 / 82%); text-align: center; backdrop-filter: blur(4px); }
+.robot-caption b { color: #0b4b6b; font-size: .78rem; }
+.robot-caption span { color: #6d8497; font-size: .66rem; }
+.room-tip { position: absolute; bottom: 8px; left: 10px; margin: 0; padding: 033px; color: #5b7b90; font-size: .68rem; }
+
+/* دکمه‌های اصلی */
+.room-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; border-top: 1px solid #edf3f6; background: #fff; }
+.room-action { display: grid; gap: 3px; padding: 14px 12px; border: 1px solid #dceaf1; border-radius: 17px; color: #173a55; background: linear-gradient(180deg, #ffffff, #f5fcff); text-align: right; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.room-action:hover { border-color: #9adcf0; box-shadow: 0 14px 26px -20px rgb(44 111 140 / 65%); transform: translateY(-2px); }
+.room-action span { font-size: 1.3rem; }
+.room-action strong { font-size: .93rem; }
+.room-action small { color: #6d8497; font-size: .7rem; }
+
+/* ---------- آیتم‌های تازه ---------- */
+.fresh-strip { margin-top: 18px; padding: 15px 17px; border: 1px solid #bfe9f7; border-radius: 22px; background: linear-gradient(135deg, #f4fdff, #e6f7fd); }
+.fresh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.fresh-head b { color: #14586f; font-size: .92rem; }
+.fresh-head small { color: #5b7b90; font-size: .72rem; }
+.fresh-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 9px; }
+.fresh-item { display: grid; gap: 3px; padding: 10px; border: 1px solid #cfe9f3; border-radius: 14px; background: #fff; text-align: center; font-size: .72rem; font-weight: 700; color: #173a55; cursor: pointer; }
+.fresh-item span { font-size: 1.35rem; line-height: 1.3; }
+.fresh-item small { color: #6d8497; font-size: .62rem; font-weight: 600; }
+
+.room-hint-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 15px 18px; border: 1px dashed #cbe6f2; border-radius: 18px; background: #f7fcfe; }
+.room-hint-card b { color: #173a55; font-size: .85rem; }
+.room-hint-card span { display: block; margin-top: 3px; color: #5b7b90; font-size: .76rem; line-height: 1.8; }
+.room-hint-card a { color: #2c6f8c; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+
+/* ---------- پنجرهٔ فروشگاه و ظاهر ---------- */
+.room-overlay, .preview-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(15 30 63 / 55%); }
+.room-sheet, .preview-card { width: min(100%, 760px); max-height: min(88vh, 760px); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px -30px rgb(15 30 63 / 60%); }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 22px 12px; }
+.sheet-head p { margin: 0 0 3px; color: #4c8eaa; font-size: .74rem; font-weight: 800; }
+.sheet-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.04em; }
+.sheet-close { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid #e1eaf0; border-radius: 11px; color: #173a55; background: #f7fcfe; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.sheet-close:hover { border-color: #9adcf0; }
+.sheet-tabs { display: flex; gap: 7px; padding: 4px 22px 12px; overflow-x: auto; scrollbar-width: thin; }
+.sheet-tab { flex: 0 0 auto; padding: 8px 13px; border: 1px solid #e1eaf0; border-radius: 999px; color: #55708a; background: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.sheet-tab.active { border-color: #0f1e3f; color: #fff; background: #0f1e3f; }
+.sheet-body { flex: 1; min-height: 180px; overflow-y: auto; padding: 4px 22px 18px; }
+.sheet-note { margin: 0; padding: 10px 22px; border-top: 1px solid #edf3f6; color: #236a89; background: #eaf8fc; font-size: .78rem; font-weight: 600; }
+
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 11px; }
+.item-card { display: grid; gap: 6px; padding: 11px; border: 1px solid #e1eaf0; border-radius: 16px; background: #fff; text-align: center; }
+.item-card.is-owned { border-color: #bfe9f7; background: #f6fdff; }
+.item-card.is-locked { opacity: .78; }
+.item-thumb { height: 76px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: linear-gradient(180deg, #f1fbff, #e2f4fb); font-size: 2rem; }
+.item-thumb svg { width: auto; max-width: 82%; height: 100%; }
+.item-card b { color: #173a55; font-size: .8rem; }
+.item-card small { color: #6d8497; font-size: .66rem; }
+.item-price { display: inline-flex; align-items: center; gap: 5px; justify-self: center; padding: 3px 9px; border-radius: 999px; color: #0b4b6b; background: #eaf8fc; font-size: .68rem; font-weight: 800; }
+.item-price.free { color: #1c7a63; background: #e9f8ee; }
+.item-price.short { color: #8a5a12; background: #fff6e2; }
+.item-btn { padding: 7px 10px; border: 1px solid #d6ecf5; border-radius: 10px; color: #17506b; background: #f2fbfe; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.item-btn:hover { border-color: #75cbe8; background: #e6f7fd; }
+.item-btn.primary { border-color: #0f1e3f; color: #fff; background: #0f1e3f; }
+.item-btn[disabled] { opacity: .6; cursor: not-allowed; }
+.item-badge { align-self: center; padding: 3px 9px; border-radius: 999px; font-size: .64rem; font-weight: 800; }
+.item-badge.owned { color: #1c7a63; background: #e9f8ee; }
+.item-badge.available { color: #2c6f8c; background: #e2f4fb; }
+.item-badge.locked { color: #5f6878; background: #edf1f4; }
+.item-badge.short { color: #8a5a12; background: #fff6e2; }
+
+.slot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e9eff3; border-radius: 14px; background: #fff; }
+.slot-row + .slot-row { margin-top: 8px; }
+.slot-row b { font-size: .78rem; color: #173a55; }
+.slot-row span { color: #6d8497; font-size: .68rem; }
+.slot-actions { display: flex; gap: 6px; }
+.empty-note { margin: 16px 0; padding: 16px; border: 1px dashed #d6e8f2; border-radius: 16px; color: #5b7b90; background: #f8fcfe; font-size: .8rem; line-height: 1.9; text-align: center; }
+
+/* ---------- پیش‌نمایش ---------- */
+.preview-card { position: relative; width: min(100%, 400px); padding: 18px 20px 20px; }
+.preview-card .sheet-close { position: absolute; top: 14px; left: 14px; }
+.preview-eyebrow { margin: 0 0 3px; color: #4c8eaa; font-size: .72rem; font-weight: 800; }
+.preview-card h2 { margin: 0 0 11px; font-size: 1.35rem; }
+.preview-stage { height: 232px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: radial-gradient(90% 80% at 50% 10%, #f2fbff, #dff2fa); }
+.preview-stage svg { height: 100%; }
+.preview-desc { margin: 11px 0 0; color: #5b7b90; font-size: .8rem; line-height: 1.8; }
+.preview-status { margin: 8px 0 0; padding: 8px 12px; border-radius: 11px; color: #236a89; background: #eaf8fc; font-size: .76rem; font-weight: 700; }
+.preview-actions { display: flex; gap: 9px; margin-top: 13px; }
+.preview-buy { flex: 1; height: 46px; border: 0; border-radius: 12px; color: #fff; background: #0f1e3f; font-weight: 800; cursor: pointer; }
+.preview-buy:hover { background: #172b55; }
+.preview-buy[disabled] { opacity: .55; cursor: not-allowed; }
+.preview-cancel { height: 46px; padding: 0 16px; border: 1px solid #dceaf1; border-radius: 12px; color: #173a55; background: #f7fcfe; font-weight: 700; cursor: pointer; }
+
+.room-toast { position: fixed; top: 16px; right: 50%; z-index: 90; max-width: min(92vw, 420px); margin: 0; padding: 11px 18px; transform: translateX(50%); border: 1px solid #a9ddef; border-radius: 14px; color: #14586f; background: linear-gradient(180deg, #f4fdff, #e2f5fc); box-shadow: 0 14px 30px -16px rgb(23 80 107 / 35%); font-size: .82rem; font-weight: 700; text-align: center; }
+
+@media (max-width: 1100px) {
+  .room-page { width: min(100% - 300px, 860px); }
+}
+
+@media (max-width: 760px) {
+  .room-page { width: min(100% - 28px, 560px); margin: 0 auto; padding: 14px 0 40px; }
+  .room-top { display: grid; gap: 10px; }
+  .room-heading h1 { font-size: 1.8rem; }
+  .room-heading span { font-size: .79rem; }
+  .coin-card { justify-content: center; padding: 8px 12px; }
+  .coin-card b { font-size: 1rem; }
+  .room-stage { aspect-ratio: 4 / 4.1; min-height: 330px; }
+  .room-robot { width: min(50%, 200px); bottom: 9%; }
+  .room-actions { grid-template-columns: 1fr 1fr 1fr; gap: 7px; padding: 10px; }
+  .room-action { padding: 10px 7px; border-radius: 14px; gap: 1px; }
+  .room-action span { font-size: 1.1rem; }
+  .room-action strong { font-size: .78rem; }
+  .room-action small { display: none; }
+  .fresh-strip { padding: 12px; border-radius: 18px; }
+  .room-hint-card { display: grid; gap: 6px; padding: 13px; }
+  .room-sheet, .preview-card { border-radius: 22px; max-height: 92vh; }
+  .sheet-head { padding: 15px 15px 8px; }
+  .sheet-head h2 { font-size: 1.25rem; }
+  .sheet-tabs { padding: 2px 15px 10px; }
+  .sheet-body { padding: 2px 15px 15px; }
+  .item-grid { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px; }
+  .item-thumb { height: 64px; }
+  .slot-wall-top { width: 56%; }
+  .slot-wall-center { width: 23%; }
+  .slot-floor-left, .slot-floor-right { width: 26%; }
+  .room-tip { display: none; }
+}
+
+/* در این صفحه امتیاز در کارت بالای اتاق نشان داده می‌شود؛ نشان شناور تکراری لازم نیست. */
+.score-dock { display: none !important; }
+
+.paint-panel { display: grid; gap: 10px; }
+.paint-panel b { color: #173a55; font-size: .82rem; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 9px; }
+.swatch { width: 42px; height: 42px; padding: 0; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 1px #dce9f1, 0 6px 14px -10px rgb(15 30 63 / 60%); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.swatch:hover { transform: translateY(-2px); }
+.swatch.active { box-shadow: 0 0 0 3px #0f1e3f, 0 10px 20px -12px rgb(15 30 63 / 55%); }
+
+/* روی دیوار تیره متن‌های بی‌رنگ دیده شوند */
+.room-stage.is-dark-wall .wall-shadow { background: linear-gradient(180deg, transparent, rgb(15 30 63 / 22%)); }
+.room-stage.is-dark-wall .room-floor { filter: brightness(.92); }
+
+@media (prefers-reduced-motion: reduce) {
+  .room-robot.is-waving { animation: none; }
+  .room-wall, .room-floor { transition: none; }
+  .room-action:hover { transform: none; }
+}

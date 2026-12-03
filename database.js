@@ -154,6 +154,159 @@ function adminOverview() {
   return { learners, questions: [...(database.questions || [])].reverse(), feedback: [...(database.feedback || [])].reverse() };
 }
 
+// ---------- اتاق نوا ----------
+const roomCatalog = require('./nava-room-catalog');
+
+const ROOM_SLOTS = ['wall-top', 'wall-left', 'wall-center', 'floor-center', 'floor-left', 'floor-right'];
+const ACCESSORY_SLOTS = ['hat', 'eyes', 'ears', 'neck'];
+const WALL_IDS = ['wall-default', 'wall-cream', 'wall-mint', 'wall-lilac', 'wall-navy'];
+const FLOOR_IDS = ['floor-default', 'floor-wood', 'floor-marble', 'floor-green'];
+
+// مجموع امتیازهای عمر حساب از روی دفتر فعالیت؛ همان مبنایی که امتیاز سایت نشان می‌دهد.
+function earnedPoints(learner) {
+  return (learner.activity || []).reduce((total, entry) => total + (Number(entry.points) || 0), 0);
+}
+
+// قیمت‌ها/شرط‌های آزادسازی که مدیر از پنل عوض می‌کند روی کاتالوگ سوار می‌شوند.
+function roomConfig() {
+  const database = read();
+  return {
+    overrides: database.roomConfig?.overrides && typeof database.roomConfig.overrides === 'object' ? database.roomConfig.overrides : {}
+  };
+}
+
+function saveRoomConfig(overrides) {
+  const database = read();
+  const clean = {};
+  Object.entries(overrides && typeof overrides === 'object' ? overrides : {}).forEach(([id, rule]) => {
+    if (!roomCatalog.byId[id] || !rule || typeof rule !== 'object') return;
+    if (rule.type === 'free') clean[id] = { type: 'free' };
+    else if (rule.type === 'buy' && Number.isFinite(Number(rule.price))) clean[id] = { type: 'buy', price: Math.max(0, Math.round(Number(rule.price))) };
+    else if (rule.type === 'points' && Number.isFinite(Number(rule.value))) clean[id] = { type: 'points', value: Math.max(0, Math.round(Number(rule.value))) };
+    else if (rule.type === 'level' && Number.isFinite(Number(rule.value))) clean[id] = { type: 'level', value: Math.min(10, Math.max(1, Math.round(Number(rule.value)))) };
+  });
+  database.roomConfig = { overrides: clean, updatedAt: new Date().toISOString() };
+  write(database);
+  return roomConfig();
+}
+
+function emptyRoom() {
+  return {
+    owned: [],
+    equipped: { clothing: 'cloth-everyday', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
+    slots: { 'wall-top': '', 'wall-left': '', 'wall-center': '', 'floor-center': '', 'floor-left': '', 'floor-right': '' },
+    wall: 'wall-default',
+    floor: 'floor-default',
+    bg: 'bg-day',
+    spent: 0
+  };
+}
+
+// فقط شناسه‌های واقعی کاتالوگ و مقدارهای سالم نگه داشته می‌شوند؛
+// ورودی خراب یا دستکاری‌شده نمی‌تواند آیتم قلابی به حساب اضافه کند.
+function normalizeRoom(raw) {
+  const room = emptyRoom();
+  if (!raw || typeof raw !== 'object') return room;
+
+  if (Array.isArray(raw.owned)) {
+    room.owned = raw.owned.filter((id, index, list) => roomCatalog.byId[id] && list.indexOf(id) === index);
+  }
+  const equipped = raw.equipped && typeof raw.equipped === 'object' ? raw.equipped : {};
+  if (roomCatalog.byId[equipped.clothing]?.look?.style) room.equipped.clothing = equipped.clothing;
+  if (roomCatalog.byId[equipped.color]?.look?.slot === 'body') room.equipped.color = equipped.color;
+  if (roomCatalog.byId[equipped.detail]?.look?.slot === 'detail') room.equipped.detail = equipped.detail;
+  ACCESSORY_SLOTS.forEach((slot) => {
+    const id = equipped.accessories?.[slot];
+    if (roomCatalog.byId[id]?.look?.slot === slot) room.equipped.accessories[slot] = id;
+  });
+  ROOM_SLOTS.forEach((slot) => {
+    const id = raw.slots?.[slot];
+    if (roomCatalog.byId[id]?.look?.place === slot) room.slots[slot] = id;
+  });
+  if (roomCatalog.byId[raw.bg]?.cat === 'background') room.bg = raw.bg;
+  if (WALL_IDS.includes(raw.wall)) room.wall = raw.wall;
+  if (FLOOR_IDS.includes(raw.floor)) room.floor = raw.floor;
+  room.spent = Math.max(0, Math.round(Number(raw.spent) || 0));
+  return room;
+}
+
+function roomFor(id) {
+  const learner = getLearner(id);
+  if (!learner) return null;
+  const points = earnedPoints(learner);
+  const room = normalizeRoom(learner.room);
+  // خرج هرگز بیشتر از امتیاز کسب‌شده ثبت نمی‌شود.
+  if (room.spent > points) room.spent = points;
+  return { room, points, available: Math.max(0, points - room.spent) };
+}
+
+function saveRoom(id, raw) {
+  const database = read();
+  const learner = database.learners[id];
+  if (!learner) return null;
+  const points = earnedPoints(learner);
+  const current = normalizeRoom(learner.room);
+  const incoming = normalizeRoom(raw);
+  const { overrides } = roomConfig();
+
+  // مالکیت فقط با خرید ثبت می‌شود؛ ولی آیتم‌های رایگان و آیتم‌هایی که
+  // شرط مرحله‌ای‌شان (امتیاز/سطح) رسیده است از سمت کاربر پذیرفته می‌شوند.
+  const owned = current.owned.slice();
+  incoming.owned.forEach((itemId) => {
+    if (owned.includes(itemId)) return;
+    const item = roomCatalog.byId[itemId];
+    const status = roomCatalog.statusOf(item, { points, owned, overrides }).status;
+    if (status === 'available') owned.push(itemId);
+  });
+
+  const room = { ...incoming, owned };
+  // خرج فقط بالا می‌رود و هرگز از امتیاز کسب‌شده بیشتر نمی‌شود.
+  room.spent = Math.min(points, Math.max(current.spent, incoming.spent));
+  learner.room = room;
+  learner.updatedAt = new Date().toISOString();
+  write(database);
+  return { room, points, available: Math.max(0, points - room.spent) };
+}
+
+function ruleFor(item, overrides) {
+  return { ...item.unlock, ...(overrides[item.id] || {}) };
+}
+
+// خرید فقط اگر در سرور مجاز باشد ثبت می‌شود: آیتم تکراری، قفل نبودن،
+// و امتیاز کافی. امتیاز هرگز منفی نمی‌شود.
+function purchaseRoomItem(id, itemId) {
+  const learner = getLearner(id);
+  if (!learner) return { status: 404, error: 'پروفایل پیدا نشد.' };
+  const item = roomCatalog.byId[itemId];
+  if (!item) return { status: 400, error: 'این آیتم وجود ندارد.' };
+
+  const { overrides } = roomConfig();
+  const rule = ruleFor(item, overrides);
+  const room = normalizeRoom(learner.room);
+  if (room.owned.includes(itemId)) return { status: 409, error: 'این آیتم قبلاً دریافت شده است.', conflict: true };
+
+  const points = earnedPoints(learner);
+  const available = Math.max(0, points - room.spent);
+  const status = roomCatalog.statusOf(item, { points, owned: room.owned, overrides: overrides }).status;
+  if (status === 'short') return { status: 402, error: 'امتیاز کافی نیست.', short: true };
+  if (status !== 'available' && status !== 'buyable') {
+    return { status: 403, error: 'این آیتم هنوز باز نشده است.', locked: true };
+  }
+
+  const price = rule.type === 'buy' ? Math.max(0, Math.round(Number(rule.price) || 0)) : 0;
+  if (price > available) return { status: 402, error: 'امتیاز کافی نیست.', short: true };
+
+  room.owned.push(itemId);
+  room.spent = Math.min(points, room.spent + price);
+  const database = read();
+  const fresh = database.learners[id];
+  fresh.room = room;
+  fresh.updatedAt = new Date().toISOString();
+  write(database);
+
+  return { status: 200, room, points, available: Math.max(0, points - room.spent) };
+}
+
 // برای جلوگیری از ثبت‌نام تکراری: آیا همین نام (یا همین شمارهٔ والد) قبلاً ثبت شده است؟
 function normalizeName(value) {
   return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -183,4 +336,7 @@ function findLearner({ firstName = '', lastName = '', phone = '' }) {
   return null;
 }
 
-module.exports = { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, saveProgress, upsertLearner, weeklyLeaders };
+module.exports = {
+  addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, purchaseRoomItem,
+  roomConfig, roomFor, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders
+};

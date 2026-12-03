@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اتاق نوا | AyNova AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="nava-room.css?v=1" />
+    <link rel="stylesheet" href="mobile-nav.css?v=3" />
+    <link rel="stylesheet" href="mobile-layout.css?v=2" />
+    <script src="api.js?v=1" defer></script>
+    <script src="errors.js?v=2" defer></script>
+    <script src="auth.js?v=4" defer></script>
+    <script src="scores.js?v=2" defer></script>
+    <script src="session.js?v=3" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
+    <script src="nava-room-catalog.js?v=1" defer></script>
+    <script src="nava-room.js?v=1" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html"><span>✦</span> Aynova <em>AI</em></a>
+      <nav aria-label="منوی اصلی">
+        <a href="dashboard.html"><b>⌂</b>خانه</a><a href="courses.html"><b>📖</b>دوره‌ها</a><a href="challenges.html"><b>★</b>چالش‌ها</a><a href="quizzes.html"><b>☑︎</b>آزمون‌ها</a><a href="progress.html"><b>📈</b>پیشرفت</a><a href="certificate.html"><b>🎓</b>مدرک</a><a href="chatbot.html"><b>✦</b>چت‌بات</a><a href="notebook.html"><b>📝</b>دفترچه</a><a class="active" href="nava-room.html"><b>🏠</b>اتاق نوا</a><a href="profile.html"><b>◉</b>پروفایل</a><a href="best.html"><b>♛</b>برترین‌ها</a>
+      </nav>
+    </aside>
+
+    <main class="room-page">
+      <header class="room-top">
+        <div class="room-heading">
+          <p>خانهٔ کوچک نوا</p>
+          <h1>اتاق نوا</h1>
+          <span>اتاقت را بساز، برای نوا لباس و اکسسوری انتخاب کن و با امتیازهایت آیتم‌های تازه باز کن.</span>
+        </div>
+        <div class="coin-card" aria-label="امتیاز من">
+          <svg class="coin-gem" viewBox="0 0 20 22" aria-hidden="true">
+            <defs><linearGradient id="roomGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7f4ff"/><stop offset=".45" stop-color="#66cdec"/><stop offset="1" stop-color="#2b86ad"/></linearGradient></defs>
+            <path d="M10 1 18 8.5 10 21 2 8.5Z" fill="url(#roomGem)" stroke="#2b86ad" stroke-width=".7" stroke-linejoin="round"/>
+            <path d="M10 1 10 21M2 8.5 18 8.5M10 1 5.6 8.5 10 21M10 1 14.4 8.5 10 21" fill="none" stroke="#f2fdff" stroke-width=".7" opacity=".75"/>
+          </svg>
+          <div><b id="room-points">۰</b><span>امتیاز</span><small id="room-level">سطح ۱ · تازه‌کار</small></div>
+        </div>
+      </header>
+
+      <section class="room-card" aria-label="اتاق نوا">
+        <div class="room-stage" id="room-stage" data-bg="day">
+          <div class="room-3d">
+            <div class="room-wall">
+              <span class="wall-window" aria-hidden="true"></span>
+              <span class="wall-shadow" aria-hidden="true"></span>
+            </div>
+            <div class="room-floor" aria-hidden="true"></div>
+            <div class="room-corner" aria-hidden="true"></div>
+
+            <div class="room-slot slot-wall-top" data-slot="wall-top"></div>
+            <div class="room-slot slot-wall-left" data-slot="wall-left"></div>
+            <div class="room-slot slot-wall-center" data-slot="wall-center"></div>
+            <div class="room-slot slot-floor-center" data-slot="floor-center"></div>
+            <div class="room-slot slot-floor-left" data-slot="floor-left"></div>
+            <div class="room-slot slot-floor-right" data-slot="floor-right"></div>
+
+            <div class="room-robot" id="room-robot" aria-label="ربات نوا در اتاق"></div>
+            <div class="robot-caption">
+              <b id="robot-outfit">لباس روزمره</b>
+              <span id="robot-accessories">بدون اکسسوری</span>
+            </div>
+          </div>
+          <p class="room-tip" id="room-tip">روی نوا ضربه بزن تا برایت دست تکان بدهد 👋</p>
+        </div>
+
+        <div class="room-actions">
+          <button class="room-action" id="open-look" type="button">
+            <span aria-hidden="true">🎨</span>
+            <strong>تغییر ظاهر</strong>
+            <small>لباس، اکسسوری و رنگ نوا</small>
+          </button>
+          <button class="room-action" id="open-decor" type="button">
+            <span aria-hidden="true">🛋️</span>
+            <strong>تزئین اتاق</strong>
+            <small>مبل، فرش، چراغ و دیوار</small>
+          </button>
+          <button class="room-action" id="open-shop" type="button">
+            <span aria-hidden="true">🛍️</span>
+            <strong>فروشگاه</strong>
+            <small>آیتم‌های تازه با امتیاز</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="fresh-strip" id="fresh-strip" aria-label="آیتم‌های تازه آزادشده" hidden>
+        <div class="fresh-head">
+          <b>تازه آزاد شد!</b>
+          <small id="fresh-note">با امتیازهایت به این آیتم‌ها رسیدی.</small>
+        </div>
+        <div class="fresh-list" id="fresh-list"></div>
+      </section>
+
+      <section class="room-hint-card" aria-label="راهنمای امتیاز">
+        <div><b>چطور امتیاز بگیرم؟</b><span>هر درس ۱۰ امتیاز، هر آزمون تا ۱۰ امتیاز و هر چالش هم امتیاز خودش را دارد. امتیازهای خرج‌شده در فروشگاه از همین حساب کم می‌شوند.</span></div>
+        <a href="courses.html">دیدن درس‌ها ←</a>
+      </section>
+    </main>
+
+    <!-- پنجرهٔ تغییر ظاهر / تزئین / فروشگاه -->
+    <div class="room-overlay" id="room-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" hidden>
+      <section class="room-sheet">
+        <header class="sheet-head">
+          <div>
+            <p id="overlay-eyebrow">اتاق نوا</p>
+            <h2 id="overlay-title">تغییر ظاهر</h2>
+          </div>
+          <button class="sheet-close" id="sheet-close" type="button" aria-label="بستن">×</button>
+        </header>
+        <div class="sheet-tabs" id="sheet-tabs" role="tablist"></div>
+        <div class="sheet-body" id="sheet-body"></div>
+        <p class="sheet-note" id="sheet-note" role="status" aria-live="polite" hidden></p>
+      </section>
+    </div>
+
+    <!-- پیش‌نمایش قبل از دریافت -->
+    <div class="preview-overlay" id="preview-overlay" role="dialog" aria-modal="true" aria-labelledby="preview-title" hidden>
+      <section class="preview-card">
+        <button class="sheet-close" id="preview-close" type="button" aria-label="بستن">×</button>
+        <p class="preview-eyebrow">پیش‌نمایش روی نوا</p>
+        <h2 id="preview-title">آیتم</h2>
+        <div class="preview-stage" id="preview-stage"></div>
+        <p class="preview-desc" id="preview-desc"></p>
+        <p class="preview-status" id="preview-status"></p>
+        <div class="preview-actions">
+          <button class="preview-buy" id="preview-buy" type="button">دریافت</button>
+          <button class="preview-cancel" id="preview-cancel" type="button">بستن</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="room-toast" id="room-toast" role="status" aria-live="polite" hidden></p>
+  </body>
+</html>
