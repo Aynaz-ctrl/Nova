@@ -439,3 +439,7 @@ button { font: inherit; }
   0% { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) translate(-50%, -100%) scaleX(var(--flip, 1)) scale(.86); opacity: 0; }
   100% { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) translate(-50%, -100%) scaleX(var(--flip, 1)) scale(1); opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .nava-look, .room-robot.is-waving .nava-look, .placed.is-new { animation: none; }
+  .placed { transition: filter .2s ease; }
+}
