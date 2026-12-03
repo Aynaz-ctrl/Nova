@@ -214,89 +214,39 @@
     const look = { body: base.body, body2: base.body2, accent: base.accent, glow: base.glow };
     if (detailItem?.look?.slot === 'detail') look.accent = detailItem.look.accent;
     look.clothing = CATALOG.byId[overridesLook?.clothing || state.equipped.clothing]?.look?.style || 'tee';
+    look.colorId = colorItem?.look?.slot === 'body' ? colorItem.id : 'color-classic';
     look.accessories = { ...state.equipped.accessories, ...(overridesLook?.accessories || {}) };
     return look;
   }
 
-  function clothingLayer(style, look) {
-    const dark = look.body2;
-    switch (style) {
-      case 'sport':
-        return `<g>
-          <path d="M74 150h52v34c0 10-8 18-18 18h-16c-10 0-18-8-18-18z" fill="${look.accent}" opacity=".94"/>
-          <path d="M76 170h48v6h-48z" fill="#ffffff" opacity=".55"/>
-          <path d="M76 184h48v4h-48z" fill="#ffffff" opacity=".32"/>
-          <rect x="84" y="198" width="32" height="14" rx="7" fill="${look.accent}"/>
-          <path d="M72 150h10v52h-10z" fill="#ffffff" opacity=".18"/>
-        </g>`;
-      case 'formal':
-        return `<g>
-          <path d="M70 148h60v64h-60z" fill="${look.accent}"/>
-          <path d="M70 148h60v64h-60z" fill="#ffffff" opacity=".16"/>
-          <path d="M88 148 100 168 112 148z" fill="#ffffff"/>
-          <path d="M96 166h8l4 30-8 12-8-12z" fill="#0f1e3f"/>
-          <circle cx="100" cy="198" r="3" fill="#ffffff" opacity=".85"/>
-          <path d="M70 176h60v4h-60z" fill="#0f1e3f" opacity=".25"/>
-        </g>`;
-      case 'space':
-        return `<g>
-          <path d="M68 140h64v78h-64z" fill="#eef7ff" opacity=".97"/>
-          <path d="M68 176h64v24h-64z" fill="${look.accent}" opacity=".88"/>
-          <circle cx="100" cy="162" r="11" fill="none" stroke="${look.glow}" stroke-width="3"/>
-          <circle cx="100" cy="162" r="4" fill="${look.glow}"/>
-          <rect x="76" y="140" width="10" height="78" fill="#ffffff" opacity=".5"/>
-          <rect x="78" y="208" width="44" height="10" rx="5" fill="#c9d9e8"/>
-          <circle cx="86" cy="150" r="2" fill="#ffffff" opacity=".8"/>
-        </g>`;
-      case 'fantasy':
-        return `<g>
-          <path d="M77 150h46v58h-46z" fill="${look.accent}" opacity=".92"/>
-          <path d="M74 148 56 240 84 208z" fill="${look.accent}" opacity=".6"/>
-          <path d="M126 148 144 240 116 208z" fill="${look.accent}" opacity=".6"/>
-          <path d="M56 240 84 208 84 214 66 240z" fill="#ffffff" opacity=".16"/>
-          <circle cx="100" cy="176" r="10" fill="${look.glow}" opacity=".85"/>
-          <circle cx="100" cy="176" r="4.5" fill="#ffffff"/>
-        </g>`;
-      case 'festive':
-        return `<g>
-          <path d="M74 150h52v50c0 6-5 10-11 10h-30c-6 0-11-4-11-10z" fill="${look.accent}" opacity=".93"/>
-          <path d="M76 150 86 168 96 156 106 168 116 156 124 150z" fill="#ffffff" opacity=".68"/>
-          <circle cx="88" cy="190" r="3.6" fill="#ffe9a8"/>
-          <circle cx="112" cy="194" r="3" fill="#ffffff"/>
-          <circle cx="100" cy="182" r="3.4" fill="#ffd166"/>
-          <circle cx="100" cy="202" r="2.6" fill="#ffffff" opacity=".8"/>
-        </g>`;
-      default: // tee
-        return `<g>
-          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="${look.accent}" opacity=".92"/>
-          <path d="M88 150h24v10a12 12 0 0 0-24 0z" fill="${dark}" opacity=".32"/>
-          <path d="M96 168h8v34h-8z" fill="#ffffff" opacity=".34"/>
-          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="#ffffff" opacity=".14"/>
-        </g>`;
-    }
-  }
+  /* ---------------- ظاهر ربات: رندر پریمیوم + لایه‌های لباس و اکسسوری ---------------- */
 
-  function accessoryLayer(style, look) {
-    if (style === 'cap') {
-      return `<g><path d="M60 46c0-17 18-26 40-26s40 9 40 26z" fill="${look.accent}"/><path d="M140 46h30c4 0 6 3 4 7-16 3-30 1-34-2z" fill="${look.accent}"/><path d="M60 46c0-17 18-26 40-26s40 9 40 26z" fill="#ffffff" opacity=".16"/><rect x="58" y="40" width="84" height="6" rx="3" fill="${look.glow}" opacity=".85"/></g>`;
-    }
-    if (style === 'headband') {
-      return `<g><rect x="48" y="38" width="104" height="13" rx="6.5" fill="${look.accent}"/><rect x="48" y="38" width="104" height="4" rx="2" fill="#ffffff" opacity=".35"/><circle cx="100" cy="44.5" r="5" fill="#ffffff" opacity=".85"/></g>`;
-    }
-    if (style === 'crown') {
-      return `<g><path d="M66 40 78 8 90 28 100 0 110 28 122 8 134 40z" fill="#f7ce55" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><path d="M78 8 100 28 122 8" fill="none" stroke="#fff5cc" stroke-width="1.6" opacity=".8"/><circle cx="100" cy="24" r="4" fill="#ff8fb8"/></g>`;
-    }
-    if (style === 'glasses') {
-      return `<g><rect x="66" y="68" width="68" height="26" rx="12" fill="#222b40" opacity=".9"/><rect x="66" y="68" width="68" height="6" rx="3" fill="#ffffff" opacity=".18"/><rect x="71" y="74" width="24" height="14" rx="6" fill="${look.glow}" opacity=".42"/><rect x="105" y="74" width="24" height="14" rx="6" fill="${look.glow}" opacity=".42"/><path d="M60 74h8" stroke="#222b40" stroke-width="5"/><path d="M132 74h8" stroke="#222b40" stroke-width="5"/><path d="M72 74h6" stroke="#ffffff" stroke-width="2" opacity=".4"/></g>`;
-    }
-    if (style === 'headphones') {
-      return `<g><path d="M46 54a54 38 0 0 0 108 0" fill="none" stroke="#222b40" stroke-width="9"/><rect x="28" y="64" width="22" height="42" rx="10" fill="#222b40"/><rect x="150" y="64" width="22" height="42" rx="10" fill="#222b40"/><rect x="33" y="71" width="12" height="28" rx="6" fill="${look.accent}"/><rect x="155" y="71" width="12" height="28" rx="6" fill="${look.accent}"/></g>`;
-    }
-    if (style === 'scarf') {
-      return `<g><rect x="68" y="122" width="64" height="15" rx="7.5" fill="${look.accent}"/><path d="M118 135h14l5 44-17 6z" fill="${look.accent}" opacity=".9"/><rect x="68" y="122" width="64" height="4.5" rx="2.2" fill="#ffffff" opacity=".32"/><path d="M82 130h8v13h-8z" fill="#ffffff" opacity=".22"/></g>`;
-    }
-    return '';
-  }
+  const LOOK_BASE = 'assets/nava-standing.png?v=3';
+  const CLOTH_ART = {
+    tee: 'assets/nava-look/look-cloth-tee.png?v=3',
+    sport: 'assets/nava-look/look-cloth-sport.png?v=3',
+    formal: 'assets/nava-look/look-cloth-formal.png?v=3',
+    space: 'assets/nava-look/look-cloth-space.png?v=3',
+    fantasy: 'assets/nava-look/look-cloth-fantasy.png?v=3',
+    festive: 'assets/nava-look/look-cloth-festive.png?v=3'
+  };
+  const ACC_ART = {
+    cap: 'assets/nava-look/look-acc-cap.png?v=3',
+    crown: 'assets/nava-look/look-acc-crown.png?v=3',
+    headband: 'assets/nava-look/look-acc-headband.png?v=3',
+    headphones: 'assets/nava-look/look-acc-headphones.png?v=3',
+    glasses: 'assets/nava-look/look-acc-glasses.png?v=3',
+    scarf: 'assets/nava-look/look-acc-scarf.png?v=3'
+  };
+  // تغییر رنگ بدنه روی رندر اصلی، با فیلترهای سبک (بدون بازرسم).
+  const BODY_TINT = {
+    'color-classic': 'none',
+    'color-sky': 'hue-rotate(-16deg) saturate(1.5) brightness(1.02)',
+    'color-mint': 'hue-rotate(72deg) saturate(1.35)',
+    'color-rose': 'hue-rotate(150deg) saturate(1.8) brightness(1.03)',
+    'color-sunset': 'hue-rotate(196deg) saturate(2.1) brightness(1.04)',
+    'color-navy': 'hue-rotate(215deg) saturate(1.6) brightness(.86) contrast(1.06)'
+  };
 
   let svgSeq = 0;
   function uniqueId(prefix) {
@@ -304,131 +254,27 @@
     return `${prefix}${svgSeq}`;
   }
 
+  // لایه‌های تصویری روی هم: بدن، لباس، و اکسسوری‌ها به ترتیب عمق.
   function robotSvg(lookInput, extra = '') {
     const look = lookInput;
-    const bodyId = uniqueId('rb-body-');
-    const glassId = uniqueId('rb-glass-');
-    const eyeId = uniqueId('rb-eye-');
-    const glowId = uniqueId('rb-glow-');
-    const specId = uniqueId('rb-spec-');
     const accs = look.accessories || {};
-    const hatItem = CATALOG.byId[accs.hat];
-    const eyesItem = CATALOG.byId[accs.eyes];
-    const earsItem = CATALOG.byId[accs.ears];
-    const neckItem = CATALOG.byId[accs.neck];
-
-    return `<svg viewBox="0 0 200 258" role="img" aria-label="ربات نوا" ${extra}>
-      <defs>
-        <linearGradient id="${bodyId}" x1=".18" y1="0" x2=".7" y2="1">
-          <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="${look.body}"/><stop offset=".82" stop-color="${look.body2}"/><stop offset="1" stop-color="${look.body2}"/>
-        </linearGradient>
-        <linearGradient id="${glassId}" x1=".2" y1="0" x2=".8" y2="1">
-          <stop offset="0" stop-color="#2c3a58"/><stop offset=".45" stop-color="#131c2e"/><stop offset="1" stop-color="#070c17"/>
-        </linearGradient>
-        <radialGradient id="${eyeId}" cx=".4" cy=".3" r=".8">
-          <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="${look.glow}"/><stop offset="1" stop-color="${look.accent}"/>
-        </radialGradient>
-        <radialGradient id="${glowId}" cx=".5" cy=".5" r=".5">
-          <stop offset="0" stop-color="${look.glow}"/><stop offset="1" stop-color="${look.glow}" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="${specId}" cx=".42" cy=".36" r=".55">
-          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-
-      <!-- سایهٔ تماس -->
-      <ellipse cx="76" cy="249" rx="20" ry="3.4" fill="#0f1e3f" opacity=".22"/>
-      <ellipse cx="124" cy="249" rx="20" ry="3.4" fill="#0f1e3f" opacity=".22"/>
-
-      <!-- پاها و کفش‌ها -->
-      <rect x="78" y="206" width="18" height="32" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
-      <rect x="104" y="206" width="18" height="32" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
-      <rect x="80" y="214" width="14" height="4" rx="2" fill="#1b2740" opacity=".35"/>
-      <rect x="106" y="214" width="14" height="4" rx="2" fill="#1b2740" opacity=".35"/>
-      <path d="M72 236h30v8a6 6 0 0 1-6 6h-12a12 12 0 0 1-12-12z" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".6"/>
-      <path d="M98 236h30v2a12 12 0 0 1-12 12h-12a6 6 0 0 1-6-6z" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".6"/>
-      <rect x="72" y="243" width="30" height="5" rx="2.5" fill="${look.accent}"/>
-      <rect x="98" y="243" width="30" height="5" rx="2.5" fill="${look.accent}"/>
-      <rect x="76" y="244.4" width="20" height="1.8" rx=".9" fill="${look.glow}" opacity=".9"/>
-      <rect x="102" y="244.4" width="20" height="1.8" rx=".9" fill="${look.glow}" opacity=".9"/>
-
-      <!-- بازوها -->
-      <rect x="42" y="152" width="17" height="46" rx="8.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
-      <rect x="141" y="152" width="17" height="46" rx="8.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
-      <rect x="44" y="158" width="4" height="22" rx="2" fill="#ffffff" opacity=".5"/>
-      <rect x="143" y="158" width="4" height="22" rx="2" fill="#ffffff" opacity=".5"/>
-      <rect x="42" y="192" width="17" height="10" rx="5" fill="#1b2740"/>
-      <rect x="141" y="192" width="17" height="10" rx="5" fill="#1b2740"/>
-      <circle cx="50" cy="203" r="10.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".6"/>
-      <circle cx="150" cy="203" r="10.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".6"/>
-      <path d="M44 202h12M44 206h12M144 202h12M144 206h12" stroke="#1b2740" stroke-width="1.1" opacity=".35"/>
-      <circle cx="50" cy="152" r="11" fill="#22314f"/>
-      <circle cx="150" cy="152" r="11" fill="#22314f"/>
-      <circle cx="50" cy="152" r="6" fill="${look.accent}" opacity=".85"/>
-      <circle cx="150" cy="152" r="6" fill="${look.accent}" opacity=".85"/>
-
-      <!-- بدن -->
-      <rect x="58" y="138" width="84" height="74" rx="30" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".5"/>
-      <path d="M68 150c8-10 24-14 40-13 9 .5 17 3 23 7-10 1-18 4-25 9-14 10-28 8-38 6z" fill="#ffffff" opacity=".62"/>
-      <path d="M60 186h80" stroke="#1b2740" stroke-width="1" opacity=".16"/>
-      <circle cx="100" cy="172" r="14" fill="#16223a"/>
-      <circle cx="100" cy="172" r="14" fill="none" stroke="${look.accent}" stroke-width="2.4"/>
-      <circle cx="100" cy="172" r="10.4" fill="none" stroke="${look.accent}" stroke-width=".8" opacity=".55"/>
-      <text x="100" y="178.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${look.glow}">N</text>
-      <rect x="86" y="196" width="28" height="4.6" rx="2.3" fill="${look.accent}" opacity=".85"/>
-      <rect x="89" y="197.3" width="22" height="1.6" rx=".8" fill="${look.glow}"/>
-      ${clothingLayer(look.clothing, look)}
-
-      <!-- گردن -->
-      <rect x="92" y="126" width="16" height="14" rx="6" fill="#1b2740"/>
-      <rect x="94" y="129" width="12" height="2" rx="1" fill="${look.accent}" opacity=".8"/>
-
-      <!-- گوشی‌های کناری -->
-      <rect x="33" y="72" width="17" height="44" rx="8.5" fill="#22314f"/>
-      <rect x="150" y="72" width="17" height="44" rx="8.5" fill="#22314f"/>
-      <rect x="36" y="78" width="6.5" height="30" rx="3.2" fill="${look.accent}"/>
-      <rect x="157.5" y="78" width="6.5" height="30" rx="3.2" fill="${look.accent}"/>
-      <rect x="37.2" y="82" width="4" height="22" rx="2" fill="${look.glow}" opacity=".75"/>
-      <rect x="158.8" y="82" width="4" height="22" rx="2" fill="${look.glow}" opacity=".75"/>
-
-      <!-- سر و ویزور -->
-      <rect x="46" y="34" width="108" height="98" rx="42" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".45"/>
-      <rect x="46" y="34" width="108" height="98" rx="42" fill="url(#${specId})" opacity=".32"/>
-      <path d="M56 44c10-7 26-9 44-8-16 0-30 4-40 12-2 2-5 3-6 1z" fill="#ffffff" opacity=".75"/>
-      <path d="M50 108c6 12 20 20 38 22-16 2-30-4-38-16z" fill="#ffffff" opacity=".18"/>
-      <rect x="60" y="54" width="80" height="60" rx="26" fill="url(#${glassId})"/>
-      <rect x="60" y="54" width="80" height="60" rx="26" fill="none" stroke="#3b4c72" stroke-width="1" opacity=".8"/>
-      <path d="M66 60 112 54" stroke="#ffffff" stroke-width="2.4" opacity=".16"/>
-      <path d="M128 96c-8 10-22 12-34 8" stroke="${look.accent}" stroke-width="1.2" fill="none" opacity=".35"/>
-      <ellipse cx="82" cy="64" rx="26" ry="9" fill="#ffffff" opacity=".09"/>
-      <g class="rb-eyes">
-        <circle cx="88" cy="81" r="13" fill="url(#${eyeId})"/>
-        <circle cx="112" cy="81" r="13" fill="url(#${eyeId})"/>
-        <circle class="rb-pupil" cx="88" cy="82" r="6" fill="#0b1424"/>
-        <circle class="rb-pupil" cx="112" cy="82" r="6" fill="#0b1424"/>
-        <circle cx="84" cy="76" r="3.6" fill="#ffffff" opacity=".95"/>
-        <circle cx="108" cy="76" r="3.6" fill="#ffffff" opacity=".95"/>
-        <circle cx="91" cy="86" r="2" fill="#ffffff" opacity=".5"/>
-        <circle cx="115" cy="86" r="2" fill="#ffffff" opacity=".5"/>
-      </g>
-      <g fill="none" stroke="${look.accent}" stroke-width="2.2" stroke-linecap="round" opacity=".85">
-        <path d="M79 63c3-2.4 7-3 11-1"/>
-        <path d="M103 62c4-1.6 8-1 11 1.4"/>
-      </g>
-      <path d="M92 96c3.4 5 12.6 5 16 0" stroke="${look.glow}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-
-      <!-- تیغهٔ بالای سر -->
-      <path d="M92 38c-5-13-2-23 8-27 9 5 10 15 8 29z" fill="${look.accent}"/>
-      <path d="M97 36c-3-10-1-17 5-20 5 4 5 11 2 19z" fill="#ffffff" opacity=".45"/>
-      <circle class="rb-antenna" cx="100" cy="12" r="5.5" fill="url(#${glowId})"/>
-      <circle cx="100" cy="12" r="2.4" fill="#ffffff" opacity=".9"/>
-
-      ${neckItem ? accessoryLayer(neckItem.look.style, look) : ''}
-      ${eyesItem ? accessoryLayer(eyesItem.look.style, look) : ''}
-      ${earsItem ? accessoryLayer(earsItem.look.style, look) : ''}
-      ${hatItem ? accessoryLayer(hatItem.look.style, look) : ''}
-    </svg>`;
+    const art = (slot) => {
+      const item = CATALOG.byId[accs[slot]];
+      return item ? ACC_ART[item.look.style] : '';
+    };
+    const cloth = CLOTH_ART[look.clothing] || CLOTH_ART.tee;
+    const tint = BODY_TINT[look.colorId] || BODY_TINT['color-classic'];
+    const layers = [
+      `<img class="nava-layer body" src="${LOOK_BASE}" alt="" draggable="false" decoding="async">`,
+      `<img class="nava-layer cloth" src="${cloth}" alt="" draggable="false" decoding="async">`,
+      art('neck') && `<img class="nava-layer acc" src="${art('neck')}" alt="" draggable="false" decoding="async">`,
+      art('ears') && `<img class="nava-layer acc" src="${art('ears')}" alt="" draggable="false" decoding="async">`,
+      art('eyes') && `<img class="nava-layer acc" src="${art('eyes')}" alt="" draggable="false" decoding="async">`,
+      art('hat') && `<img class="nava-layer acc" src="${art('hat')}" alt="" draggable="false" decoding="async">`
+    ].filter(Boolean).join('');
+    return `<span class="nava-look" style="--tint:${tint}" ${extra}>${layers}</span>`;
   }
+
 
   /* ---------------- تصویر وسایل اتاق ---------------- */
 
@@ -1179,6 +1025,7 @@
 
     const thumb = document.createElement('div');
     thumb.className = 'item-thumb';
+    if (['clothing', 'accessory', 'color'].includes(item.cat)) thumb.classList.add('is-look');
     thumb.innerHTML = itemArt(item);
     card.append(thumb);
 
@@ -1625,34 +1472,16 @@
     toastTimer = setTimeout(() => { toast.hidden = true; }, 3600);
   }
 
-  // دانش‌آموزِ نشانگر روی صورت نوا: مردمک‌ها کمی جابه‌جا می‌شوند.
+  // پارالاکس نرم دیوار و کف با حرکت نشانگر (حس عمق در صحنه)
   function trackEyes(clientX, clientY) {
-    const robot = $('#room-robot');
-    if (!robot || typeof robot.getBoundingClientRect !== 'function') return;
-    const rect = robot.getBoundingClientRect();
-    if (!rect || !rect.width) return;
-    // پارالاکس ظریف دیوار و کف با حرکت نشانگر
     const stage = $('#room-stage');
-    if (stage) {
-      const stageRect = stage.getBoundingClientRect();
-      if (stageRect.width) {
-        const relX = clientX == null ? 0 : (clientX - stageRect.left) / stageRect.width - 0.5;
-        const relY = clientY == null ? 0 : (clientY - stageRect.top) / stageRect.height - 0.5;
-        stage.style.setProperty('--parx', `${(relX * -8).toFixed(2)}px`);
-        stage.style.setProperty('--pary', `${(relY * -3.5).toFixed(2)}px`);
-      }
-    }
-    let dx = 0;
-    let dy = 0;
-    if (clientX != null && clientY != null) {
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height * 0.36;
-      dx = clamp(((clientX - centerX) / rect.width) * 4.2, -2.6, 2.6);
-      dy = clamp(((clientY - centerY) / rect.height) * 6.5, -2.2, 2.6);
-    }
-    robot.querySelectorAll('.rb-pupil').forEach((pupil) => {
-      pupil.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
-    });
+    if (!stage || typeof stage.getBoundingClientRect !== 'function') return;
+    const stageRect = stage.getBoundingClientRect();
+    if (!stageRect.width || !stageRect.height) return;
+    const relX = clientX == null ? 0 : (clientX - stageRect.left) / stageRect.width - 0.5;
+    const relY = clientY == null ? 0 : (clientY - stageRect.top) / stageRect.height - 0.5;
+    stage.style.setProperty('--parx', `${(relX * -9).toFixed(2)}px`);
+    stage.style.setProperty('--pary', `${(relY * -4).toFixed(2)}px`);
   }
 
   function refreshAll() {
