@@ -583,20 +583,12 @@
       action.textContent = rule.type === 'buy' ? 'خرید' : 'دریافت';
       action.addEventListener('click', () => openPreview(item));
     } else {
+      // حتی آیتم قفل‌شده هم پیش‌نمایش دارد تا بچه‌ها بدانند چطور باز می‌شود.
       action.className = 'item-btn';
-      action.disabled = true;
-      action.textContent = status === 'level' ? `سطح ${ruleOf(item).value}` : status === 'short' ? 'امتیاز کم' : 'قفل';
+      action.textContent = 'پیش‌نمایش';
+      action.addEventListener('click', () => openPreview(item));
     }
-    if (mode === 'shop' && status !== 'owned') {
-      const preview = document.createElement('button');
-      preview.type = 'button';
-      preview.className = 'item-btn';
-      preview.textContent = 'پیش‌نمایش';
-      preview.addEventListener('click', () => openPreview(item));
-      card.append(action, preview);
-    } else {
-      card.append(action);
-    }
+    card.append(action);
     return card;
   }
 

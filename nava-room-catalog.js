@@ -72,7 +72,7 @@
     { id: 'decor-painting', cat: 'decor', name: 'تابلو', hint: 'تابلوی انتزاعی آبی', unlock: { type: 'buy', price: 50 }, look: { style: 'painting', place: 'wall-center' } },
     { id: 'decor-garland', cat: 'decor', name: 'پرچم‌های جشن', hint: 'آویز رنگی دیوار', unlock: { type: 'points', value: 60 }, look: { style: 'garland', place: 'wall-top' } },
     { id: 'decor-neon', cat: 'decor', name: 'نئون نوا', hint: 'نور نئون روی دیوار', unlock: { type: 'buy', price: 75 }, look: { style: 'neon', place: 'wall-center' } },
-    { id: 'decor-poster', cat: 'decor', name: 'پوستر ستاره', hint: 'پوستر کهکشان', unlock: { type: 'points', value: 100 }, look: { style: 'poster', place: 'wall-center' } },
+    { id: 'decor-poster', cat: 'decor', name: 'پوستر ستاره', hint: 'پوستر کهکشان', unlock: { type: 'level', value: 3 }, look: { style: 'poster', place: 'wall-center' } },
 
     // ---------- پس‌زمینه‌ها ----------
     { id: 'bg-day', cat: 'background', name: 'روز روشن', hint: 'اتاق همیشگی', unlock: { type: 'free' }, look: { style: 'day' } },
