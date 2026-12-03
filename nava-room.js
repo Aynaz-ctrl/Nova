@@ -232,7 +232,7 @@
       case 'formal':
         return `<g>
           <path d="M70 148h60v64h-60z" fill="${look.accent}"/>
-          <path d="M70 148h60v64h-60z" fill="url(#rb-shine)" opacity=".22"/>
+          <path d="M70 148h60v64h-60z" fill="#ffffff" opacity=".16"/>
           <path d="M88 148 100 168 112 148z" fill="#ffffff"/>
           <path d="M96 166h8l4 30-8 12-8-12z" fill="#0f1e3f"/>
           <circle cx="100" cy="198" r="3" fill="#ffffff" opacity=".85"/>
@@ -271,29 +271,29 @@
           <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="${look.accent}" opacity=".92"/>
           <path d="M88 150h24v10a12 12 0 0 0-24 0z" fill="${dark}" opacity=".32"/>
           <path d="M96 168h8v34h-8z" fill="#ffffff" opacity=".34"/>
-          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="url(#rb-shine)" opacity=".18"/>
+          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="#ffffff" opacity=".14"/>
         </g>`;
     }
   }
 
   function accessoryLayer(style, look) {
     if (style === 'cap') {
-      return `<g><path d="M58 68a42 11 0 0 0 84 0z" fill="${look.accent}"/><path d="M142 68h34a10 9 0 0 0 0-9z" fill="${look.accent}"/><path d="M58 68a42 11 0 0 0 84 0z" fill="#ffffff" opacity=".15"/><rect x="56" y="62" width="88" height="5" rx="2.5" fill="${look.glow}" opacity=".85"/></g>`;
+      return `<g><path d="M60 46c0-17 18-26 40-26s40 9 40 26z" fill="${look.accent}"/><path d="M140 46h30c4 0 6 3 4 7-16 3-30 1-34-2z" fill="${look.accent}"/><path d="M60 46c0-17 18-26 40-26s40 9 40 26z" fill="#ffffff" opacity=".16"/><rect x="58" y="40" width="84" height="6" rx="3" fill="${look.glow}" opacity=".85"/></g>`;
     }
     if (style === 'headband') {
-      return `<g><rect x="50" y="60" width="100" height="12" rx="6" fill="${look.accent}"/><rect x="50" y="60" width="100" height="4" rx="2" fill="#ffffff" opacity=".35"/><circle cx="100" cy="66" r="5" fill="#ffffff" opacity=".85"/></g>`;
+      return `<g><rect x="48" y="38" width="104" height="13" rx="6.5" fill="${look.accent}"/><rect x="48" y="38" width="104" height="4" rx="2" fill="#ffffff" opacity=".35"/><circle cx="100" cy="44.5" r="5" fill="#ffffff" opacity=".85"/></g>`;
     }
     if (style === 'crown') {
-      return `<g><path d="M66 54 78 26 90 44 100 16 110 44 122 26 134 54z" fill="#f7ce55" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><path d="M78 26 100 44 122 26" fill="none" stroke="#fff5cc" stroke-width="1.6" opacity=".8"/><circle cx="100" cy="40" r="4" fill="#ff8fb8"/></g>`;
+      return `<g><path d="M66 40 78 8 90 28 100 0 110 28 122 8 134 40z" fill="#f7ce55" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><path d="M78 8 100 28 122 8" fill="none" stroke="#fff5cc" stroke-width="1.6" opacity=".8"/><circle cx="100" cy="24" r="4" fill="#ff8fb8"/></g>`;
     }
     if (style === 'glasses') {
-      return `<g><rect x="44" y="44" width="112" height="20" rx="9" fill="#222b40"/><rect x="44" y="44" width="112" height="6" rx="3" fill="#ffffff" opacity=".16"/><rect x="56" y="48" width="36" height="12" rx="5" fill="${look.glow}" opacity=".55"/><rect x="108" y="48" width="36" height="12" rx="5" fill="${look.glow}" opacity=".55"/><path d="M52 50h10" stroke="#ffffff" stroke-width="2" opacity=".5"/></g>`;
+      return `<g><rect x="66" y="68" width="68" height="26" rx="12" fill="#222b40" opacity=".9"/><rect x="66" y="68" width="68" height="6" rx="3" fill="#ffffff" opacity=".18"/><rect x="71" y="74" width="24" height="14" rx="6" fill="${look.glow}" opacity=".42"/><rect x="105" y="74" width="24" height="14" rx="6" fill="${look.glow}" opacity=".42"/><path d="M60 74h8" stroke="#222b40" stroke-width="5"/><path d="M132 74h8" stroke="#222b40" stroke-width="5"/><path d="M72 74h6" stroke="#ffffff" stroke-width="2" opacity=".4"/></g>`;
     }
     if (style === 'headphones') {
-      return `<g><path d="M48 58a52 24 0 0 0 104 0" fill="none" stroke="#222b40" stroke-width="9"/><rect x="24" y="50" width="24" height="34" rx="10" fill="#222b40"/><rect x="152" y="50" width="24" height="34" rx="10" fill="#222b40"/><rect x="29" y="56" width="14" height="22" rx="6" fill="${look.accent}"/><rect x="157" y="56" width="14" height="22" rx="6" fill="${look.accent}"/></g>`;
+      return `<g><path d="M46 56a54 60 0 0 0 108 0" fill="none" stroke="#222b40" stroke-width="9"/><rect x="28" y="60" width="22" height="40" rx="10" fill="#222b40"/><rect x="150" y="60" width="22" height="40" rx="10" fill="#222b40"/><rect x="33" y="67" width="12" height="26" rx="6" fill="${look.accent}"/><rect x="155" y="67" width="12" height="26" rx="6" fill="${look.accent}"/></g>`;
     }
     if (style === 'scarf') {
-      return `<g><rect x="66" y="128" width="68" height="16" rx="8" fill="${look.accent}"/><path d="M120 140h16l6 42-18 6z" fill="${look.accent}" opacity=".9"/><rect x="66" y="128" width="68" height="5" rx="2.5" fill="#ffffff" opacity=".3"/><path d="M80 136h8v14h-8z" fill="#ffffff" opacity=".22"/></g>`;
+      return `<g><rect x="68" y="122" width="64" height="15" rx="7.5" fill="${look.accent}"/><path d="M118 135h14l5 44-17 6z" fill="${look.accent}" opacity=".9"/><rect x="68" y="122" width="64" height="4.5" rx="2.2" fill="#ffffff" opacity=".32"/><path d="M82 130h8v13h-8z" fill="#ffffff" opacity=".22"/></g>`;
     }
     return '';
   }
@@ -307,8 +307,10 @@
   function robotSvg(lookInput, extra = '') {
     const look = lookInput;
     const bodyId = uniqueId('rb-body-');
+    const glassId = uniqueId('rb-glass-');
+    const eyeId = uniqueId('rb-eye-');
     const glowId = uniqueId('rb-glow-');
-    const shineId = uniqueId('rb-shine-');
+    const specId = uniqueId('rb-spec-');
     const accs = look.accessories || {};
     const hatItem = CATALOG.byId[accs.hat];
     const eyesItem = CATALOG.byId[accs.eyes];
@@ -317,61 +319,110 @@
 
     return `<svg viewBox="0 0 200 258" role="img" aria-label="ربات نوا" ${extra}>
       <defs>
-        <linearGradient id="${bodyId}" x1="0" y1="0" x2=".35" y2="1">
-          <stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="${look.body}"/><stop offset="1" stop-color="${look.body2}"/>
+        <linearGradient id="${bodyId}" x1=".18" y1="0" x2=".7" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="${look.body}"/><stop offset=".82" stop-color="${look.body2}"/><stop offset="1" stop-color="${look.body2}"/>
         </linearGradient>
-        <linearGradient id="${shineId}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".5"/>
+        <linearGradient id="${glassId}" x1=".2" y1="0" x2=".8" y2="1">
+          <stop offset="0" stop-color="#2c3a58"/><stop offset=".45" stop-color="#131c2e"/><stop offset="1" stop-color="#070c17"/>
         </linearGradient>
+        <radialGradient id="${eyeId}" cx=".4" cy=".3" r=".8">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="${look.glow}"/><stop offset="1" stop-color="${look.accent}"/>
+        </radialGradient>
         <radialGradient id="${glowId}" cx=".5" cy=".5" r=".5">
           <stop offset="0" stop-color="${look.glow}"/><stop offset="1" stop-color="${look.glow}" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="${specId}" cx=".42" cy=".36" r=".55">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <!-- پاها -->
-      <ellipse cx="76" cy="248" rx="17" ry="4.5" fill="#0f1e3f" opacity=".18"/>
-      <ellipse cx="124" cy="248" rx="17" ry="4.5" fill="#0f1e3f" opacity=".18"/>
-      <rect x="76" y="208" width="20" height="34" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
-      <rect x="104" y="208" width="20" height="34" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
-      <rect x="70" y="234" width="32" height="12" rx="6" fill="${look.accent}"/>
-      <rect x="98" y="234" width="32" height="12" rx="6" fill="${look.accent}"/>
-      <rect x="74" y="236" width="24" height="3" rx="1.5" fill="${look.glow}" opacity=".5"/>
-      <rect x="102" y="236" width="24" height="3" rx="1.5" fill="${look.glow}" opacity=".5"/>
+
+      <!-- سایهٔ تماس -->
+      <ellipse cx="76" cy="249" rx="20" ry="3.4" fill="#0f1e3f" opacity=".22"/>
+      <ellipse cx="124" cy="249" rx="20" ry="3.4" fill="#0f1e3f" opacity=".22"/>
+
+      <!-- پاها و کفش‌ها -->
+      <rect x="78" y="206" width="18" height="32" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
+      <rect x="104" y="206" width="18" height="32" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
+      <rect x="80" y="214" width="14" height="4" rx="2" fill="#1b2740" opacity=".35"/>
+      <rect x="106" y="214" width="14" height="4" rx="2" fill="#1b2740" opacity=".35"/>
+      <path d="M72 236h30v8a6 6 0 0 1-6 6h-12a12 12 0 0 1-12-12z" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".6"/>
+      <path d="M98 236h30v2a12 12 0 0 1-12 12h-12a6 6 0 0 1-6-6z" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".6"/>
+      <rect x="72" y="243" width="30" height="5" rx="2.5" fill="${look.accent}"/>
+      <rect x="98" y="243" width="30" height="5" rx="2.5" fill="${look.accent}"/>
+      <rect x="76" y="244.4" width="20" height="1.8" rx=".9" fill="${look.glow}" opacity=".9"/>
+      <rect x="102" y="244.4" width="20" height="1.8" rx=".9" fill="${look.glow}" opacity=".9"/>
+
       <!-- بازوها -->
-      <rect x="40" y="150" width="20" height="52" rx="10" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
-      <rect x="140" y="150" width="20" height="52" rx="10" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
-      <circle cx="50" cy="206" r="12" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
-      <circle cx="150" cy="206" r="12" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
+      <rect x="42" y="152" width="17" height="46" rx="8.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
+      <rect x="141" y="152" width="17" height="46" rx="8.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".8" stroke-opacity=".55"/>
+      <rect x="44" y="158" width="4" height="22" rx="2" fill="#ffffff" opacity=".5"/>
+      <rect x="143" y="158" width="4" height="22" rx="2" fill="#ffffff" opacity=".5"/>
+      <rect x="42" y="192" width="17" height="10" rx="5" fill="#1b2740"/>
+      <rect x="141" y="192" width="17" height="10" rx="5" fill="#1b2740"/>
+      <circle cx="50" cy="203" r="10.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".6"/>
+      <circle cx="150" cy="203" r="10.5" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".6"/>
+      <path d="M44 202h12M44 206h12M144 202h12M144 206h12" stroke="#1b2740" stroke-width="1.1" opacity=".35"/>
+      <circle cx="50" cy="152" r="11" fill="#22314f"/>
+      <circle cx="150" cy="152" r="11" fill="#22314f"/>
+      <circle cx="50" cy="152" r="6" fill="${look.accent}" opacity=".85"/>
+      <circle cx="150" cy="152" r="6" fill="${look.accent}" opacity=".85"/>
+
       <!-- بدن -->
-      <rect x="58" y="138" width="84" height="78" rx="30" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
-      <rect x="64" y="144" width="30" height="16" rx="8" fill="#ffffff" opacity=".55"/>
-      <circle cx="100" cy="182" r="13" fill="${look.accent}" opacity=".14"/>
-      <circle cx="100" cy="182" r="13" fill="none" stroke="${look.accent}" stroke-width="1.4" opacity=".55"/>
-      <text x="100" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="${look.accent}">N</text>
+      <rect x="58" y="138" width="84" height="74" rx="30" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".5"/>
+      <path d="M68 150c8-10 24-14 40-13 9 .5 17 3 23 7-10 1-18 4-25 9-14 10-28 8-38 6z" fill="#ffffff" opacity=".62"/>
+      <path d="M60 186h80" stroke="#1b2740" stroke-width="1" opacity=".16"/>
+      <circle cx="100" cy="172" r="14" fill="#16223a"/>
+      <circle cx="100" cy="172" r="14" fill="none" stroke="${look.accent}" stroke-width="2.4"/>
+      <circle cx="100" cy="172" r="10.4" fill="none" stroke="${look.accent}" stroke-width=".8" opacity=".55"/>
+      <text x="100" y="178.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${look.glow}">N</text>
+      <rect x="86" y="196" width="28" height="4.6" rx="2.3" fill="${look.accent}" opacity=".85"/>
+      <rect x="89" y="197.3" width="22" height="1.6" rx=".8" fill="${look.glow}"/>
       ${clothingLayer(look.clothing, look)}
+
       <!-- گردن -->
-      <rect x="90" y="128" width="20" height="14" rx="6" fill="${look.body2}"/>
+      <rect x="92" y="126" width="16" height="14" rx="6" fill="#1b2740"/>
+      <rect x="94" y="129" width="12" height="2" rx="1" fill="${look.accent}" opacity=".8"/>
+
       <!-- گوشی‌های کناری -->
-      <rect x="34" y="76" width="16" height="34" rx="7" fill="${look.accent}"/>
-      <rect x="150" y="76" width="16" height="34" rx="7" fill="${look.accent}"/>
-      <rect x="37" y="80" width="4" height="22" rx="2" fill="#ffffff" opacity=".28"/>
-      <rect x="153" y="80" width="4" height="22" rx="2" fill="#ffffff" opacity=".28"/>
-      <rect x="38" y="84" width="8" height="16" rx="4" fill="${look.glow}" opacity=".55"/>
-      <rect x="154" y="84" width="8" height="16" rx="4" fill="${look.glow}" opacity=".55"/>
+      <rect x="33" y="72" width="17" height="44" rx="8.5" fill="#22314f"/>
+      <rect x="150" y="72" width="17" height="44" rx="8.5" fill="#22314f"/>
+      <rect x="36" y="78" width="6.5" height="30" rx="3.2" fill="${look.accent}"/>
+      <rect x="157.5" y="78" width="6.5" height="30" rx="3.2" fill="${look.accent}"/>
+      <rect x="37.2" y="82" width="4" height="22" rx="2" fill="${look.glow}" opacity=".75"/>
+      <rect x="158.8" y="82" width="4" height="22" rx="2" fill="${look.glow}" opacity=".75"/>
+
       <!-- سر و ویزور -->
-      <rect x="48" y="36" width="104" height="96" rx="40" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
-      <rect x="54" y="44" width="40" height="22" rx="11" fill="#ffffff" opacity=".6"/>
-      <rect x="62" y="56" width="76" height="56" rx="24" fill="#111726"/>
-      <rect x="62" y="56" width="76" height="20" rx="10" fill="#ffffff" opacity=".07"/>
-      <ellipse cx="88" cy="82" rx="8" ry="9" fill="${look.glow}"/>
-      <ellipse cx="112" cy="82" rx="8" ry="9" fill="${look.glow}"/>
-      <ellipse cx="85" cy="78" rx="3" ry="3.5" fill="#ffffff" opacity=".9"/>
-      <ellipse cx="109" cy="78" rx="3" ry="3.5" fill="#ffffff" opacity=".9"/>
-      <path d="M90 98c5 5 15 5 20 0" stroke="${look.glow}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="46" y="34" width="108" height="98" rx="42" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width=".9" stroke-opacity=".45"/>
+      <rect x="46" y="34" width="108" height="98" rx="42" fill="url(#${specId})" opacity=".32"/>
+      <path d="M56 44c10-7 26-9 44-8-16 0-30 4-40 12-2 2-5 3-6 1z" fill="#ffffff" opacity=".75"/>
+      <path d="M50 108c6 12 20 20 38 22-16 2-30-4-38-16z" fill="#ffffff" opacity=".18"/>
+      <rect x="60" y="54" width="80" height="60" rx="26" fill="url(#${glassId})"/>
+      <rect x="60" y="54" width="80" height="60" rx="26" fill="none" stroke="#3b4c72" stroke-width="1" opacity=".8"/>
+      <path d="M66 60 112 54" stroke="#ffffff" stroke-width="2.4" opacity=".16"/>
+      <path d="M128 96c-8 10-22 12-34 8" stroke="${look.accent}" stroke-width="1.2" fill="none" opacity=".35"/>
+      <ellipse cx="82" cy="64" rx="26" ry="9" fill="#ffffff" opacity=".09"/>
+      <g class="rb-eyes">
+        <circle cx="88" cy="81" r="13" fill="url(#${eyeId})"/>
+        <circle cx="112" cy="81" r="13" fill="url(#${eyeId})"/>
+        <circle class="rb-pupil" cx="88" cy="82" r="6" fill="#0b1424"/>
+        <circle class="rb-pupil" cx="112" cy="82" r="6" fill="#0b1424"/>
+        <circle cx="84" cy="76" r="3.6" fill="#ffffff" opacity=".95"/>
+        <circle cx="108" cy="76" r="3.6" fill="#ffffff" opacity=".95"/>
+        <circle cx="91" cy="86" r="2" fill="#ffffff" opacity=".5"/>
+        <circle cx="115" cy="86" r="2" fill="#ffffff" opacity=".5"/>
+      </g>
+      <g fill="none" stroke="${look.accent}" stroke-width="2.2" stroke-linecap="round" opacity=".85">
+        <path d="M79 63c3-2.4 7-3 11-1"/>
+        <path d="M103 62c4-1.6 8-1 11 1.4"/>
+      </g>
+      <path d="M92 96c3.4 5 12.6 5 16 0" stroke="${look.glow}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+
       <!-- تیغهٔ بالای سر -->
-      <path d="M92 36 100 16 108 36z" fill="${look.accent}"/>
-      <path d="M96 36 100 22 104 36z" fill="#ffffff" opacity=".3"/>
-      <circle cx="100" cy="14" r="5" fill="${look.glow}"/>
-      <circle cx="100" cy="14" r="2" fill="#ffffff" opacity=".85"/>
+      <path d="M92 38c-5-13-2-23 8-27 9 5 10 15 8 29z" fill="${look.accent}"/>
+      <path d="M97 36c-3-10-1-17 5-20 5 4 5 11 2 19z" fill="#ffffff" opacity=".45"/>
+      <circle class="rb-antenna" cx="100" cy="12" r="5.5" fill="url(#${glowId})"/>
+      <circle cx="100" cy="12" r="2.4" fill="#ffffff" opacity=".9"/>
+
       ${neckItem ? accessoryLayer(neckItem.look.style, look) : ''}
       ${eyesItem ? accessoryLayer(eyesItem.look.style, look) : ''}
       ${earsItem ? accessoryLayer(earsItem.look.style, look) : ''}
@@ -677,15 +728,42 @@
     return (art ? art.w : 12) * entry.s * depthFactor(entry, item);
   }
 
-  function applyEntryStyles(node, entry, item) {
+  function stageSize() {
+    const stage = $('#room-stage');
+    const rect = stage && typeof stage.getBoundingClientRect === 'function' ? stage.getBoundingClientRect() : null;
+    return { width: Math.max(1, rect?.width || 1), height: Math.max(1, rect?.height || 1) };
+  }
+
+  // موقعیت‌ها در درصد ذخیره می‌شوند ولی روی صفحه با ترنسفورم پیکسلی اعمال
+  // می‌شوند؛ این‌طور کشیدن وسیله فقط لایهٔ ترکیب را عوض می‌کند و لگ نمی‌زند.
+  function applyEntryStyles(node, entry, item, cachedSize) {
     const wall = isWallItem(item);
     const depth = depthFactor(entry, item);
+    const { width, height } = cachedSize || stageSize();
+    node.style.setProperty('--tx', `${((entry.x / 100) * width).toFixed(2)}px`);
+    node.style.setProperty('--ty', `${((entry.y / 100) * height).toFixed(2)}px`);
     node.style.setProperty('--w', `${widthOf(entry, item).toFixed(2)}%`);
     node.style.setProperty('--sh', (wall ? 0.55 : clamp(0.4 + 0.7 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.4, 1.05)).toFixed(2));
+    node.style.setProperty('--depth', clamp(depth - 0.7, 0, 0.7).toFixed(2));
     node.style.setProperty('--flip', entry.f ? '-1' : '1');
-    node.style.left = `${entry.x}%`;
-    node.style.top = `${entry.y}%`;
     node.style.zIndex = String(wall ? 40 + Math.round(entry.y) : 120 + Math.round((entry.y - 56) * 3));
+  }
+
+  // بعد از تغییر اندازهٔ صفحه، درصدها دوباره به پیکسل تبدیل می‌شوند.
+  let resizeTimer = 0;
+  function scheduleResize() {
+    if (resizeTimer) return;
+    resizeTimer = setTimeout(() => {
+      resizeTimer = 0;
+      if (drag) return;
+      const host = $('#room-items');
+      if (host) host.querySelectorAll('.placed').forEach((node) => {
+        const entry = entryOf(node.dataset.item);
+        const item = entry ? CATALOG.byId[entry.id] : null;
+        if (entry && item) applyEntryStyles(node, entry, item);
+      });
+      positionToolbar();
+    }, 120);
   }
 
   function renderRoom() {
@@ -766,11 +844,6 @@
 
   /* ---------------- چیدمان آزاد: انتخاب و کشیدن ---------------- */
 
-  function stageRect() {
-    const stage = $('#room-stage');
-    return stage ? stage.getBoundingClientRect() : { left: 0, top: 0, width: 1, height: 1 };
-  }
-
   function select(id) {
     selectedId = id || '';
     const host = $('#room-items');
@@ -782,7 +855,7 @@
     positionToolbar();
   }
 
-  function positionToolbar() {
+  function positionToolbar(cachedSize) {
     const toolbar = $('#place-toolbar');
     if (!toolbar) return;
     const entry = selectedId ? entryOf(selectedId) : null;
@@ -790,11 +863,10 @@
     toolbar.hidden = !item;
     if (!item) return;
     $('#place-name').textContent = item.name;
-    const stage = $('#room-stage');
-    const rect = stageRect();
-    const left = clamp((entry.x / 100) * rect.width, 110, rect.width - 110);
+    const rect = cachedSize ? { ...cachedSize } : stageSize();
+    const left = clamp((entry.x / 100) * rect.width, 110, Math.max(110, rect.width - 110));
     toolbar.style.left = `${left}px`;
-    toolbar.style.bottom = `${clamp(rect.height - (entry.y / 100) * rect.height + 44, 12, rect.height - 40)}px`;
+    toolbar.style.bottom = `${clamp(rect.height - (entry.y / 100) * rect.height + 44, 12, Math.max(12, rect.height - 40))}px`;
   }
 
   function nudge(entry, key) {
@@ -812,6 +884,8 @@
     saveState();
   }
 
+  const hasRaf = typeof requestAnimationFrame === 'function';
+
   function startDrag(event, entry, node) {
     if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
     const item = CATALOG.byId[entry.id];
@@ -819,44 +893,76 @@
     // روی نوار ابزار یا لینک کلیک نشده باشد
     event.preventDefault();
     select(entry.id);
-    const rect = stageRect();
     drag = {
       entry,
       node,
       item,
-      rect,
+      size: stageSize(),
       startX: entry.x,
       startY: entry.y,
       startClientX: event.clientX,
       startClientY: event.clientY,
-      moved: false
+      targetX: entry.x,
+      targetY: entry.y,
+      currentX: entry.x,
+      currentY: entry.y,
+      moved: false,
+      raf: 0
     };
     node.classList.add('is-dragging');
     try { node.setPointerCapture(event.pointerId); } catch {}
     node.addEventListener('pointermove', onDragMove);
     node.addEventListener('pointerup', endDrag);
     node.addEventListener('pointercancel', endDrag);
+    if (hasRaf) follow();
+  }
+
+  // دنبال‌کردن نرمِ انگشت/نشانگر: به‌جای چسبیدن خشک، وسیله با کمی وزن
+  // و میان‌یابی به هدف می‌رسد؛ همان حسی که بازی‌های کوچک دارند.
+  function follow() {
+    if (!drag) return;
+    const lerp = 0.34;
+    drag.currentX += (drag.targetX - drag.currentX) * lerp;
+    drag.currentY += (drag.targetY - drag.currentY) * lerp;
+    if (Math.abs(drag.targetX - drag.currentX) < 0.04) drag.currentX = drag.targetX;
+    if (Math.abs(drag.targetY - drag.currentY) < 0.04) drag.currentY = drag.targetY;
+    drag.entry.x = drag.currentX;
+    drag.entry.y = drag.currentY;
+    applyEntryStyles(drag.node, drag.entry, drag.item, drag.size);
+    positionToolbar(drag.size);
+    drag.raf = drag.currentX === drag.targetX && drag.currentY === drag.targetY
+      ? 0
+      : requestAnimationFrame(follow);
   }
 
   function onDragMove(event) {
     if (!drag) return;
-    const dx = ((event.clientX - drag.startClientX) / drag.rect.width) * 100;
-    const dy = ((event.clientY - drag.startClientY) / drag.rect.height) * 100;
+    const dx = ((event.clientX - drag.startClientX) / drag.size.width) * 100;
+    const dy = ((event.clientY - drag.startClientY) / drag.size.height) * 100;
     if (Math.abs(dx) + Math.abs(dy) > 0.4) drag.moved = true;
     const area = areaFor(drag.item);
-    drag.entry.x = clamp(drag.startX + dx, area.xMin, area.xMax);
-    drag.entry.y = clamp(drag.startY + dy, area.yMin, area.yMax);
-    applyEntryStyles(drag.node, drag.entry, drag.item);
-    positionToolbar();
+    drag.targetX = clamp(drag.startX + dx, area.xMin, area.xMax);
+    drag.targetY = clamp(drag.startY + dy, area.yMin, area.yMax);
+    if (!hasRaf) {
+      drag.currentX = drag.targetX;
+      drag.currentY = drag.targetY;
+      drag.entry.x = drag.targetX;
+      drag.entry.y = drag.targetY;
+      applyEntryStyles(drag.node, drag.entry, drag.item, drag.size);
+      positionToolbar(drag.size);
+    }
   }
 
   function endDrag() {
     if (!drag) return;
-    const { node, entry, item } = drag;
+    const { node, entry, item, raf, currentX, currentY, targetX, targetY } = drag;
+    if (raf && hasRaf) cancelAnimationFrame(raf);
     node.classList.remove('is-dragging');
     node.removeEventListener('pointermove', onDragMove);
     node.removeEventListener('pointerup', endDrag);
     node.removeEventListener('pointercancel', endDrag);
+    entry.x = targetX;
+    entry.y = targetY;
     applyEntryStyles(node, entry, item);
     drag = null;
     saveState();
@@ -1519,6 +1625,36 @@
     toastTimer = setTimeout(() => { toast.hidden = true; }, 3600);
   }
 
+  // دانش‌آموزِ نشانگر روی صورت نوا: مردمک‌ها کمی جابه‌جا می‌شوند.
+  function trackEyes(clientX, clientY) {
+    const robot = $('#room-robot');
+    if (!robot || typeof robot.getBoundingClientRect !== 'function') return;
+    const rect = robot.getBoundingClientRect();
+    if (!rect || !rect.width) return;
+    // پارالاکس ظریف دیوار و کف با حرکت نشانگر
+    const stage = $('#room-stage');
+    if (stage) {
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width) {
+        const relX = clientX == null ? 0 : (clientX - stageRect.left) / stageRect.width - 0.5;
+        const relY = clientY == null ? 0 : (clientY - stageRect.top) / stageRect.height - 0.5;
+        stage.style.setProperty('--parx', `${(relX * -8).toFixed(2)}px`);
+        stage.style.setProperty('--pary', `${(relY * -3.5).toFixed(2)}px`);
+      }
+    }
+    let dx = 0;
+    let dy = 0;
+    if (clientX != null && clientY != null) {
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height * 0.36;
+      dx = clamp(((clientX - centerX) / rect.width) * 4.2, -2.6, 2.6);
+      dy = clamp(((clientY - centerY) / rect.height) * 6.5, -2.2, 2.6);
+    }
+    robot.querySelectorAll('.rb-pupil').forEach((pupil) => {
+      pupil.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+    });
+  }
+
   function refreshAll() {
     refreshPoints();
     grantFreeItems();
@@ -1553,6 +1689,11 @@
       if (event.target.closest('.placed') || event.target.closest('.place-toolbar') || event.target.closest('.room-robot')) return;
       select('');
     });
+
+    // نوا نشانگر را دنبال می‌کند؛ همان حس زنده‌بودن بازی.
+    const stage = $('#room-stage');
+    stage?.addEventListener('pointermove', (event) => trackEyes(event.clientX, event.clientY));
+    stage?.addEventListener('pointerleave', () => trackEyes(null));
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
@@ -1589,7 +1730,7 @@
       }
     });
 
-    window.addEventListener('resize', positionToolbar);
+    window.addEventListener('resize', scheduleResize);
   }
 
   /* ---------------- راه‌اندازی ---------------- */

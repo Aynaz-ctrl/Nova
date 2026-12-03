@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="nava-room.css?v=4" />
+    <link rel="stylesheet" href="nava-room.css?v=5" />
     <link rel="stylesheet" href="mobile-nav.css?v=3" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
@@ -17,7 +17,7 @@
     <script src="session.js?v=3" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
     <script src="nava-room-catalog.js?v=2" defer></script>
-    <script src="nava-room.js?v=4" defer></script>
+    <script src="nava-room.js?v=5" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,7 +49,17 @@
           <div class="room-scene" id="room-scene">
             <div class="room-back">
               <div class="room-wall">
-                <span class="wall-window" aria-hidden="true"><i class="window-sun"></i><i class="window-cloud"></i><i class="window-cloud small"></i></span>
+                <span class="wall-window" aria-hidden="true">
+                  <i class="window-sky"></i>
+                  <i class="window-sun"></i>
+                  <i class="window-cloud"></i><i class="window-cloud small"></i>
+                  <i class="window-mullion vertical"></i><i class="window-mullion horizontal"></i>
+                  <i class="window-sill"></i>
+                </span>
+                <span class="wall-curtain left" aria-hidden="true"></span>
+                <span class="wall-curtain right" aria-hidden="true"></span>
+                <span class="wall-beam" aria-hidden="true"></span>
+                <span class="wall-dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="wall-molding" aria-hidden="true"></span>
                 <span class="wall-baseboard" aria-hidden="true"></span>
                 <span class="wall-light" aria-hidden="true"></span>
@@ -84,7 +94,7 @@
             </div>
           </div>
 
-          <p class="room-tip" id="room-tip">هر وسیله را بگیر و هر جای اتاق بکش؛ روی نوا بزن تا سلام کند 👋</p>
+          <p class="room-tip" id="room-tip">هر وسیله را بگیر و نرم هر جای اتاق بکش؛ با کلیدهای جهت هم جابه‌جا می‌شود. روی نوا بزن تا سلام کند 👋</p>
         </div>
 
         <div class="room-actions">
