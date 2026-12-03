@@ -24,12 +24,13 @@
   const DEFAULT_STATE = {
     owned: [],
     equipped: { clothing: 'cloth-everyday', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
-    slots: { 'wall-top': '', 'wall-left': '', 'wall-center': '', 'floor-center': '', 'floor-left': '', 'floor-right': '' },
+    slots: { 'wall-top': '', 'wall-left': '', 'wall-center': '', 'floor-center': 'furn-rug', 'floor-left': 'furn-plant', 'floor-right': 'furn-desk' },
     wall: 'wall-default',
     floor: 'floor-default',
     bg: 'bg-day',
     spent: 0,
-    seen: []
+    seen: [],
+    fresh: []
   };
 
   const state = loadState();
@@ -78,6 +79,7 @@
     if (String(saved.floor || '').startsWith('floor-')) base.floor = saved.floor;
     base.spent = Math.max(0, Number(saved.spent) || 0);
     base.seen = Array.isArray(saved.seen) ? saved.seen.filter((id) => CATALOG.byId[id]) : [];
+    base.fresh = Array.isArray(saved.fresh) ? saved.fresh.filter((id) => CATALOG.byId[id]) : [];
     return base;
   }
 
@@ -408,10 +410,10 @@
     const list = $('#fresh-list');
     if (!strip || !list) return;
 
-    const fresh = CATALOG.items.filter((item) => {
-      const status = statusOf(item);
-      return (status === 'available' || status === 'buyable') && !state.seen.includes(item.id);
-    }).slice(0, 6);
+    const fresh = state.fresh
+      .map((id) => CATALOG.byId[id])
+      .filter((item) => item && !state.seen.includes(item.id))
+      .slice(0, 6);
 
     strip.hidden = fresh.length === 0;
     list.innerHTML = '';
@@ -930,14 +932,22 @@
 
   /* ---------------- ارتباط با امتیاز ---------------- */
 
-  // همهٔ آیتم‌های رایگان از اول در حساب هستند تا بچه‌ها بدون هیچ کاری
-  // بتوانند اتاق را بچینند.
+  // آیتم‌های رایگان از اول در حساب هستند و آیتم‌های مرحله‌ای (امتیاز/سطح)
+  // لحظه‌ای که شرطشان برسد خودکار آزاد می‌شوند و یک‌بار در «تازه آزاد شد» می‌آیند.
+  // آیتم‌های خریدنی هرگز خودکار آزاد نمی‌شوند؛ باید با امتیاز گرفته شوند.
   function grantFreeItems() {
     let changed = false;
     CATALOG.items.forEach((item) => {
-      if (ruleOf(item).type === 'free' && !state.owned.includes(item.id)) {
+      if (state.owned.includes(item.id)) return;
+      const rule = ruleOf(item);
+      const milestone = rule.type === 'points' || rule.type === 'level';
+      const reached = milestone && statusOf(item) === 'available';
+      if (rule.type === 'free' || reached) {
         state.owned.push(item.id);
         changed = true;
+        if (reached && !state.fresh.includes(item.id) && !state.seen.includes(item.id)) {
+          state.fresh = [item.id, ...state.fresh].slice(0, 12);
+        }
       }
     });
     if (changed) saveLocalOnly();
