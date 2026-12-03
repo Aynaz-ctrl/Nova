@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addFeedback, addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
+const { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, saveProgress, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 
 const port = Number(process.env.PORT) || 3000;
@@ -192,12 +192,36 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    if (request.method === 'GET' && url.pathname === '/api/learners/find') {
+      const found = findLearner({
+        firstName: url.searchParams.get('firstName') || '',
+        lastName: url.searchParams.get('lastName') || '',
+        phone: url.searchParams.get('phone') || ''
+      });
+      sendJson(response, 200, { found: Boolean(found), match: found?.match || '', name: found?.learner?.profile?.firstName || '' });
+      return;
+    }
+
     if (request.method === 'POST' && url.pathname === '/api/learners') {
       const body = await readBody(request);
+      const id = learnerId(body.learnerId);
+      const profile = body.profile && typeof body.profile === 'object' ? body.profile : {};
+      // ثبت‌نام تکراری پذیرفته نمی‌شود؛ ولی به‌روزرسانی پروفایل همان یادگیرنده همیشه آزاد است.
+      if (!getLearner(id)) {
+        const duplicate = findLearner({
+          firstName: typeof profile.firstName === 'string' ? profile.firstName : '',
+          lastName: typeof profile.lastName === 'string' ? profile.lastName : '',
+          phone: typeof profile.parentPhone === 'string' ? profile.parentPhone : ''
+        });
+        if (duplicate && duplicate.match === 'name') {
+          sendJson(response, 409, { error: 'این اطلاعات تکراری است؛ با همین مشخصات قبلاً حساب ساخته شده.' });
+          return;
+        }
+      }
       const learner = upsertLearner(
-        learnerId(body.learnerId),
+        id,
         typeof body.name === 'string' ? body.name.trim().slice(0, 50) : '',
-        body.profile && typeof body.profile === 'object' ? body.profile : {},
+        profile,
         body.character && typeof body.character === 'object' ? body.character : null
       );
       sendJson(response, 201, { learner: publicLearner(learner) });

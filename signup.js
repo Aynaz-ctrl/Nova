@@ -67,6 +67,29 @@ function busy(button, isBusy, label) {
   if (button.dataset.label) button.textContent = button.dataset.label;
 }
 
+// اگر سرور آی‌نوا در دسترس باشد، پیش از ساختن حساب از آن می‌پرسیم
+// که همین مشخصات قبلاً روی دستگاه دیگری ثبت شده یا نه. اگر سرور نبود،
+// ثبت‌نام متوقف نمی‌شود و فقط بررسی محلی انجام می‌شود.
+async function remoteDuplicate({ firstName, lastName, parentPhone }) {
+  if (typeof aynApi !== 'function' || typeof fetch !== 'function') return { checked: false };
+  const query = new URLSearchParams({ firstName, lastName, phone: parentPhone }).toString();
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => controller?.abort(), 3500);
+  try {
+    const response = await fetch(`${aynApi('/api/learners/find')}?${query}`, {
+      headers: { Accept: 'application/json' },
+      signal: controller?.signal
+    });
+    if (!response.ok) return { checked: false };
+    const data = await response.json();
+    return { checked: true, duplicate: Boolean(data?.found) && data?.match !== 'phone', match: data?.match || '' };
+  } catch {
+    return { checked: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // اگر این دستگاه قبلاً (قبل از اضافه‌شدن رمز) ثبت‌نام کرده باشد،
 // فیلدها با همان اطلاعات پر می‌شوند و پیشرفت قبلی با ساختن حساب حفظ می‌شود.
 function prefillFromExistingProfile() {
@@ -307,11 +330,23 @@ signupForm.addEventListener('submit', async (event) => {
 
   // جلوی حساب تکراری را می‌گیریم: اگر این نام قبلاً حساب دارد،
   // حساب دوم ساخته نمی‌شود و همان کاربر باید رمزش را وارد کند.
-  const existing = auth.find(firstName, lastName);
-  if (existing) {
-    setMode('login', existing);
-    showError(loginError, 'این نام قبلاً حساب ساخته است. اگر خودتی، رمز عبورت را وارد کن.');
-    showToast('این نام قبلاً ثبت شده بود؛ وارد حساب همان نام شو.');
+  const duplicate = auth.findDuplicate({ firstName, lastName, parentPhone: phoneDigits });
+  if (duplicate && duplicate.kind === 'name') {
+    setMode('login', duplicate.account);
+    showError(loginError, 'این اطلاعات تکراری است؛ با این نام قبلاً حساب ساخته شده. اگر خودتی، رمز عبورت را وارد کن.');
+    showToast('این اطلاعات تکراری است؛ وارد حساب همان نام شو.');
+    return;
+  }
+
+  if (duplicate && duplicate.kind === 'phone') {
+    showToast(`این شمارهٔ والد قبلاً برای حساب «${displayName(duplicate.account)}» ثبت شده. اگر خواهر یا برادر او هستی مشکلی نیست؛ وگرنه شمارهٔ خودت را بنویس.`);
+  }
+
+  // اگر سرور در دسترس باشد، تکراری‌بودن روی دستگاه‌های دیگر هم بررسی می‌شود.
+  const remote = await remoteDuplicate({ firstName, lastName, parentPhone: phoneDigits });
+  if (remote.checked && remote.duplicate) {
+    showError(signupError, 'این اطلاعات تکراری است؛ با این مشخصات قبلاً حساب ساخته شده. اگر خودتی، از دکمهٔ «قبلاً حساب ساختم» وارد شو.');
+    showToast('این اطلاعات تکراری است؛ با همین مشخصات قبلاً حساب ساخته شده.');
     return;
   }
 

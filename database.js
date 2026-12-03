@@ -154,4 +154,33 @@ function adminOverview() {
   return { learners, questions: [...(database.questions || [])].reverse(), feedback: [...(database.feedback || [])].reverse() };
 }
 
-module.exports = { addFeedback, addMessage, addQuestion, adminOverview, getLearner, saveProgress, upsertLearner, weeklyLeaders };
+// برای جلوگیری از ثبت‌نام تکراری: آیا همین نام (یا همین شمارهٔ والد) قبلاً ثبت شده است؟
+function normalizeName(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function normalizePhone(value) {
+  return String(value || '').replace(/[۰-۹]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)).replace(/\D/g, '');
+}
+
+// match: 'name' یعنی قطعاً خودِ همان آدم است (مانع ثبت‌نام).
+// match: 'phone' یعنی فقط شمارهٔ والد مشترک است (احتمالاً خواهر و برادر؛ مانع نیست).
+function findLearner({ firstName = '', lastName = '', phone = '' }) {
+  const database = read();
+  const name = normalizeName(firstName);
+  const family = normalizeName(lastName);
+  const digits = normalizePhone(phone);
+  if (!name && !digits) return null;
+  const learners = Object.values(database.learners);
+  const sameName = name && family
+    ? learners.find((learner) => normalizeName(learner.profile?.firstName) === name && normalizeName(learner.profile?.lastName) === family)
+    : null;
+  if (sameName) return { learner: sameName, match: 'name' };
+  const samePhone = digits
+    ? learners.find((learner) => normalizePhone(learner.profile?.parentPhone) === digits)
+    : null;
+  if (samePhone) return { learner: samePhone, match: 'phone' };
+  return null;
+}
+
+module.exports = { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, saveProgress, upsertLearner, weeklyLeaders };

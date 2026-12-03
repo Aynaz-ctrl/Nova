@@ -161,6 +161,22 @@
     return Boolean(expected) && expected === phoneDigits(phone);
   }
 
+  function findByPhone(phone) {
+    const digits = phoneDigits(phone);
+    if (!digits) return null;
+    return list().find((account) => phoneDigits(account.parentPhone) === digits) || null;
+  }
+
+  // «تکراری» یعنی همین نام و نام‌خانوادگی قبلاً حساب دارد (خودِ همان آدم است).
+  // اگر فقط شمارهٔ والد تکراری باشد، احتمالاً خواهر و برادرند؛ آن یکی فقط هشدار است نه مانع.
+  function findDuplicate({ firstName, lastName, parentPhone }) {
+    const byName = find(firstName, lastName);
+    if (byName) return { kind: 'name', account: byName };
+    const byPhone = findByPhone(parentPhone);
+    if (byPhone) return { kind: 'phone', account: byPhone };
+    return null;
+  }
+
   async function resetPassword(account, phone, newPassword) {
     if (!account || !account.secret) return { ok: false, reason: 'missing' };
     if (!canRecover(account, phone)) return { ok: false, reason: 'verify' };
@@ -254,9 +270,8 @@
 
   async function register({ firstName, lastName, age, parentPhone, gender, password, keepProgress = false }) {
     const key = keyFor(firstName, lastName);
-    if (readMap()[key]) {
-      return { ok: false, reason: 'exists', account: readMap()[key] };
-    }
+    const byName = find(firstName, lastName);
+    if (byName) return { ok: false, reason: 'exists', account: byName };
 
     const problem = passwordProblem(password);
     if (problem) return { ok: false, reason: 'password', message: problem };
@@ -387,6 +402,8 @@
     phoneDigits,
     canRecover,
     resetPassword,
+    findByPhone,
+    findDuplicate,
     minLength: MIN_LENGTH
   };
 })();
