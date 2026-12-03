@@ -29,56 +29,106 @@ button { font: inherit; }
 .coin-card small { margin-top: 3px; color: #2c6f8c; font-size: .64rem; font-weight: 700; }
 
 /* ---------- صحنهٔ اتاق ---------- */
-.room-card { margin-top: 24px; overflow: hidden; border: 1px solid #e1eaf0; border-radius: 28px; background: #fff; box-shadow: 0 18px 42px -30px rgb(15 30 63 / 55%); }
-.room-stage { position: relative; aspect-ratio: 5 / 3.4; min-height: 340px; overflow: hidden; background: #0f1e3f; touch-action: manipulation; }
-.room-3d { position: absolute; inset: 0; }
-.room-wall { position: absolute; inset: 0 0 27% 0; background: linear-gradient(180deg, #eaf8fc, #d9f1fa); transition: background .4s ease; }
-.room-wall::after { content: ""; position: absolute; inset: 0; opacity: .5; background: radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 85%), transparent 60%); }
-.wall-window { position: absolute; top: 13%; left: 8%; width: 17%; height: 30%; border: 4px solid #fff; border-radius: 14px; background: linear-gradient(180deg, #a8e6fb, #e7fbff 70%); box-shadow: 0 8px 20px -12px rgb(15 30 63 / 45%); }
-.wall-window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 46%, rgb(255 255 255 / 85%) 47%, rgb(255 255 255 / 85%) 53%, transparent 54%); border-radius: 10px; }
-.wall-shadow { position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgb(44 111 140 / 10%)); }
-.room-floor { position: absolute; inset: 73% 0 0 0; background: linear-gradient(180deg, #cfe4ee, #bcd7e5); transition: background .4s ease; }
-.room-floor::after { content: ""; position: absolute; inset: 0; opacity: .5; background: repeating-linear-gradient(96deg, rgb(255 255 255 / 35%) 0 2px, transparent 2px 42px), repeating-linear-gradient(6deg, rgb(15 30 63 / 7%) 0 2px, transparent 2px 34px); }
-.room-corner { position: absolute; inset: 72.4% 0 auto 0; height: 4px; background: linear-gradient(90deg, rgb(255 255 255 / 0%), rgb(255 255 255 / 80%), rgb(255 255 255 / 0%)); }
+.room-card { margin-top: 24px; overflow: hidden; border: 1px solid #dbe7ee; border-radius: 28px; background: #fff; box-shadow: 0 26px 60px -42px rgb(15 30 63 / 70%), 0 2px 4px rgb(15 30 63 / 4%); }
+.room-stage { position: relative; aspect-ratio: 16 / 10; min-height: 360px; overflow: hidden; background: #0b1526; isolation: isolate; }
+.room-scene { position: absolute; inset: 0; }
 
-/* پس‌زمینه‌های بازشده */
-.room-stage[data-bg="sunset"] .room-wall { background: linear-gradient(180deg, #ffe3c6, #ffc39a); }
-.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(180deg, #f3c7a4, #dda37d); }
-.room-stage[data-bg="space"] { background: #081025; }
-.room-stage[data-bg="space"] .room-wall { background: radial-gradient(circle at 20% 20%, #1e3a5f, #0b1730 65%); }
-.room-stage[data-bg="space"] .room-wall::before { content: ""; position: absolute; inset: 0; opacity: .9; background-image: radial-gradient(1.6px 1.6px at 12% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 70% 14%, #cfe9ff, transparent), radial-gradient(2px 2px at 44% 42%, #fff, transparent), radial-gradient(1.4px 1.4px at 86% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 28% 58%, #bfe9f7, transparent), radial-gradient(1.3px 1.3px at 58% 8%, #fff, transparent); }
-.room-stage[data-bg="space"] .room-floor { background: linear-gradient(180deg, #22304f, #101a30); }
-.room-stage[data-bg="space"] .wall-window { display: none; }
-.room-stage[data-bg="forest"] .room-wall { background: linear-gradient(180deg, #d8f2e4, #b9e2cd); }
-.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(180deg, #b5d6b3, #93bf92); }
+/* دیوار پشت */
+.room-back { position: absolute; inset: 0; }
+.room-wall { position: absolute; inset: 3.5% 7% 33% 7%; overflow: hidden; border-radius: 4px 4px 0 0; background: linear-gradient(176deg, #f4fbff 0%, #e3f4fb 52%, #d3eaf5 100%); box-shadow: inset 0 -14px 22px -20px rgb(15 30 63 / 55%); }
+.room-wall::after { content: ""; position: absolute; inset: 0; opacity: .55; background-image: radial-gradient(1px 1px at 20% 30%, rgb(255 255 255 / 90%), transparent), radial-gradient(1px 1px at 74% 18%, rgb(255 255 255 / 80%), transparent), radial-gradient(1.2px 1.2px at 42% 66%, rgb(255 255 255 / 75%), transparent), radial-gradient(1px 1px at 88% 74%, rgb(255 255 255 / 70%), transparent), radial-gradient(90% 120% at 28% 0%, rgb(255 255 255 / 42%), transparent 62%); }
 
-/* جای وسایل */
-.room-slot { position: absolute; display: grid; place-items: end center; pointer-events: none; }
-.room-slot svg { width: 100%; height: auto; display: block; }
-.slot-wall-top { top: 4%; left: 50%; width: 46%; transform: translateX(-50%); z-index: 2; }
-.slot-wall-center { top: 19%; right: 9%; width: 20%; z-index: 2; }
-.slot-wall-left { top: 26%; left: 4%; width: 16%; z-index: 2; }
-.slot-floor-center { bottom: 5%; left: 50%; width: 50%; transform: translateX(-50%); z-index: 2; }
-.slot-floor-left { bottom: 12%; left: 3%; width: 22%; z-index: 3; }
-.slot-floor-right { bottom: 12%; right: 3%; width: 23%; z-index: 3; }
+.wall-molding { position: absolute; inset: 0 0 auto 0; height: 9px; background: linear-gradient(180deg, #ffffff, #e7f2f8); box-shadow: 0 2px 4px rgb(15 30 63 / 10%); }
+.wall-baseboard { position: absolute; inset: auto 0 0 0; height: 11px; background: linear-gradient(180deg, #ffffff, #dfeef5 70%, #cfe2ec); box-shadow: 0 -2px 5px rgb(15 30 63 / 8%); }
+.wall-window { position: absolute; top: 15%; left: 8%; width: 21%; height: 42%; overflow: hidden; border: 5px solid #fff; border-radius: 10px; background: linear-gradient(178deg, #9fdcf5 0%, #cfeeff 45%, #eefbff 100%); box-shadow: 0 12px 22px -14px rgb(15 30 63 / 55%), inset 0 0 0 1px #cfe6f2; }
+.wall-window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, transparent 40%, rgb(255 255 255 / 68%) 42%, rgb(255 255 255 / 68%) 47%, transparent 49%); }
+.window-sun { position: absolute; top: 16%; right: 18%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff8d8 0 50%, rgb(255 244 196 / 55%) 62%, transparent 72%); filter: blur(.4px); }
+.window-cloud { position: absolute; left: 12%; bottom: 26%; width: 46%; height: 13%; border-radius: 999px; background: linear-gradient(180deg, rgb(255 255 255 / 95%), rgb(232 246 255 / 85%)); }
+.window-cloud.small { left: 46%; bottom: 48%; width: 26%; height: 9%; opacity: .8; }
+
+.wall-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(104deg, rgb(255 250 224 / 60%) 0%, rgb(255 250 224 / 28%) 24%, transparent 46%); mix-blend-mode: screen; }
+.wall-shade { position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgb(44 111 140 / 12%)); }
+
+/* دیوارهای کناری */
+.room-side { position: absolute; top: 3.5%; bottom: 33%; width: 7.6%; pointer-events: none; }
+.room-side.left { left: 0; clip-path: polygon(0 4%, 100% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, #b9d6e4, #d8ecf6 74%); box-shadow: inset -8px 0 14px -12px rgb(15 30 63 / 60%); }
+.room-side.right { right: 0; clip-path: polygon(0 0, 100% 4%, 100% 100%, 0 100%); background: linear-gradient(270deg, #b9d6e4, #d8ecf6 74%); box-shadow: inset 8px 0 14px -12px rgb(15 30 63 / 60%); }
+
+/* کف با پرسپکتیو */
+.room-floor { position: absolute; inset: 67% 0 0 0; overflow: hidden; background: linear-gradient(178deg, #cfe4ee 0%, #bfd9e7 38%, #a8c6d8 100%); clip-path: polygon(3.6% 0, 96.4% 0, 100% 100%, 0 100%); }
+.room-floor::after { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(96deg, rgb(255 255 255 / 30%) 0 2px, transparent 2px 5.2%), repeating-linear-gradient(178deg, rgb(15 30 63 / 7%) 0 1px, transparent 1px 3.6%); opacity: .65; }
+.floor-grain { position: absolute; inset: 0; background: radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 40%), transparent 60%), radial-gradient(70% 90% at 22% 05%, rgb(255 246 214 / 45%), transparent 70%); }
+.room-corner { position: absolute; inset: 66.3% 3.4% auto; height: 5px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 78%), transparent); pointer-events: none; }
+
+/* نور و سایهٔ کلی */
+.room-glow { position: absolute; inset: 0; z-index: 285; pointer-events: none; background: radial-gradient(60% 45% at 20% 62%, rgb(255 248 220 / 26%), transparent 70%), radial-gradient(80% 60% at 84% 96%, rgb(15 30 63 / 16%), transparent 75%); mix-blend-mode: soft-light; }
+.room-vignette { position: absolute; inset: 0; z-index: 325; pointer-events: none; background: radial-gradient(120% 90% at 50% 42%, transparent 55%, rgb(9 20 38 / 26%) 100%); }
+
+/* پس‌زمینه‌ها */
+.room-stage[data-bg="sunset"] .room-wall { background: linear-gradient(176deg, #fff2e1, #ffdcc0 54%, #f7c39c); }
+.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(178deg, #e9c2a2, #d5a37c 60%, #b9815d); }
+.room-stage[data-bg="sunset"] .room-glow { background: radial-gradient(70% 55% at 24% 55%, rgb(255 196 120 / 34%), transparent 70%), radial-gradient(80% 60% at 84% 96%, rgb(84 44 22 / 22%), transparent 75%); }
+.room-stage[data-bg="sunset"] .wall-light { background: linear-gradient(104deg, rgb(255 206 148 / 72%) 0%, rgb(255 196 132 / 30%) 24%, transparent 46%); }
+
+.room-stage[data-bg="space"] .room-wall { background: radial-gradient(120% 90% at 26% 8%, #233a63, #101a33 62%, #0a1429); }
+.room-stage[data-bg="space"] .room-wall::before { content: ""; position: absolute; inset: 0; opacity: .95; background-image: radial-gradient(1.8px 1.8px at 12% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 70% 14%, #cfe9ff, transparent), radial-gradient(2.2px 2.2px at 44% 42%, #fff, transparent), radial-gradient(1.4px 1.4px at 86% 38%, #fff, transparent), radial-gradient(1.6px 1.6px at 28% 58%, #bfe9f7, transparent), radial-gradient(1.3px 1.3px at 58% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 34% 78%, #fff, transparent); }
+.room-stage[data-bg="space"] .room-floor { background: linear-gradient(178deg, #2a3b60, #182543 55%, #0e1830); }
+.room-stage[data-bg="space"] .room-side { background: linear-gradient(90deg, #0c1730, #172444 74%); }
+.room-stage[data-bg="space"] .room-side.right { background: linear-gradient(270deg, #0c1730, #172444 74%); }
+.room-stage[data-bg="space"] .wall-window { background: linear-gradient(178deg, #0a1630 0%, #12233f 50%, #1c3355 100%); border-color: #2a3d5f; box-shadow: inset 0 0 0 1px #35507a, 0 0 24px -6px rgb(120 190 255 / 45%); }
+.room-stage[data-bg="space"] .window-sun { background: radial-gradient(circle, #e8f4ff 0 42%, rgb(160 210 255 / 42%) 56%, transparent 70%); }
+.room-stage[data-bg="space"] .window-cloud { opacity: .25; }
+.room-stage[data-bg="space"] .wall-light { background: linear-gradient(104deg, rgb(150 200 255 / 26%) 0%, transparent 42%); }
+.room-stage[data-bg="space"] .wall-molding, .room-stage[data-bg="space"] .wall-baseboard { background: linear-gradient(180deg, #293c5e, #1a2946); box-shadow: none; }
+.room-stage[data-bg="space"] .room-vignette { background: radial-gradient(120% 90% at 50% 42%, transparent 48%, rgb(3 8 18 / 48%) 100%); }
+
+.room-stage[data-bg="forest"] .room-wall { background: linear-gradient(176deg, #f1fbf3, #dcf1e2 54%, #c6e3d1); }
+.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(178deg, #bcd9b4, #a3c897 60%, #86ad7c); }
+.room-stage[data-bg="forest"] .wall-light { background: linear-gradient(104deg, rgb(220 255 220 / 42%) 0%, transparent 46%); }
+
+/* ---------- وسایل قابل جابه‌جایی ---------- */
+.room-items { position: absolute; inset: 0; }
+.placed { position: absolute; left: 50%; top: 80%; width: var(--w, 12%); transform: translate(-50%, -100%) scaleX(var(--flip, 1)); transform-origin: 50% 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; transition: filter .16s ease, opacity .16s ease; }
+.placed svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 12px rgb(15 36 60 / 18%)); pointer-events: none; }
+.placed-shadow { position: absolute; left: 50%; bottom: -1.1%; width: 82%; height: 12%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgb(15 40 66 / calc(.34 * var(--sh, 1))), rgb(15 40 66 / calc(.16 * var(--sh, 1))) 52%, transparent 74%); filter: blur(3px); pointer-events: none; }
+.placed:hover svg { filter: drop-shadow(0 12px 16px rgb(15 36 60 / 26%)); }
+.placed.is-selected { z-index: 260 !important; }
+.placed.is-selected svg { filter: drop-shadow(0 0 0 1.5px rgb(89 191 223 / 85%)) drop-shadow(0 12px 18px rgb(15 36 60 / 32%)); }
+.placed.is-dragging { cursor: grabbing; z-index: 270 !important; }
+.placed.is-dragging svg { filter: drop-shadow(0 20px 22px rgb(15 36 60 / 32%)); }
+.placed.is-dragging .placed-shadow { opacity: .55; }
+.placed.is-new { animation: place-pop .3s cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes place-pop { from { transform: translate(-50%, -100%) scaleX(var(--flip, 1)) scale(.86); opacity: .2; } to { transform: translate(-50%, -100%) scaleX(var(--flip, 1)) scale(1); opacity: 1; } }
+
+/* برچسب کشیدن */
+.placed-handle { position: absolute; top: -9px; left: 50%; width: 22px; height: 22px; display: grid; place-items: center; transform: translateX(-50%); border: 0; border-radius: 50%; color: #fff; background: #0f1e3f; box-shadow: 0 4px 10px rgb(15 30 63 / 35%); font-size: 11px; line-height: 1; opacity: 0; transition: opacity .16s ease; cursor: grab; pointer-events: none; }
+.placed.is-selected .placed-handle, .placed:hover .placed-handle { opacity: 1; }
 
 /* ربات */
-.room-robot { position: absolute; bottom: 8%; left: 50%; z-index: 5; width: min(38%, 240px); transform: translateX(-50%); transition: transform .25s ease; }
-.room-robot svg { width: 100%; height: auto; display: block; overflow: visible; }
-.room-robot.is-waving { animation: robot-wave .9s ease; }
-@keyframes robot-wave {
-  0%, 100% { transform: translateX(-50%) rotate(0); }
-  30% { transform: translateX(-50%) rotate(-3deg) scale(1.02); }
-  60% { transform: translateX(-50%) rotate(3deg) scale(1.02); }
-}
-.robot-shadow { position: absolute; bottom: 6.2%; left: 50%; width: 30%; height: 3.4%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(rgb(15 30 63 / 22%), transparent 70%); z-index: 4; }
+.room-robot { position: absolute; left: 50%; top: 88.5%; z-index: 300; width: min(26%, 210px); transform: translate(-50%, -100%); cursor: pointer; transition: transform .22s ease; }
+.room-robot::after { content: ""; position: absolute; left: 50%; bottom: -.5%; width: 74%; height: 7%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgb(15 40 66 / 38%), transparent 72%); filter: blur(4px); z-index: -1; }
+.room-robot svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 14px 18px rgb(15 36 60 / 26%)); }
+.room-robot:hover svg { filter: drop-shadow(0 18px 22px rgb(15 36 60 / 34%)); }
+.room-robot.is-waving svg { animation: robot-wave .9s ease; }
+.room-robot.is-waving { animation: robot-bob .9s ease; }
+@keyframes robot-wave { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg) scale(1.02); } 60% { transform: rotate(3deg) scale(1.02); } }
+@keyframes robot-bob { 0%, 100% { transform: translate(-50%, -100%); } 40% { transform: translate(-50%, -102.5%); } }
 
-.robot-caption { position: absolute; top: 12px; right: 12px; z-index: 6; display: grid; padding: 7px 13px; border: 1px solid #d6ecf5; border-radius: 12px; background: rgb(255 255 255 / 86%); text-align: right; backdrop-filter: blur(4px); }
-.robot-caption b { color: #0b4b6b; font-size: .78rem; }
-.robot-caption span { color: #6d8497; font-size: .66rem; }
-.room-tip { position: absolute; bottom: 8px; left: 10px; margin: 0; padding: 033px; color: #5b7b90; font-size: .68rem; }
+.robot-caption { position: absolute; top: 12px; right: 12px; z-index: 320; display: grid; gap: 1px; padding: 7px 13px; border: 1px solid rgb(255 255 255 / 48%); border-radius: 12px; background: rgb(12 26 45 / 42%); color: #eaf7ff; text-align: right; backdrop-filter: blur(9px); box-shadow: 0 8px 22px -14px rgb(4 12 26 / 80%); }
+.robot-caption b { color: #ffffff; font-size: .78rem; }
+.robot-caption span { color: #b9dced; font-size: .66rem; }
+.room-tip { position: absolute; bottom: 10px; left: 12px; z-index: 320; margin: 0; padding: 4px 10px; border-radius: 999px; color: #eef9ff; background: rgb(12 26 45 / 38%); font-size: .68rem; backdrop-filter: blur(6px); }
 
-/* دکمه‌های اصلی */
+/* نوار ابزار انتخاب وسیله */
+.place-toolbar { position: absolute; left: 50%; bottom: 12px; z-index: 330; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 7px 9px 7px 14px; transform: translateX(-50%); border: 1px solid rgb(255 255 255 / 40%); border-radius: 16px; background: rgb(11 24 43 / 74%); color: #f2fbff; backdrop-filter: blur(10px); box-shadow: 0 18px 36px -20px rgb(4 12 26 / 75%); }
+.place-toolbar b { max-width: 118px; overflow: hidden; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+.place-tools { display: flex; gap: 5px; }
+.place-tools button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 22%); border-radius: 10px; color: #eef9ff; background: rgb(255 255 255 / 10%); font-size: .9rem; font-weight: 700; cursor: pointer; }
+.place-tools button:hover { background: rgb(255 255 255 / 20%); }
+.place-tools button.danger { color: #ffd9df; border-color: rgb(255 170 185 / 32%); background: rgb(200 60 90 / 22%); }
+.place-tools button.done { width: auto; padding: 0 12px; color: #0b2b3f; border-color: transparent; background: #7fe0f5; font-size: .78rem; }
+
+/* ---------- دکمه‌های اصلی ---------- */
 .room-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; border-top: 1px solid #edf3f6; background: #fff; }
 .room-action { display: grid; gap: 3px; padding: 14px 12px; border: 1px solid #dceaf1; border-radius: 17px; color: #173a55; background: linear-gradient(180deg, #ffffff, #f5fcff); text-align: right; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
 .room-action:hover { border-color: #9adcf0; box-shadow: 0 14px 26px -20px rgb(44 111 140 / 65%); transform: translateY(-2px); }
@@ -102,8 +152,8 @@ button { font: inherit; }
 .room-hint-card a { color: #2c6f8c; font-size: .8rem; font-weight: 800; white-space: nowrap; }
 
 /* ---------- پنجرهٔ فروشگاه و ظاهر ---------- */
-.room-overlay, .preview-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(15 30 63 / 55%); }
-.room-sheet, .preview-card { width: min(100%, 760px); max-height: min(88vh, 760px); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px -30px rgb(15 30 63 / 60%); }
+.room-overlay, .preview-overlay { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 16px; background: rgb(7 17 32 / 62%); backdrop-filter: blur(3px); }
+.room-sheet, .preview-card { width: min(100%, 760px); max-height: min(88vh, 760px); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 40px 90px -30px rgb(4 12 26 / 75%); }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 22px 12px; }
 .sheet-head p { margin: 0 0 3px; color: #4c8eaa; font-size: .74rem; font-weight: 800; }
 .sheet-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.04em; }
@@ -119,8 +169,9 @@ button { font: inherit; }
 .item-card { display: grid; gap: 6px; padding: 11px; border: 1px solid #e1eaf0; border-radius: 16px; background: #fff; text-align: center; }
 .item-card.is-owned { border-color: #bfe9f7; background: #f6fdff; }
 .item-card.is-locked { opacity: .78; }
-.item-thumb { height: 76px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: linear-gradient(180deg, #f1fbff, #e2f4fb); font-size: 2rem; }
-.item-thumb svg { width: auto; max-width: 82%; height: 100%; }
+.item-thumb { position: relative; height: 82px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(120% 90% at 50% 100%, #dff2fa, #eefaff 70%); font-size: 2rem; }
+.item-thumb::after { content: ""; position: absolute; inset: auto 0 6px; height: 10px; background: radial-gradient(60% 100% at 50% 50%, rgb(15 40 66 / 18%), transparent 72%); }
+.item-thumb svg { width: auto; max-width: 82%; height: 92%; }
 .item-card b { color: #173a55; font-size: .8rem; }
 .item-card small { color: #6d8497; font-size: .66rem; }
 .item-price { display: inline-flex; align-items: center; gap: 5px; justify-self: center; padding: 3px 9px; border-radius: 999px; color: #0b4b6b; background: #eaf8fc; font-size: .68rem; font-weight: 800; }
@@ -144,12 +195,13 @@ button { font: inherit; }
 .empty-note { margin: 16px 0; padding: 16px; border: 1px dashed #d6e8f2; border-radius: 16px; color: #5b7b90; background: #f8fcfe; font-size: .8rem; line-height: 1.9; text-align: center; }
 
 /* ---------- پیش‌نمایش ---------- */
-.preview-card { position: relative; width: min(100%, 400px); padding: 18px 20px 20px; }
+.preview-card { position: relative; width: min(100%, 420px); padding: 18px 20px 20px; }
 .preview-card .sheet-close { position: absolute; top: 14px; left: 14px; }
 .preview-eyebrow { margin: 0 0 3px; color: #4c8eaa; font-size: .72rem; font-weight: 800; }
 .preview-card h2 { margin: 0 0 11px; font-size: 1.35rem; }
-.preview-stage { height: 232px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: radial-gradient(90% 80% at 50% 10%, #f2fbff, #dff2fa); }
-.preview-stage svg { height: 100%; }
+.preview-stage { height: 240px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: radial-gradient(90% 80% at 50% 10%, #f2fbff, #dff2fa); }
+.preview-stage svg { height: 86%; max-width: 88%; }
+.preview-stage.is-room { background: linear-gradient(178deg, #e9f6fc 0 62%, #cfe4ee 63% 100%); }
 .preview-desc { margin: 11px 0 0; color: #5b7b90; font-size: .8rem; line-height: 1.8; }
 .preview-status { margin: 8px 0 0; padding: 8px 12px; border-radius: 11px; color: #236a89; background: #eaf8fc; font-size: .76rem; font-weight: 700; }
 .preview-actions { display: flex; gap: 9px; margin-top: 13px; }
@@ -158,7 +210,7 @@ button { font: inherit; }
 .preview-buy[disabled] { opacity: .55; cursor: not-allowed; }
 .preview-cancel { height: 46px; padding: 0 16px; border: 1px solid #dceaf1; border-radius: 12px; color: #173a55; background: #f7fcfe; font-weight: 700; cursor: pointer; }
 
-.room-toast { position: fixed; top: 16px; right: 50%; z-index: 90; max-width: min(92vw, 420px); margin: 0; padding: 11px 18px; transform: translateX(50%); border: 1px solid #a9ddef; border-radius: 14px; color: #14586f; background: linear-gradient(180deg, #f4fdff, #e2f5fc); box-shadow: 0 14px 30px -16px rgb(23 80 107 / 35%); font-size: .82rem; font-weight: 700; text-align: center; }
+.room-toast { position: fixed; top: 16px; right: 50%; z-index: 500; max-width: min(92vw, 420px); margin: 0; padding: 11px 18px; transform: translateX(50%); border: 1px solid #a9ddef; border-radius: 14px; color: #14586f; background: linear-gradient(180deg, #f4fdff, #e2f5fc); box-shadow: 0 14px 30px -16px rgb(23 80 107 / 35%); font-size: .82rem; font-weight: 700; text-align: center; }
 
 @media (max-width: 1100px) {
   .room-page { width: min(100% - 300px, 860px); }
@@ -171,8 +223,8 @@ button { font: inherit; }
   .room-heading span { font-size: .79rem; }
   .coin-card { justify-content: center; padding: 8px 12px; }
   .coin-card b { font-size: 1rem; }
-  .room-stage { aspect-ratio: 4 / 4.1; min-height: 330px; }
-  .room-robot { width: min(50%, 200px); bottom: 9%; }
+  .room-stage { aspect-ratio: 5 / 4.6; min-height: 340px; }
+  .room-robot { width: min(34%, 170px); top: 86%; }
   .room-actions { grid-template-columns: 1fr 1fr 1fr; gap: 7px; padding: 10px; }
   .room-action { padding: 10px 7px; border-radius: 14px; gap: 1px; }
   .room-action span { font-size: 1.1rem; }
@@ -186,11 +238,14 @@ button { font: inherit; }
   .sheet-tabs { padding: 2px 15px 10px; }
   .sheet-body { padding: 2px 15px 15px; }
   .item-grid { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px; }
-  .item-thumb { height: 64px; }
-  .slot-wall-top { width: 56%; }
-  .slot-wall-center { width: 23%; }
-  .slot-floor-left, .slot-floor-right { width: 26%; }
-  .room-tip { display: none; }
+  .item-thumb { height: 70px; }
+  .robot-caption { padding: 5px 9px; }
+  .robot-caption b { font-size: .66rem; }
+  .robot-caption span { font-size: .56rem; }
+  .room-tip, .robot-caption { display: none; }
+  .place-toolbar { gap: 6px; padding: 5px 6px 5px 10px; }
+  .place-toolbar b { max-width: 74px; font-size: .68rem; }
+  .place-tools button { width: 30px; height: 30px; }
 }
 
 /* در این صفحه امتیاز در کارت بالای اتاق نشان داده می‌شود؛ نشان شناور تکراری لازم نیست. */
@@ -204,11 +259,10 @@ button { font: inherit; }
 .swatch.active { box-shadow: 0 0 0 3px #0f1e3f, 0 10px 20px -12px rgb(15 30 63 / 55%); }
 
 /* روی دیوار تیره متن‌های بی‌رنگ دیده شوند */
-.room-stage.is-dark-wall .wall-shadow { background: linear-gradient(180deg, transparent, rgb(15 30 63 / 22%)); }
-.room-stage.is-dark-wall .room-floor { filter: brightness(.92); }
+.room-stage.is-dark-wall .wall-shade { background: linear-gradient(180deg, transparent, rgb(15 30 63 / 26%)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .room-robot.is-waving { animation: none; }
-  .room-wall, .room-floor { transition: none; }
+  .room-robot.is-waving, .room-robot.is-waving svg { animation: none; }
+  .placed, .room-wall, .room-floor { transition: none; }
   .room-action:hover { transform: none; }
 }

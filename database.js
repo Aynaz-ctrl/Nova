@@ -158,6 +158,13 @@ function adminOverview() {
 const roomCatalog = require('./nava-room-catalog');
 
 const ROOM_SLOTS = ['wall-top', 'wall-left', 'wall-center', 'floor-center', 'floor-left', 'floor-right'];
+// ناحیهٔ مجاز هر وسیله در صحنه، همان محدوده‌ای که کلاینت استفاده می‌کند.
+const PLACE_AREA = {
+  floor: { xMin: 5, xMax: 95, yMin: 59, yMax: 96 },
+  wall: { xMin: 6, xMax: 94, yMin: 13, yMax: 61 }
+};
+const SCALE_MIN = 0.65;
+const SCALE_MAX = 1.9;
 const ACCESSORY_SLOTS = ['hat', 'eyes', 'ears', 'neck'];
 const WALL_IDS = ['wall-default', 'wall-cream', 'wall-mint', 'wall-lilac', 'wall-navy'];
 const FLOOR_IDS = ['floor-default', 'floor-wood', 'floor-marble', 'floor-green'];
@@ -194,12 +201,35 @@ function emptyRoom() {
   return {
     owned: [],
     equipped: { clothing: 'cloth-everyday', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
-    slots: { 'wall-top': '', 'wall-left': '', 'wall-center': '', 'floor-center': '', 'floor-left': '', 'floor-right': '' },
+    placed: [],
     wall: 'wall-default',
     floor: 'floor-default',
     bg: 'bg-day',
     spent: 0
   };
+}
+
+// یک وسیلهٔ چیده‌شده در اتاق: فقط آیتم واقعی کاتالوگ با مختصات سالم قبول می‌شود.
+function normalizePlaced(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = [];
+  return raw.map((entry) => {
+    const id = entry && typeof entry === 'object' ? entry.id : '';
+    const item = roomCatalog.byId[id];
+    if (!item || (item.cat !== 'furniture' && item.cat !== 'decor') || seen.includes(id)) return null;
+    seen.push(id);
+    const area = item.cat === 'decor' ? PLACE_AREA.wall : PLACE_AREA.floor;
+    const x = Number(entry.x);
+    const y = Number(entry.y);
+    const s = Number(entry.s);
+    return {
+      id,
+      x: Math.min(area.xMax, Math.max(area.xMin, Number.isFinite(x) ? x : 50)),
+      y: Math.min(area.yMax, Math.max(area.yMin, Number.isFinite(y) ? y : 80)),
+      s: Math.min(SCALE_MAX, Math.max(SCALE_MIN, Number.isFinite(s) ? s : 1)),
+      f: entry.f ? 1 : 0
+    };
+  }).filter(Boolean);
 }
 
 // فقط شناسه‌های واقعی کاتالوگ و مقدارهای سالم نگه داشته می‌شوند؛
@@ -219,10 +249,16 @@ function normalizeRoom(raw) {
     const id = equipped.accessories?.[slot];
     if (roomCatalog.byId[id]?.look?.slot === slot) room.equipped.accessories[slot] = id;
   });
-  ROOM_SLOTS.forEach((slot) => {
-    const id = raw.slots?.[slot];
-    if (roomCatalog.byId[id]?.look?.place === slot) room.slots[slot] = id;
-  });
+  if (Array.isArray(raw.placed)) {
+    room.placed = normalizePlaced(raw.placed);
+  } else {
+    // نسخهٔ قدیمی (جای ثابت) برای حساب‌های قبلی
+    room.placed = normalizePlaced(ROOM_SLOTS.map((slot, index) => ({
+      id: raw.slots?.[slot],
+      x: 24 + index * 13,
+      y: 80
+    })).filter((entry) => entry.id));
+  }
   if (roomCatalog.byId[raw.bg]?.cat === 'background') room.bg = raw.bg;
   if (WALL_IDS.includes(raw.wall)) room.wall = raw.wall;
   if (FLOOR_IDS.includes(raw.floor)) room.floor = raw.floor;
@@ -259,7 +295,19 @@ function saveRoom(id, raw) {
     if (status === 'available') owned.push(itemId);
   });
 
-  const room = { ...incoming, owned };
+  // وسیله‌ای که در اتاق چیده شده باید مالکیتش هم ثبت شده باشد.
+  const placed = incoming.placed.filter((entry) => {
+    if (owned.includes(entry.id)) return true;
+    const item = roomCatalog.byId[entry.id];
+    const status = roomCatalog.statusOf(item, { points, owned, overrides }).status;
+    if (status === 'available') {
+      owned.push(entry.id);
+      return true;
+    }
+    return false;
+  });
+
+  const room = { ...incoming, owned, placed };
   // خرج فقط بالا می‌رود و هرگز از امتیاز کسب‌شده بیشتر نمی‌شود.
   room.spent = Math.min(points, Math.max(current.spent, incoming.spent));
   learner.room = room;

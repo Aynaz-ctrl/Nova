@@ -1,8 +1,8 @@
 /* اتاق نوا — منطق صفحه
    - ربات نوا با لایه‌های SVG ساخته می‌شود؛ لباس، رنگ بدنه و جزئیات،
      و اکسسوری‌ها واقعاً روی همان تصویر اعمال می‌شوند.
-   - وسایل اتاق در شش جای مشخص (شش اسلات) سوار می‌شوند و هر وقت
-     بخواهی می‌توانی برداری یا عوض کنی.
+   - هر وسیله آزادانه در اتاق گذاشته می‌شود: با کشیدن (ماوس یا انگشت)
+     هر جای اتاق جابه‌جا می‌شود، بزرگ/کوچک و برعکس می‌شود و ذخیره می‌ماند.
    - قیمت‌ها و شرط آزادشدن در nava-room-catalog.js است؛ اگر سرور
      در دسترس باشد خرید و کسر امتیاز همان‌جا هم اعتبارسنجی می‌شود.
 */
@@ -14,17 +14,39 @@
 
   const $ = (selector) => document.querySelector(selector);
   const STORAGE_KEY = 'aynRoomConfig';
-  const ITEM_SLOTS = ['wall-top', 'wall-left', 'wall-center', 'floor-center', 'floor-left', 'floor-right'];
   const ACCESSORY_SLOTS = ['hat', 'eyes', 'ears', 'neck'];
-  const SLOT_TITLES = {
-    'wall-top': 'بالای دیوار', 'wall-left': 'گوشهٔ دیوار', 'wall-center': 'وسط دیوار',
-    'floor-center': 'وسط کف', 'floor-left': 'سمت چپ کف', 'floor-right': 'سمت راست کف'
+
+  // ناحیهٔ مجاز هر وسیله در صحنه (درصد از عرض/ارتفاع صحنه).
+  const FLOOR_AREA = { xMin: 5, xMax: 95, yMin: 59, yMax: 96 };
+  const WALL_AREA = { xMin: 6, xMax: 94, yMin: 13, yMax: 61 };
+  const SCALE_MIN = 0.65;
+  const SCALE_MAX = 1.9;
+
+  // جای پیش‌فرض هر وسیله تا اتاق از اول خالی نباشد.
+  const DEFAULT_SPOT = {
+    rug: { x: 50, y: 82, s: 1.2 },
+    desk: { x: 79, y: 88, s: 1 },
+    chair: { x: 22, y: 88, s: 1 },
+    bed: { x: 21, y: 86, s: 1 },
+    lamp: { x: 92, y: 73, s: 1 },
+    shelf: { x: 15, y: 72, s: 1 },
+    sofa: { x: 79, y: 84, s: 1 },
+    beanbag: { x: 52, y: 93, s: 1 },
+    plant: { x: 9, y: 88, s: 1 },
+    painting: { x: 66, y: 47, s: 1 },
+    garland: { x: 50, y: 31, s: 1 },
+    neon: { x: 33, y: 43, s: 1 },
+    poster: { x: 50, y: 39, s: 1 }
   };
 
   const DEFAULT_STATE = {
     owned: [],
     equipped: { clothing: 'cloth-everyday', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
-    slots: { 'wall-top': '', 'wall-left': '', 'wall-center': '', 'floor-center': 'furn-rug', 'floor-left': 'furn-plant', 'floor-right': 'furn-desk' },
+    placed: [
+      { id: 'furn-rug', x: 50, y: 82, s: 1.2, f: 0 },
+      { id: 'furn-desk', x: 79, y: 88, s: 1, f: 0 },
+      { id: 'furn-plant', x: 9, y: 88, s: 1, f: 0 }
+    ],
     wall: 'wall-default',
     floor: 'floor-default',
     bg: 'bg-day',
@@ -40,11 +62,45 @@
   let sheetMode = 'look';
   let sheetTab = '';
   let previewItem = null;
+  let selectedId = '';
+  let drag = null;
 
   /* ---------------- ذخیره‌سازی ---------------- */
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function isWallItem(item) {
+    return item.cat === 'decor';
+  }
+
+  function isFurniture(item) {
+    return item.cat === 'furniture' || item.cat === 'decor';
+  }
+
+  function areaFor(item) {
+    return isWallItem(item) ? WALL_AREA : FLOOR_AREA;
+  }
+
+  // ورودی ذخیره‌شده ممکن است قدیمی یا دستکاری‌شده باشد؛ فقط شناسه‌ها و
+  // مختصات سالم نگه داشته می‌شوند تا چیزی خراب نشود.
+  function sanitizePlaced(entry) {
+    const item = CATALOG.byId[entry?.id];
+    if (!item || !isFurniture(item)) return null;
+    const area = areaFor(item);
+    const spot = DEFAULT_SPOT[item.look.style] || { x: 50, y: 80, s: 1 };
+    return {
+      id: item.id,
+      x: clamp(Number(entry.x) || spot.x, area.xMin, area.xMax),
+      y: clamp(Number(entry.y) || spot.y, area.yMin, area.yMax),
+      s: clamp(Number(entry.s) || spot.s, SCALE_MIN, SCALE_MAX),
+      f: entry.f ? 1 : 0
+    };
   }
 
   function loadState() {
@@ -68,12 +124,23 @@
         if (CATALOG.byId[id]?.look?.slot === slot) base.equipped.accessories[slot] = id;
       });
     }
-    if (saved.slots && typeof saved.slots === 'object') {
-      ITEM_SLOTS.forEach((slot) => {
-        const id = saved.slots[slot];
-        if (CATALOG.byId[id]?.look?.place === slot) base.slots[slot] = id;
+
+    if (Array.isArray(saved.placed)) {
+      const seen = [];
+      base.placed = saved.placed.map(sanitizePlaced).filter((entry) => {
+        if (!entry || seen.includes(entry.id)) return false;
+        seen.push(entry.id);
+        return true;
+      });
+    } else if (saved.slots && typeof saved.slots === 'object') {
+      // نسخهٔ قدیمی (جای ثابت) → چیدمان آزاد
+      base.placed = [];
+      Object.entries(saved.slots).forEach(([, id], index) => {
+        const entry = sanitizePlaced({ id, x: 24 + index * 13, y: 80 });
+        if (entry && !base.placed.some((placed) => placed.id === entry.id)) base.placed.push(entry);
       });
     }
+
     if (CATALOG.byId[saved.bg]?.cat === 'background') base.bg = saved.bg;
     if (String(saved.wall || '').startsWith('wall-')) base.wall = saved.wall;
     if (String(saved.floor || '').startsWith('floor-')) base.floor = saved.floor;
@@ -96,7 +163,6 @@
     const score = window.aynScore;
     const raw = score ? (typeof score.total === 'function' ? score.total() : score.total) : 0;
     lifetime = Math.max(0, Number(raw) || 0);
-    // اگر امتیاز حساب کمتر از خرج‌شده باشد (مثلاً حساب تازه)، خرج از صفر شروع می‌شود.
     if (state.spent > lifetime) state.spent = lifetime;
     available = Math.max(0, lifetime - state.spent);
   }
@@ -105,8 +171,6 @@
     return { ...item.unlock, ...(overrides[item.id] || {}) };
   }
 
-  // آیتم‌های مرحله‌ای با امتیاز بالای حساب باز می‌شوند (خرج‌کردن دوباره قفلشان نمی‌کند)،
-  // آیتم‌های امتیازی با امتیاز موجود خریداری می‌شوند.
   function statusOf(item) {
     if (state.owned.includes(item.id)) return 'owned';
     const rule = ruleOf(item);
@@ -133,14 +197,12 @@
     if (status === 'available') return rule.type === 'free' ? 'رایگان' : 'قابل دریافت';
     if (status === 'buyable') return 'قابل دریافت';
     if (status === 'short') return 'نیازمند امتیاز بیشتر';
-    if (status === 'level') return 'قفل‌شده';
     return 'قفل‌شده';
   }
 
   function statusClass(item) {
     const status = statusOf(item);
-    if (status === 'locked') return 'locked';
-    return status;
+    return status === 'locked' ? 'locked' : status;
   }
 
   /* ---------------- تصویر ربات ---------------- */
@@ -161,68 +223,77 @@
     switch (style) {
       case 'sport':
         return `<g>
-          <path d="M74 150h52v34c0 10-8 18-18 18h-16c-10 0-18-8-18-18z" fill="${look.accent}" opacity=".92"/>
-          <path d="M76 168h48v20h-48z" fill="#ffffff" opacity=".5"/>
-          <rect x="84" y="196" width="32" height="18" rx="7" fill="${look.accent}" opacity=".85"/>
+          <path d="M74 150h52v34c0 10-8 18-18 18h-16c-10 0-18-8-18-18z" fill="${look.accent}" opacity=".94"/>
+          <path d="M76 170h48v6h-48z" fill="#ffffff" opacity=".55"/>
+          <path d="M76 184h48v4h-48z" fill="#ffffff" opacity=".32"/>
+          <rect x="84" y="198" width="32" height="14" rx="7" fill="${look.accent}"/>
+          <path d="M72 150h10v52h-10z" fill="#ffffff" opacity=".18"/>
         </g>`;
       case 'formal':
         return `<g>
           <path d="M70 148h60v64h-60z" fill="${look.accent}"/>
-          <path d="M88 148 100 166 112 148z" fill="#ffffff"/>
-          <path d="M96 164h8l4 30-8 12-8-12z" fill="#0f1e3f"/>
-          <circle cx="100" cy="196" r="3" fill="#ffffff" opacity=".8"/>
+          <path d="M70 148h60v64h-60z" fill="url(#rb-shine)" opacity=".22"/>
+          <path d="M88 148 100 168 112 148z" fill="#ffffff"/>
+          <path d="M96 166h8l4 30-8 12-8-12z" fill="#0f1e3f"/>
+          <circle cx="100" cy="198" r="3" fill="#ffffff" opacity=".85"/>
+          <path d="M70 176h60v4h-60z" fill="#0f1e3f" opacity=".25"/>
         </g>`;
       case 'space':
         return `<g>
-          <path d="M68 140h64v78h-64z" fill="#eef7ff" opacity=".96"/>
-          <path d="M68 176h64v24h-64z" fill="${look.accent}" opacity=".85"/>
-          <circle cx="100" cy="162" r="10" fill="none" stroke="${look.glow}" stroke-width="3"/>
+          <path d="M68 140h64v78h-64z" fill="#eef7ff" opacity=".97"/>
+          <path d="M68 176h64v24h-64z" fill="${look.accent}" opacity=".88"/>
+          <circle cx="100" cy="162" r="11" fill="none" stroke="${look.glow}" stroke-width="3"/>
           <circle cx="100" cy="162" r="4" fill="${look.glow}"/>
+          <rect x="76" y="140" width="10" height="78" fill="#ffffff" opacity=".5"/>
           <rect x="78" y="208" width="44" height="10" rx="5" fill="#c9d9e8"/>
+          <circle cx="86" cy="150" r="2" fill="#ffffff" opacity=".8"/>
         </g>`;
       case 'fantasy':
         return `<g>
-          <path d="M76 150h48v58h-48z" fill="${look.accent}" opacity=".9"/>
-          <path d="M74 148 58 236 82 206z" fill="${look.accent}" opacity=".55"/>
-          <path d="M126 148 142 236 118 206z" fill="${look.accent}" opacity=".55"/>
-          <circle cx="100" cy="176" r="9" fill="${look.glow}" opacity=".8"/>
-          <circle cx="100" cy="176" r="4" fill="#ffffff"/>
+          <path d="M77 150h46v58h-46z" fill="${look.accent}" opacity=".92"/>
+          <path d="M74 148 56 240 84 208z" fill="${look.accent}" opacity=".6"/>
+          <path d="M126 148 144 240 116 208z" fill="${look.accent}" opacity=".6"/>
+          <path d="M56 240 84 208 84 214 66 240z" fill="#ffffff" opacity=".16"/>
+          <circle cx="100" cy="176" r="10" fill="${look.glow}" opacity=".85"/>
+          <circle cx="100" cy="176" r="4.5" fill="#ffffff"/>
         </g>`;
       case 'festive':
         return `<g>
-          <path d="M74 150h52v50c0 6-5 10-11 10h-30c-6 0-11-4-11-10z" fill="${look.accent}" opacity=".9"/>
-          <path d="M76 150 86 166 96 154 106 166 116 154 124 150z" fill="#ffffff" opacity=".65"/>
-          <circle cx="88" cy="188" r="3.5" fill="#ffe9a8"/>
-          <circle cx="112" cy="192" r="3" fill="#ffffff"/>
-          <circle cx="100" cy="180" r="3.5" fill="#ffd166"/>
+          <path d="M74 150h52v50c0 6-5 10-11 10h-30c-6 0-11-4-11-10z" fill="${look.accent}" opacity=".93"/>
+          <path d="M76 150 86 168 96 156 106 168 116 156 124 150z" fill="#ffffff" opacity=".68"/>
+          <circle cx="88" cy="190" r="3.6" fill="#ffe9a8"/>
+          <circle cx="112" cy="194" r="3" fill="#ffffff"/>
+          <circle cx="100" cy="182" r="3.4" fill="#ffd166"/>
+          <circle cx="100" cy="202" r="2.6" fill="#ffffff" opacity=".8"/>
         </g>`;
       default: // tee
         return `<g>
-          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="${look.accent}" opacity=".9"/>
-          <path d="M88 150h24v10a12 12 0 0 0-24 0z" fill="${dark}" opacity=".35"/>
-          <path d="M96 168h8v34h-8z" fill="#ffffff" opacity=".35"/>
+          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="${look.accent}" opacity=".92"/>
+          <path d="M88 150h24v10a12 12 0 0 0-24 0z" fill="${dark}" opacity=".32"/>
+          <path d="M96 168h8v34h-8z" fill="#ffffff" opacity=".34"/>
+          <path d="M72 150h56v56c0 7-5 12-12 12h-32c-7 0-12-5-12-12z" fill="url(#rb-shine)" opacity=".18"/>
         </g>`;
     }
   }
 
-  function accessoryLayer(kind, style, look) {
+  function accessoryLayer(style, look) {
     if (style === 'cap') {
-      return `<g><path d="M58 66a42 10 0 0 0 84 0z" fill="${look.accent}"/><path d="M142 66h30a8 8 0 0 0 0-8z" fill="${look.accent}"/><rect x="56" y="62" width="88" height="5" rx="2" fill="${look.glow}" opacity=".8"/></g>`;
+      return `<g><path d="M58 68a42 11 0 0 0 84 0z" fill="${look.accent}"/><path d="M142 68h34a10 9 0 0 0 0-9z" fill="${look.accent}"/><path d="M58 68a42 11 0 0 0 84 0z" fill="#ffffff" opacity=".15"/><rect x="56" y="62" width="88" height="5" rx="2.5" fill="${look.glow}" opacity=".85"/></g>`;
     }
     if (style === 'headband') {
-      return `<g><rect x="50" y="60" width="100" height="12" rx="6" fill="${look.accent}"/><circle cx="100" cy="66" r="5" fill="#ffffff" opacity=".8"/></g>`;
+      return `<g><rect x="50" y="60" width="100" height="12" rx="6" fill="${look.accent}"/><rect x="50" y="60" width="100" height="4" rx="2" fill="#ffffff" opacity=".35"/><circle cx="100" cy="66" r="5" fill="#ffffff" opacity=".85"/></g>`;
     }
     if (style === 'crown') {
-      return `<g><path d="M66 54 78 26 90 44 100 16 110 44 122 26 134 54z" fill="#f4c74a" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="40" r="4" fill="#ff8fb8"/></g>`;
+      return `<g><path d="M66 54 78 26 90 44 100 16 110 44 122 26 134 54z" fill="#f7ce55" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><path d="M78 26 100 44 122 26" fill="none" stroke="#fff5cc" stroke-width="1.6" opacity=".8"/><circle cx="100" cy="40" r="4" fill="#ff8fb8"/></g>`;
     }
     if (style === 'glasses') {
-      return `<g><rect x="44" y="44" width="112" height="20" rx="9" fill="#2b3450"/><rect x="56" y="48" width="36" height="12" rx="5" fill="${look.glow}" opacity=".5"/><rect x="108" y="48" width="36" height="12" rx="5" fill="${look.glow}" opacity=".5"/></g>`;
+      return `<g><rect x="44" y="44" width="112" height="20" rx="9" fill="#222b40"/><rect x="44" y="44" width="112" height="6" rx="3" fill="#ffffff" opacity=".16"/><rect x="56" y="48" width="36" height="12" rx="5" fill="${look.glow}" opacity=".55"/><rect x="108" y="48" width="36" height="12" rx="5" fill="${look.glow}" opacity=".55"/><path d="M52 50h10" stroke="#ffffff" stroke-width="2" opacity=".5"/></g>`;
     }
     if (style === 'headphones') {
-      return `<g><path d="M48 58a52 24 0 0 0 104 0" fill="none" stroke="#2b3450" stroke-width="9"/><rect x="24" y="50" width="24" height="34" rx="10" fill="#2b3450"/><rect x="152" y="50" width="24" height="34" rx="10" fill="#2b3450"/><rect x="29" y="56" width="14" height="22" rx="6" fill="${look.accent}"/><rect x="157" y="56" width="14" height="22" rx="6" fill="${look.accent}"/></g>`;
+      return `<g><path d="M48 58a52 24 0 0 0 104 0" fill="none" stroke="#222b40" stroke-width="9"/><rect x="24" y="50" width="24" height="34" rx="10" fill="#222b40"/><rect x="152" y="50" width="24" height="34" rx="10" fill="#222b40"/><rect x="29" y="56" width="14" height="22" rx="6" fill="${look.accent}"/><rect x="157" y="56" width="14" height="22" rx="6" fill="${look.accent}"/></g>`;
     }
     if (style === 'scarf') {
-      return `<g><rect x="66" y="128" width="68" height="16" rx="8" fill="${look.accent}"/><path d="M120 140h16l6 40-16 6z" fill="${look.accent}" opacity=".85"/></g>`;
+      return `<g><rect x="66" y="128" width="68" height="16" rx="8" fill="${look.accent}"/><path d="M120 140h16l6 42-18 6z" fill="${look.accent}" opacity=".9"/><rect x="66" y="128" width="68" height="5" rx="2.5" fill="#ffffff" opacity=".3"/><path d="M80 136h8v14h-8z" fill="#ffffff" opacity=".22"/></g>`;
     }
     return '';
   }
@@ -235,10 +306,9 @@
 
   function robotSvg(lookInput, extra = '') {
     const look = lookInput;
-    // هر تصویر شناسهٔ گرادیان خودش را دارد؛ وگرنه مرورگر همه را به اولین
-    // تعریف صفحه وصل می‌کند و رنگ پیش‌نمایش‌ها یکی می‌شود.
     const bodyId = uniqueId('rb-body-');
     const glowId = uniqueId('rb-glow-');
+    const shineId = uniqueId('rb-shine-');
     const accs = look.accessories || {};
     const hatItem = CATALOG.byId[accs.hat];
     const eyesItem = CATALOG.byId[accs.eyes];
@@ -247,27 +317,35 @@
 
     return `<svg viewBox="0 0 200 258" role="img" aria-label="ربات نوا" ${extra}>
       <defs>
-        <linearGradient id="${bodyId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="${look.body}"/><stop offset="1" stop-color="${look.body2}"/>
+        <linearGradient id="${bodyId}" x1="0" y1="0" x2=".35" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="${look.body}"/><stop offset="1" stop-color="${look.body2}"/>
+        </linearGradient>
+        <linearGradient id="${shineId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".5"/>
         </linearGradient>
         <radialGradient id="${glowId}" cx=".5" cy=".5" r=".5">
           <stop offset="0" stop-color="${look.glow}"/><stop offset="1" stop-color="${look.glow}" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <ellipse cx="100" cy="248" rx="46" ry="7" fill="#0f1e3f" opacity=".12"/>
       <!-- پاها -->
+      <ellipse cx="76" cy="248" rx="17" ry="4.5" fill="#0f1e3f" opacity=".18"/>
+      <ellipse cx="124" cy="248" rx="17" ry="4.5" fill="#0f1e3f" opacity=".18"/>
       <rect x="76" y="208" width="20" height="34" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
       <rect x="104" y="208" width="20" height="34" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
-      <rect x="70" y="234" width="32" height="12" rx="6" fill="${look.accent}" opacity=".9"/>
-      <rect x="98" y="234" width="32" height="12" rx="6" fill="${look.accent}" opacity=".9"/>
+      <rect x="70" y="234" width="32" height="12" rx="6" fill="${look.accent}"/>
+      <rect x="98" y="234" width="32" height="12" rx="6" fill="${look.accent}"/>
+      <rect x="74" y="236" width="24" height="3" rx="1.5" fill="${look.glow}" opacity=".5"/>
+      <rect x="102" y="236" width="24" height="3" rx="1.5" fill="${look.glow}" opacity=".5"/>
       <!-- بازوها -->
       <rect x="40" y="150" width="20" height="52" rx="10" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
       <rect x="140" y="150" width="20" height="52" rx="10" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
-      <circle cx="50" cy="206" r="12" fill="${look.body}" stroke="${look.body2}" stroke-width="1.5"/>
-      <circle cx="150" cy="206" r="12" fill="${look.body}" stroke="${look.body2}" stroke-width="1.5"/>
+      <circle cx="50" cy="206" r="12" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
+      <circle cx="150" cy="206" r="12" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
       <!-- بدن -->
       <rect x="58" y="138" width="84" height="78" rx="30" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
-      <circle cx="100" cy="182" r="12" fill="${look.accent}" opacity=".14"/>
+      <rect x="64" y="144" width="30" height="16" rx="8" fill="#ffffff" opacity=".55"/>
+      <circle cx="100" cy="182" r="13" fill="${look.accent}" opacity=".14"/>
+      <circle cx="100" cy="182" r="13" fill="none" stroke="${look.accent}" stroke-width="1.4" opacity=".55"/>
       <text x="100" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="${look.accent}">N</text>
       ${clothingLayer(look.clothing, look)}
       <!-- گردن -->
@@ -275,11 +353,15 @@
       <!-- گوشی‌های کناری -->
       <rect x="34" y="76" width="16" height="34" rx="7" fill="${look.accent}"/>
       <rect x="150" y="76" width="16" height="34" rx="7" fill="${look.accent}"/>
+      <rect x="37" y="80" width="4" height="22" rx="2" fill="#ffffff" opacity=".28"/>
+      <rect x="153" y="80" width="4" height="22" rx="2" fill="#ffffff" opacity=".28"/>
       <rect x="38" y="84" width="8" height="16" rx="4" fill="${look.glow}" opacity=".55"/>
       <rect x="154" y="84" width="8" height="16" rx="4" fill="${look.glow}" opacity=".55"/>
       <!-- سر و ویزور -->
       <rect x="48" y="36" width="104" height="96" rx="40" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
+      <rect x="54" y="44" width="40" height="22" rx="11" fill="#ffffff" opacity=".6"/>
       <rect x="62" y="56" width="76" height="56" rx="24" fill="#111726"/>
+      <rect x="62" y="56" width="76" height="20" rx="10" fill="#ffffff" opacity=".07"/>
       <ellipse cx="88" cy="82" rx="8" ry="9" fill="${look.glow}"/>
       <ellipse cx="112" cy="82" rx="8" ry="9" fill="${look.glow}"/>
       <ellipse cx="85" cy="78" rx="3" ry="3.5" fill="#ffffff" opacity=".9"/>
@@ -287,30 +369,258 @@
       <path d="M90 98c5 5 15 5 20 0" stroke="${look.glow}" stroke-width="4" fill="none" stroke-linecap="round"/>
       <!-- تیغهٔ بالای سر -->
       <path d="M92 36 100 16 108 36z" fill="${look.accent}"/>
+      <path d="M96 36 100 22 104 36z" fill="#ffffff" opacity=".3"/>
       <circle cx="100" cy="14" r="5" fill="${look.glow}"/>
-      ${neckItem ? accessoryLayer('neck', neckItem.look.style, look) : ''}
-      ${eyesItem ? accessoryLayer('eyes', eyesItem.look.style, look) : ''}
-      ${earsItem ? accessoryLayer('ears', earsItem.look.style, look) : ''}
-      ${hatItem ? accessoryLayer('hat', hatItem.look.style, look) : ''}
+      <circle cx="100" cy="14" r="2" fill="#ffffff" opacity=".85"/>
+      ${neckItem ? accessoryLayer(neckItem.look.style, look) : ''}
+      ${eyesItem ? accessoryLayer(eyesItem.look.style, look) : ''}
+      ${earsItem ? accessoryLayer(earsItem.look.style, look) : ''}
+      ${hatItem ? accessoryLayer(hatItem.look.style, look) : ''}
     </svg>`;
   }
 
-  /* ---------------- تصویر وسایل ---------------- */
+  /* ---------------- تصویر وسایل اتاق ---------------- */
 
-  const FURNITURE_SVG = {
-    rug: `<svg viewBox="0 0 220 76"><ellipse cx="110" cy="40" rx="104" ry="32" fill="#8fd6ee"/><ellipse cx="110" cy="40" rx="78" ry="23" fill="#bfe9f7"/><ellipse cx="110" cy="40" rx="48" ry="13" fill="#e8fbff"/></svg>`,
-    desk: `<svg viewBox="0 0 160 120"><rect x="14" y="30" width="132" height="14" rx="5" fill="#d9b48a"/><rect x="26" y="44" width="10" height="60" rx="3" fill="#b58e63"/><rect x="124" y="44" width="10" height="60" rx="3" fill="#b58e63"/><rect x="26" y="58" width="108" height="8" rx="3" fill="#c6a077"/><rect x="88" y="14" width="34" height="24" rx="4" fill="#2c6f8c"/><rect x="93" y="18" width="24" height="15" rx="2" fill="#bfe9f7"/><circle cx="132" cy="20" r="8" fill="#59bfdf" opacity=".9"/></svg>`,
-    chair: `<svg viewBox="0 0 110 140"><rect x="24" y="16" width="60" height="52" rx="12" fill="#59bfdf"/><rect x="30" y="30" width="48" height="26" rx="7" fill="#8fd6ee"/><rect x="18" y="70" width="74" height="16" rx="8" fill="#3b7ea1"/><rect x="24" y="86" width="9" height="44" rx="4" fill="#b58e63"/><rect x="77" y="86" width="9" height="44" rx="4" fill="#b58e63"/></svg>`,
-    bed: `<svg viewBox="0 0 200 120"><rect x="10" y="52" width="180" height="42" rx="12" fill="#e8eef7"/><rect x="10" y="74" width="180" height="20" rx="9" fill="#9fb3cd"/><rect x="16" y="58" width="66" height="24" rx="9" fill="#ffffff"/><rect x="10" y="32" width="16" height="74" rx="6" fill="#b58e63"/><rect x="88" y="54" width="100" height="24" rx="8" fill="#59bfdf"/><rect x="174" y="38" width="16" height="66" rx="6" fill="#b58e63"/><path d="M104 54h70v6" stroke="#ffffff" stroke-width="3" opacity=".7"/></svg>`,
-    lamp: `<svg viewBox="0 0 110 150"><path d="M46 16h20v96h-20z" fill="#c8a97e"/><ellipse cx="56" cy="142" rx="34" ry="7" fill="#c8a97e"/><path d="M20 34h72l-12 40h-48z" fill="#59bfdf"/><path d="M28 78h56l-4 8h-48z" fill="#8fd6ee"/><circle cx="56" cy="58" r="26" fill="#fff3c4" opacity=".55"/></svg>`,
-    shelf: `<svg viewBox="0 0 130 160"><rect x="12" y="20" width="106" height="126" rx="10" fill="#d9b48a"/><rect x="20" y="28" width="90" height="34" rx="5" fill="#f6fbff"/><rect x="20" y="72" width="90" height="34" rx="5" fill="#f6fbff"/><rect x="20" y="116" width="90" height="26" rx="5" fill="#f6fbff"/><rect x="28" y="32" width="9" height="26" rx="2" fill="#2c6f8c"/><rect x="40" y="36" width="8" height="22" rx="2" fill="#59bfdf"/><rect x="50" y="34" width="10" height="24" rx="2" fill="#8fd6ee"/><rect x="74" y="78" width="28" height="22" rx="4" fill="#bfe9f7"/><circle cx="98" cy="128" r="12" fill="#8fd6ee"/><rect x="94" y="132" width="8" height="10" rx="2" fill="#59bfdf"/></svg>`,
-    sofa: `<svg viewBox="0 0 190 120"><rect x="10" y="40" width="170" height="52" rx="16" fill="#3b7ea1"/><rect x="20" y="52" width="150" height="30" rx="10" fill="#59bfdf"/><rect x="10" y="84" width="170" height="16" rx="7" fill="#2c6f8c"/><rect x="22" y="26" width="146" height="22" rx="10" fill="#4b90b4"/><rect x="22" y="100" width="12" height="12" rx="4" fill="#b58e63"/><rect x="156" y="100" width="12" height="12" rx="4" fill="#b58e63"/><rect x="88" y="52" width="14" height="24" rx="5" fill="#e8f6fc"/></svg>`,
-    beanbag: `<svg viewBox="0 0 150 110"><ellipse cx="75" cy="74" rx="66" ry="32" fill="#f0b6cd"/><ellipse cx="75" cy="62" rx="52" ry="27" fill="#fbd9e6"/><ellipse cx="75" cy="54" rx="28" ry="12" fill="#ffffff" opacity=".5"/></svg>`,
-    plant: `<svg viewBox="0 0 110 150"><path d="M34 96h42l-6 40h-30z" fill="#c58a63"/><rect x="30" y="88" width="50" height="12" rx="6" fill="#d9a47f"/><path d="M55 88c-2-24-16-30-24-26 2 22 10 26 24 26z" fill="#4fa87a"/><path d="M55 88c2-30 18-34 26-28-4 24-12 28-26 28z" fill="#6bc08f"/><path d="M55 88c-1-20 4-38 10-44 3 18 1 32-10 44z" fill="#3f9468"/></svg>`,
-    painting: `<svg viewBox="0 0 150 130"><rect x="8" y="8" width="134" height="114" rx="8" fill="#d9b48a"/><rect x="18" y="18" width="114" height="94" rx="4" fill="#e8f7ff"/><circle cx="60" cy="56" r="26" fill="#8fd6ee"/><path d="M18 96 60 60 96 96z" fill="#bfe9f7"/><circle cx="104" cy="44" r="12" fill="#ffe0a3"/><path d="M18 112 48 88 78 112z" fill="#59bfdf" opacity=".55"/></svg>`,
-    garland: `<svg viewBox="0 0 260 80"><path d="M6 14c60 50 188 50 248 0" fill="none" stroke="#cfe4ee" stroke-width="3"/><g><path d="M38 30 50 30 44 46z" fill="#59bfdf"/><path d="M78 42 90 42 84 58z" fill="#f0b6cd"/><path d="M120 48 132 48 126 64z" fill="#ffe0a3"/><path d="M162 46 174 46 168 62z" fill="#8fd6ee"/><path d="M204 34 216 34 210 50z" fill="#b7e4f7"/><path d="M50 22 62 22 56 38z" fill="#ffe0a3"/><path d="M100 46 112 46 106 62z" fill="#59bfdf"/><path d="M142 50 154 50 148 66z" fill="#f0b6cd"/><path d="M186 42 198 42 192 58z" fill="#ffe0a3"/></g></svg>`,
-    neon: `<svg viewBox="0 0 200 110"><text x="100" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="700" fill="none" stroke="#7fd6ff" stroke-width="3" filter="url(#neonBlur)">NOVA</text><defs><filter id="neonBlur"><feGaussianBlur stdDeviation="3"/></filter></defs></svg>`,
-    poster: `<svg viewBox="0 0 120 150"><rect x="6" y="6" width="108" height="138" rx="7" fill="#101a30"/><circle cx="42" cy="40" r="16" fill="#59bfdf" opacity=".6"/><circle cx="82" cy="70" r="9" fill="#ffe0a3"/><path d="M20 128 60 60 100 128z" fill="#2c6f8c" opacity=".6"/><circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="90" cy="24" r="1.6" fill="#fff"/><circle cx="64" cy="44" r="1.4" fill="#fff"/><circle cx="104" cy="98" r="1.5" fill="#fff"/></svg>`
+  const WOOD = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8c79b"/><stop offset=".45" stop-color="#d3ab7c"/><stop offset="1" stop-color="#b58a5d"/>
+    </linearGradient>`;
+
+  // هر طرح: viewBox، عرض پایه (درصد از عرض صحنه) و بدنهٔ SVG.
+  const ART = {
+    rug: {
+      vb: '0 0 340 170', w: 34,
+      svg: (u) => `<defs>
+          <linearGradient id="rg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e2f5"/><stop offset=".5" stop-color="#7acbe5"/><stop offset="1" stop-color="#57a8c6"/></linearGradient>
+          <radialGradient id="rg2${u}" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#f2fdff"/><stop offset="1" stop-color="#bfeaf8"/></radialGradient>
+        </defs>
+        <ellipse cx="170" cy="146" rx="158" ry="16" fill="#0f1e3f" opacity=".14"/>
+        <ellipse cx="170" cy="104" rx="158" ry="54" fill="url(#rg${u})"/>
+        <ellipse cx="170" cy="104" rx="158" ry="54" fill="none" stroke="#ffffff" stroke-width="3" opacity=".45"/>
+        <ellipse cx="170" cy="104" rx="126" ry="40" fill="none" stroke="#eafcff" stroke-width="3" opacity=".55"/>
+        <ellipse cx="170" cy="104" rx="92" ry="28" fill="url(#rg2${u})"/>
+        <ellipse cx="170" cy="104" rx="92" ry="28" fill="none" stroke="#8fd6ee" stroke-width="2" opacity=".8"/>
+        <path d="M170 82 182 96 170 122 158 96z" fill="#5aa9c7" opacity=".8"/>
+        <path d="M170 88 178 97 170 114 162 97z" fill="#e8fbff" opacity=".9"/>
+        <g stroke="#eafcff" stroke-width="2.4" opacity=".7">
+          <path d="M62 84v34M74 79v44M86 76v50M98 75v52M110 76v50M122 79v44M134 84v34M146 90v22M194 90v22M206 84v34M218 79v44M230 76v50M242 75v52M254 76v50M266 79v44M278 84v34"/>
+        </g>`
+    },
+    desk: {
+      vb: '0 0 240 190', w: 17,
+      svg: (u) => `<defs>${WOOD(`dw${u}`)}
+          <linearGradient id="ds${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4b72"/><stop offset="1" stop-color="#1c2740"/></linearGradient>
+          <linearGradient id="scr${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e6fb"/><stop offset="1" stop-color="#3f8fb5"/></linearGradient>
+        </defs>
+        <ellipse cx="120" cy="184" rx="104" ry="9" fill="#0f1e3f" opacity=".18"/>
+        <rect x="18" y="108" width="204" height="15" rx="6" fill="url(#dw${u})"/>
+        <rect x="18" y="108" width="204" height="5" rx="2.5" fill="#ffffff" opacity=".35"/>
+        <rect x="32" y="123" width="13" height="60" rx="4" fill="#b58a5d"/>
+        <rect x="195" y="123" width="13" height="60" rx="4" fill="#b58a5d"/>
+        <rect x="32" y="123" width="4" height="60" fill="#ffffff" opacity=".16"/>
+        <rect x="195" y="123" width="4" height="60" fill="#ffffff" opacity=".16"/>
+        <rect x="36" y="147" width="168" height="7" rx="3" fill="#c69f73"/>
+        <!-- لپ‌تاپ -->
+        <path d="M96 62h66l10 46h-76z" fill="url(#ds${u})"/>
+        <path d="M102 68h48l6 29h-54z" fill="url(#scr${u})" opacity=".9"/>
+        <path d="M102 68h20l-4 29h-14z" fill="#ffffff" opacity=".28"/>
+        <path d="M92 108h74l8 8h-82z" fill="#cdd8e4"/>
+        <path d="M96 110h60" stroke="#ffffff" stroke-width="2" opacity=".5"/>
+        <!-- ماگ -->
+        <rect x="54" y="88" width="20" height="20" rx="4" fill="#f4f8fb"/>
+        <rect x="50" y="88" width="28" height="6" rx="3" fill="#e2edf5"/>
+        <path d="M66 88v-6a6 6 0 0 0-12 0" fill="none" stroke="#d5e3ec" stroke-width="2.6"/>
+        <ellipse cx="64" cy="88" rx="8" ry="2.4" fill="#b07a4e" opacity=".7"/>
+        <!-- دفتر -->
+        <rect x="176" y="96" width="34" height="12" rx="3" fill="#59bfdf" transform="rotate(-6 193 102)"/>
+        <rect x="180" y="96" width="26" height="3" rx="1.5" fill="#ffffff" opacity=".6" transform="rotate(-6 193 102)"/>`
+    },
+    chair: {
+      vb: '0 0 120 180', w: 8.6,
+      svg: (u) => `<defs>${WOOD(`cw${u}`)}
+          <linearGradient id="cf${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73cfe8"/><stop offset="1" stop-color="#3d8faf"/></linearGradient>
+        </defs>
+        <ellipse cx="60" cy="174" rx="46" ry="7" fill="#0f1e3f" opacity=".2"/>
+        <rect x="26" y="16" width="68" height="52" rx="16" fill="url(#cf${u})"/>
+        <rect x="32" y="22" width="56" height="20" rx="9" fill="#a8e6fb" opacity=".6"/>
+        <rect x="20" y="68" width="80" height="14" rx="6" fill="url(#cf${u})"/>
+        <rect x="20" y="68" width="80" height="4" rx="2" fill="#ffffff" opacity=".35"/>
+        <rect x="26" y="80" width="68" height="18" rx="8" fill="#4ba3c2"/>
+        <rect x="26" y="80" width="68" height="5" rx="2.5" fill="#ffffff" opacity=".25"/>
+        <rect x="28" y="98" width="10" height="10" rx="3" fill="url(#cw${u})"/>
+        <rect x="82" y="98" width="10" height="10" rx="3" fill="url(#cw${u})"/>
+        <rect x="30" y="106" width="8" height="62" rx="3" fill="url(#cw${u})"/>
+        <rect x="82" y="106" width="8" height="62" rx="3" fill="url(#cw${u})"/>
+        <rect x="30" y="106" width="2.4" height="62" fill="#ffffff" opacity=".28"/>`
+    },
+    bed: {
+      vb: '0 0 340 170', w: 27,
+      svg: (u) => `<defs>${WOOD(`bw${u}`)}
+          <linearGradient id="bl${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9f7"/><stop offset="1" stop-color="#7cc6e0"/></linearGradient>
+          <linearGradient id="bm${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3edf5"/></linearGradient>
+        </defs>
+        <ellipse cx="170" cy="164" rx="150" ry="9" fill="#0f1e3f" opacity=".16"/>
+        <rect x="18" y="86" width="300" height="48" rx="10" fill="url(#bm${u})"/>
+        <rect x="18" y="118" width="300" height="24" rx="9" fill="#9fb3cd"/>
+        <rect x="26" y="94" width="96" height="34" rx="12" fill="#ffffff"/>
+        <rect x="26" y="94" width="96" height="12" rx="6" fill="#eef6fc"/>
+        <rect x="134" y="88" width="176" height="60" rx="10" fill="url(#bl${u})"/>
+        <rect x="134" y="88" width="176" height="16" rx="8" fill="#ffffff" opacity=".28"/>
+        <path d="M150 108h142M150 120h142M150 132h142" stroke="#ffffff" stroke-width="2" opacity=".25"/>
+        <rect x="20" y="52" width="20" height="88" rx="7" fill="url(#bw${u})"/>
+        <rect x="20" y="52" width="6" height="88" fill="#ffffff" opacity=".25"/>
+        <rect x="300" y="66" width="18" height="74" rx="7" fill="url(#bw${u})"/>
+        <rect x="34" y="96" width="10" height="10" rx="3" fill="#b58a5d"/>
+        <rect x="292" y="98" width="10" height="10" rx="3" fill="#b58a5d"/>`
+    },
+    lamp: {
+      vb: '0 0 130 240', w: 7.6,
+      svg: (u) => `<defs>
+          <linearGradient id="lp${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd1e9"/><stop offset="1" stop-color="#3d8faf"/></linearGradient>
+          <radialGradient id="lg${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="65" cy="232" rx="46" ry="7" fill="#0f1e3f" opacity=".2"/>
+        <ellipse cx="65" cy="222" rx="34" ry="10" fill="#d7c9a8"/>
+        <ellipse cx="65" cy="220" rx="34" ry="10" fill="#e8dcc0"/>
+        <rect x="61" y="74" width="8" height="148" fill="#c9b894"/>
+        <rect x="61" y="74" width="3" height="148" fill="#ffffff" opacity=".5"/>
+        <path d="M28 38h74l-13 40h-48z" fill="url(#lp${u})"/>
+        <path d="M28 38h74l-4 12h-66z" fill="#ffffff" opacity=".3"/>
+        <path d="M36 78h58l-4 8h-50z" fill="#eef9ff" opacity=".8"/>
+        <circle cx="65" cy="60" r="52" fill="url(#lg${u})"/>`
+    },
+    shelf: {
+      vb: '0 0 160 220', w: 10,
+      svg: (u) => `<defs>${WOOD(`sw${u}`)}</defs>
+        <ellipse cx="80" cy="214" rx="62" ry="6" fill="#0f1e3f" opacity=".18"/>
+        <rect x="14" y="18" width="132" height="190" rx="10" fill="url(#sw${u})"/>
+        <rect x="20" y="24" width="120" height="178" rx="6" fill="#f7fcff"/>
+        <rect x="20" y="86" width="120" height="6" fill="url(#sw${u})" opacity=".55"/>
+        <rect x="20" y="146" width="120" height="6" fill="url(#sw${u})" opacity=".55"/>
+        <!-- کتاب‌های طبقهٔ اول -->
+        <rect x="28" y="36" width="10" height="48" rx="1.6" fill="#2c6f8c"/>
+        <rect x="40" y="40" width="9" height="44" rx="1.6" fill="#59bfdf"/>
+        <rect x="51" y="34" width="11" height="50" rx="1.6" fill="#8fd6ee"/>
+        <rect x="64" y="44" width="8" height="40" rx="1.6" fill="#3d8faf"/>
+        <rect x="78" y="38" width="10" height="46" rx="1.6" fill="#bfe9f7"/>
+        <!-- گلدان کوچک طبقهٔ دوم -->
+        <rect x="96" y="112" width="22" height="24" rx="4" fill="#c58a63"/>
+        <path d="M107 112c-1-12-8-16-14-14 1 12 6 15 14 14z" fill="#4fa87a"/>
+        <path d="M107 112c-6-14-15-15-20-11 3 11 10 13 20 11z" fill="#58b183"/>
+        <path d="M107 112c2-14 9-16 13-13-2 12-6 14-13 13z" fill="#6bc08f"/>
+        <!-- طبقهٔ سوم -->
+        <rect x="30" y="96" width="40" height="8" rx="2" fill="#e4eef6"/>
+        <rect x="30" y="104" width="40" height="6" rx="2" fill="#cfe0ec"/>
+        <rect x="30" y="156" width="46" height="16" rx="3" fill="#f0e2c8"/>
+        <circle cx="53" cy="164" r="6" fill="#d9a441" opacity=".75"/>`
+    },
+    sofa: {
+      vb: '0 0 280 160', w: 21,
+      svg: (u) => `<defs>
+          <linearGradient id="sf${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc7e2"/><stop offset="1" stop-color="#317e9e"/></linearGradient>
+          <linearGradient id="sc${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ee2f4"/><stop offset="1" stop-color="#5eb4d2"/></linearGradient>
+        </defs>
+        <ellipse cx="140" cy="152" rx="124" ry="7" fill="#0f1e3f" opacity=".18"/>
+        <rect x="18" y="48" width="244" height="72" rx="20" fill="url(#sf${u})"/>
+        <rect x="34" y="26" width="212" height="42" rx="16" fill="#4b93b3"/>
+        <rect x="34" y="30" width="212" height="10" rx="5" fill="#ffffff" opacity=".2"/>
+        <rect x="30" y="66" width="86" height="36" rx="12" fill="url(#sc${u})"/>
+        <rect x="122" y="66" width="86" height="36" rx="12" fill="url(#sc${u})"/>
+        <rect x="30" y="66" width="86" height="8" rx="4" fill="#ffffff" opacity=".22"/>
+        <rect x="122" y="66" width="86" height="8" rx="4" fill="#ffffff" opacity=".22"/>
+        <rect x="18" y="100" width="244" height="24" rx="10" fill="#2b6f8d"/>
+        <rect x="18" y="100" width="244" height="6" rx="3" fill="#000000" opacity=".14"/>
+        <rect x="26" y="122" width="14" height="14" rx="4" fill="#b58a5d"/>
+        <rect x="240" y="122" width="14" height="14" rx="4" fill="#b58a5d"/>
+        <rect x="214" y="74" width="30" height="26" rx="9" fill="#fbd9e6" transform="rotate(8 229 87)"/>
+        <rect x="214" y="74" width="30" height="8" rx="4" fill="#ffffff" opacity=".45" transform="rotate(8 229 87)"/>`
+    },
+    beanbag: {
+      vb: '0 0 170 130', w: 11,
+      svg: (u) => `<defs>
+          <radialGradient id="bb${u}" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#ffe4ee"/><stop offset=".55" stop-color="#f7c2d5"/><stop offset="1" stop-color="#d995ab"/></radialGradient>
+        </defs>
+        <ellipse cx="85" cy="120" rx="72" ry="7" fill="#0f1e3f" opacity=".16"/>
+        <path d="M16 86c0-34 26-56 69-56 43 0 69 22 69 56 0 16-12 26-30 26H46c-18 0-30-10-30-26z" fill="url(#bb${u})"/>
+        <path d="M30 80c4-22 24-38 55-38 16 0 30 5 40 14-15-4-28-2-40 6-16 11-36 13-55 18z" fill="#ffffff" opacity=".5"/>
+        <ellipse cx="85" cy="108" rx="52" ry="9" fill="#000000" opacity=".08"/>`
+    },
+    plant: {
+      vb: '0 0 130 190', w: 8,
+      svg: (u) => `<defs>
+          <linearGradient id="pt${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4916b"/><stop offset=".4" stop-color="#e6ad86"/><stop offset="1" stop-color="#b87350"/></linearGradient>
+        </defs>
+        <ellipse cx="65" cy="184" rx="40" ry="5.5" fill="#0f1e3f" opacity=".18"/>
+        <path d="M36 124h58l-8 58h-42z" fill="url(#pt${u})"/>
+        <path d="M36 124h58l-3 10h-52z" fill="#eec8a8"/>
+        <rect x="32" y="116" width="66" height="12" rx="4" fill="#d9a47f"/>
+        <rect x="32" y="116" width="66" height="4" rx="2" fill="#ffffff" opacity=".35"/>
+        <path d="M65 116c-2-30-20-38-30-33 3 28 13 33 30 33z" fill="#4fa87a"/>
+        <path d="M65 116c3-38 23-43 33-35-6 30-15 35-33 35z" fill="#6bc08f"/>
+        <path d="M65 116c-1-25 5-48 13-56 4 23 2 41-13 56z" fill="#3f9468"/>
+        <path d="M65 116c-8-18-20-24-26-20 4 16 14 20 26 20z" fill="#5db383"/>
+        <path d="M52 96c-2-14-10-20-17-18 2 14 8 18 17 18z" fill="#3f9468" opacity=".65"/>`
+    },
+    painting: {
+      vb: '0 0 190 156', w: 13.5,
+      svg: (u) => `<defs>
+          <linearGradient id="pf${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d6ae"/><stop offset=".5" stop-color="#d5ab7c"/><stop offset="1" stop-color="#b58a5d"/></linearGradient>
+          <linearGradient id="ps${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".62" stop-color="#c8ecfa"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+        </defs>
+        <rect x="6" y="6" width="178" height="144" rx="6" fill="#0f1e3f" opacity=".16" transform="translate(3 4)"/>
+        <rect x="6" y="6" width="178" height="144" rx="6" fill="url(#pf${u})"/>
+        <rect x="16" y="16" width="158" height="124" rx="3" fill="url(#ps${u})"/>
+        <circle cx="72" cy="62" r="26" fill="#8fd6ee" opacity=".85"/>
+        <circle cx="72" cy="62" r="26" fill="none" stroke="#ffffff" stroke-width="2" opacity=".5"/>
+        <path d="M16 110 62 66 104 110z" fill="#a8dff1"/>
+        <path d="M84 124 122 86 158 124z" fill="#7cc6e0" opacity=".85"/>
+        <circle cx="136" cy="46" r="12" fill="#ffdf9e"/>
+        <path d="M16 140 74 112 128 140z" fill="#59bfdf" opacity=".45"/>
+        <rect x="6" y="6" width="178" height="8" rx="3" fill="#ffffff" opacity=".22"/>
+        <rect x="6" y="6" width="8" height="144" rx="3" fill="#000000" opacity=".1"/>`
+    },
+    garland: {
+      vb: '0 0 320 100', w: 38,
+      svg: (u) => `<defs>
+          <linearGradient id="gc${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe4ee"/></linearGradient>
+        </defs>
+        <path d="M4 10c76 62 240 62 312 0" fill="none" stroke="#b9d6e4" stroke-width="2.4"/>
+        <g>
+          <path d="M40 28 58 28 49 50z" fill="#59bfdf"/><path d="M40 28 58 28 49 33z" fill="#ffffff" opacity=".35"/>
+          <path d="M84 44 102 44 93 66z" fill="#f0b6cd"/><path d="M84 44 102 44 93 49z" fill="#ffffff" opacity=".35"/>
+          <path d="M128 52 146 52 137 74z" fill="#ffe0a3"/><path d="M128 52 146 52 137 57z" fill="#ffffff" opacity=".35"/>
+          <path d="M172 50 190 50 181 72z" fill="#8fd6ee"/><path d="M172 50 190 50 181 55z" fill="#ffffff" opacity=".35"/>
+          <path d="M216 40 234 40 225 62z" fill="#b7e4f7"/><path d="M216 40 234 40 225 45z" fill="#ffffff" opacity=".35"/>
+          <path d="M260 24 278 24 269 46z" fill="#59bfdf"/><path d="M260 24 278 24 269 29z" fill="#ffffff" opacity=".35"/>
+          <path d="M62 34 80 34 71 56z" fill="#ffe0a3"/><path d="M150 58 168 58 159 80z" fill="#f0b6cd"/><path d="M238 46 256 46 247 68z" fill="#ffe0a3"/>
+        </g>`
+    },
+    neon: {
+      vb: '0 0 240 120', w: 24,
+      svg: (u) => `<defs>
+          <filter id="nb${u}" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+        </defs>
+        <text x="120" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-size="58" font-weight="800" fill="none" stroke="#7fd6ff" stroke-width="4" filter="url(#nb${u})" opacity=".8">NOVA</text>
+        <text x="120" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-size="58" font-weight="800" fill="none" stroke="#eafcff" stroke-width="2.2">NOVA</text>
+        <text x="120" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-size="58" font-weight="800" fill="none" stroke="#7fd6ff" stroke-width="1.2" opacity=".9">NOVA</text>`
+    },
+    poster: {
+      vb: '0 0 150 190', w: 10.5,
+      svg: (u) => `<defs>
+          <linearGradient id="po${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#233a63"/><stop offset=".55" stop-color="#101a33"/><stop offset="1" stop-color="#1d2b4c"/></linearGradient>
+          <radialGradient id="pg${u}" cx=".4" cy=".32" r=".7"><stop offset="0" stop-color="#8fd6ee" stop-opacity=".7"/><stop offset="1" stop-color="#8fd6ee" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="4" y="4" width="142" height="182" rx="5" fill="#0f1e3f" opacity=".16"/>
+        <rect x="0" y="0" width="142" height="182" rx="5" fill="url(#po${u})"/>
+        <rect x="0" y="0" width="142" height="182" rx="5" fill="url(#pg${u})"/>
+        <circle cx="44" cy="52" r="20" fill="#59bfdf" opacity=".38"/>
+        <circle cx="44" cy="52" r="20" fill="none" stroke="#bfe9f7" stroke-width="1" opacity=".5"/>
+        <circle cx="104" cy="40" r="9" fill="#ffe0a3" opacity=".9"/>
+        <circle cx="98" cy="140" r="22" fill="#2c6f8c" opacity=".5"/>
+        <path d="M10 168 58 96 106 168z" fill="#0f1e3f" opacity=".5"/>
+        <path d="M20 168 58 112 96 168z" fill="#3f8fb5" opacity=".45"/>
+        <g fill="#ffffff"><circle cx="26" cy="26" r="1.6"/><circle cx="118" cy="96" r="1.4"/><circle cx="72" cy="20" r="1.2"/><circle cx="132" cy="150" r="1.5"/><circle cx="60" cy="150" r="1.2"/><circle cx="16" cy="86" r="1.3"/></g>
+        <text x="71" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" letter-spacing="2" fill="#bfe9f7" opacity=".85">NOVA</text>`
+    }
   };
 
   function itemArt(item) {
@@ -321,15 +631,16 @@
       return robotSvg(resolveLook({ accessories: { [item.look.slot]: item.id } }), 'aria-hidden="true"');
     }
     if (item.cat === 'color') {
-      if (item.look.slot === 'detail') {
-        return robotSvg(resolveLook({ detail: item.id }), 'aria-hidden="true"');
-      }
+      if (item.look.slot === 'detail') return robotSvg(resolveLook({ detail: item.id }), 'aria-hidden="true"');
       return robotSvg(resolveLook({ color: item.id }), 'aria-hidden="true"');
     }
-    if (item.cat === 'furniture' || item.cat === 'decor') return FURNITURE_SVG[item.look.style] || '';
+    if (item.cat === 'furniture' || item.cat === 'decor') {
+      const art = ART[item.look.style];
+      return art ? `<svg viewBox="${art.vb}" aria-hidden="true">${art.svg(uniqueId('i'))}</svg>` : '';
+    }
     if (item.cat === 'background') {
       const colors = { day: '#dff2fa', sunset: '#ffc39a', space: '#1e3a5f', forest: '#b9e2cd' };
-      return `<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="10" fill="${colors[item.look.style] || '#dff2fa'}"/><rect y="58" width="120" height="32" fill="#0f1e3f" opacity=".15"/></svg>`;
+      return `<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="10" fill="${colors[item.look.style] || '#dff2fa'}"/><rect y="60" width="120" height="30" fill="#0f1e3f" opacity=".16"/><rect y="58" width="120" height="3" fill="#ffffff" opacity=".6"/></svg>`;
     }
     return '';
   }
@@ -337,20 +648,45 @@
   /* ---------------- رنگ دیوار و کف ---------------- */
 
   const WALL_COLORS = [
-    { id: 'wall-default', label: 'آبی روشن', value: 'linear-gradient(180deg,#eaf8fc,#d9f1fa)', swatch: '#e3f5fb' },
-    { id: 'wall-cream', label: 'کرم', value: 'linear-gradient(180deg,#fdf6e8,#f5e9cf)', swatch: '#f7eed8' },
-    { id: 'wall-mint', label: 'نعنایی', value: 'linear-gradient(180deg,#e6f8ef,#cfeede)', swatch: '#dbf2e6' },
-    { id: 'wall-lilac', label: 'یاسی', value: 'linear-gradient(180deg,#f0eefb,#ded9f3)', swatch: '#e8e4f8' },
-    { id: 'wall-navy', label: 'سرمه‌ای', value: 'linear-gradient(180deg,#22365e,#16264a)', swatch: '#22365e' }
+    { id: 'wall-default', label: 'آبی روشن', value: 'linear-gradient(176deg,#f4fbff 0%,#e3f4fb 52%,#d3eaf5 100%)', swatch: '#e3f5fb' },
+    { id: 'wall-cream', label: 'کرم', value: 'linear-gradient(176deg,#fffbf3 0%,#fdf3e3 54%,#f2e6cf 100%)', swatch: '#f7eed8' },
+    { id: 'wall-mint', label: 'نعنایی', value: 'linear-gradient(176deg,#f3fdf7 0%,#e4f7ee 54%,#d2ecdd 100%)', swatch: '#dbf2e6' },
+    { id: 'wall-lilac', label: 'یاسی', value: 'linear-gradient(176deg,#f8f6ff 0%,#efeafc 54%,#e1daf4 100%)', swatch: '#e8e4f8' },
+    { id: 'wall-navy', label: 'سرمه‌ای', value: 'linear-gradient(176deg,#2d4370 0%,#22365e 54%,#17264a 100%)', swatch: '#22365e' }
   ];
   const FLOOR_COLORS = [
-    { id: 'floor-default', label: 'آبی خاکستری', value: 'linear-gradient(180deg,#cfe4ee,#bcd7e5)', swatch: '#c6dde8' },
-    { id: 'floor-wood', label: 'چوب', value: 'linear-gradient(180deg,#dcc29c,#c5a273)', swatch: '#d2b081' },
-    { id: 'floor-marble', label: 'سنگ', value: 'linear-gradient(180deg,#f1f3f7,#dfe4ec)', swatch: '#e5e9ee' },
-    { id: 'floor-green', label: 'چمن', value: 'linear-gradient(180deg,#c3e3c2,#a4cfa3)', swatch: '#b5dbb5' }
+    { id: 'floor-default', label: 'آبی خاکستری', value: 'linear-gradient(178deg,#cfe4ee 0%,#bfd9e7 38%,#a8c6d8 100%)', swatch: '#c6dde8' },
+    { id: 'floor-wood', label: 'چوب', value: 'linear-gradient(178deg,#e3cba6 0%,#d2b081 40%,#b58f60 100%)', swatch: '#d2b081' },
+    { id: 'floor-marble', label: 'سنگ', value: 'linear-gradient(178deg,#f7f9fc 0%,#e8ecf2 40%,#d4dae4 100%)', swatch: '#e5e9ee' },
+    { id: 'floor-green', label: 'چمن', value: 'linear-gradient(178deg,#cbe7c5 0%,#b2d8ab 40%,#93bb8c 100%)', swatch: '#b5dbb5' }
   ];
 
-  /* ---------------- رندر اتاق ---------------- */
+  /* ---------------- رندر صحنه ---------------- */
+
+  function entryOf(id) {
+    return state.placed.find((entry) => entry.id === id) || null;
+  }
+
+  function depthFactor(entry, item) {
+    if (isWallItem(item)) return 1;
+    return clamp(0.74 + 0.55 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.72, 1.32);
+  }
+
+  function widthOf(entry, item) {
+    const art = ART[item.look.style];
+    return (art ? art.w : 12) * entry.s * depthFactor(entry, item);
+  }
+
+  function applyEntryStyles(node, entry, item) {
+    const wall = isWallItem(item);
+    const depth = depthFactor(entry, item);
+    node.style.setProperty('--w', `${widthOf(entry, item).toFixed(2)}%`);
+    node.style.setProperty('--sh', (wall ? 0.55 : clamp(0.4 + 0.7 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.4, 1.05)).toFixed(2));
+    node.style.setProperty('--flip', entry.f ? '-1' : '1');
+    node.style.left = `${entry.x}%`;
+    node.style.top = `${entry.y}%`;
+    node.style.zIndex = String(wall ? 40 + Math.round(entry.y) : 120 + Math.round((entry.y - 56) * 3));
+  }
 
   function renderRoom() {
     const stage = $('#room-stage');
@@ -365,15 +701,42 @@
     const floorNode = stage.querySelector('.room-floor');
     if (wallNode) wallNode.style.backgroundImage = wall.value;
     if (floorNode) floorNode.style.backgroundImage = floor.value;
-    stage.classList.toggle('is-dark-wall', state.wall === 'wall-navy');
+    stage.classList.toggle('is-dark-wall', state.wall === 'wall-navy' || state.bg === 'space');
 
-    ITEM_SLOTS.forEach((slot) => {
-      const host = stage.querySelector(`[data-slot="${slot}"]`);
-      if (!host) return;
-      const item = CATALOG.byId[state.slots[slot]];
-      host.innerHTML = item && item.look.place === slot ? itemArt(item) : '';
+    renderPlaced();
+    renderRobot();
+    renderHeader();
+  }
+
+  function renderPlaced() {
+    const host = $('#room-items');
+    if (!host) return;
+    host.innerHTML = '';
+    state.placed.forEach((entry) => {
+      const item = CATALOG.byId[entry.id];
+      if (!item) return;
+      const node = document.createElement('div');
+      node.className = 'placed';
+      node.dataset.item = entry.id;
+      node.setAttribute('role', 'button');
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('aria-label', `${item.name} — بکش تا جابه‌جا شود`);
+      node.innerHTML = `${itemArt(item)}<span class="placed-shadow" aria-hidden="true"></span><span class="placed-handle" aria-hidden="true">⠿</span>`;
+      applyEntryStyles(node, entry, item);
+      if (entry.id === selectedId) node.classList.add('is-selected');
+      node.addEventListener('pointerdown', (event) => startDrag(event, entry, node));
+      node.addEventListener('keydown', (event) => {
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        select(entry.id);
+        nudge(entry, event.key);
+      });
+      host.append(node);
     });
+    positionToolbar();
+  }
 
+  function renderRobot() {
     const robot = $('#room-robot');
     if (robot) robot.innerHTML = robotSvg(resolveLook());
 
@@ -385,8 +748,6 @@
     const accNode = $('#robot-accessories');
     if (outfitNode) outfitNode.textContent = outfit?.name || 'بدون لباس';
     if (accNode) accNode.textContent = accessories.length ? accessories.join(' · ') : 'بدون اکسسوری';
-
-    renderHeader();
   }
 
   function renderHeader() {
@@ -401,6 +762,175 @@
         ? `سطح ${level.level} · ${level.title} · ${(next.min - lifetime).toLocaleString('fa-IR')} تا سطح بعد`
         : `سطح ${level.level} · ${level.title}`;
     }
+  }
+
+  /* ---------------- چیدمان آزاد: انتخاب و کشیدن ---------------- */
+
+  function stageRect() {
+    const stage = $('#room-stage');
+    return stage ? stage.getBoundingClientRect() : { left: 0, top: 0, width: 1, height: 1 };
+  }
+
+  function select(id) {
+    selectedId = id || '';
+    const host = $('#room-items');
+    if (host) {
+      host.querySelectorAll('.placed').forEach((node) => {
+        node.classList.toggle('is-selected', node.dataset.item === selectedId);
+      });
+    }
+    positionToolbar();
+  }
+
+  function positionToolbar() {
+    const toolbar = $('#place-toolbar');
+    if (!toolbar) return;
+    const entry = selectedId ? entryOf(selectedId) : null;
+    const item = entry ? CATALOG.byId[entry.id] : null;
+    toolbar.hidden = !item;
+    if (!item) return;
+    $('#place-name').textContent = item.name;
+    const stage = $('#room-stage');
+    const rect = stageRect();
+    const left = clamp((entry.x / 100) * rect.width, 110, rect.width - 110);
+    toolbar.style.left = `${left}px`;
+    toolbar.style.bottom = `${clamp(rect.height - (entry.y / 100) * rect.height + 44, 12, rect.height - 40)}px`;
+  }
+
+  function nudge(entry, key) {
+    const item = CATALOG.byId[entry.id];
+    if (!item) return;
+    const area = areaFor(item);
+    const step = 1.6;
+    if (key === 'ArrowLeft') entry.x = clamp(entry.x - step, area.xMin, area.xMax);
+    if (key === 'ArrowRight') entry.x = clamp(entry.x + step, area.xMin, area.xMax);
+    if (key === 'ArrowUp') entry.y = clamp(entry.y - step, area.yMin, area.yMax);
+    if (key === 'ArrowDown') entry.y = clamp(entry.y + step, area.yMin, area.yMax);
+    const node = document.querySelector(`.placed[data-item="${entry.id}"]`);
+    if (node) applyEntryStyles(node, entry, item);
+    positionToolbar();
+    saveState();
+  }
+
+  function startDrag(event, entry, node) {
+    if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
+    const item = CATALOG.byId[entry.id];
+    if (!item) return;
+    // روی نوار ابزار یا لینک کلیک نشده باشد
+    event.preventDefault();
+    select(entry.id);
+    const rect = stageRect();
+    drag = {
+      entry,
+      node,
+      item,
+      rect,
+      startX: entry.x,
+      startY: entry.y,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      moved: false
+    };
+    node.classList.add('is-dragging');
+    try { node.setPointerCapture(event.pointerId); } catch {}
+    node.addEventListener('pointermove', onDragMove);
+    node.addEventListener('pointerup', endDrag);
+    node.addEventListener('pointercancel', endDrag);
+  }
+
+  function onDragMove(event) {
+    if (!drag) return;
+    const dx = ((event.clientX - drag.startClientX) / drag.rect.width) * 100;
+    const dy = ((event.clientY - drag.startClientY) / drag.rect.height) * 100;
+    if (Math.abs(dx) + Math.abs(dy) > 0.4) drag.moved = true;
+    const area = areaFor(drag.item);
+    drag.entry.x = clamp(drag.startX + dx, area.xMin, area.xMax);
+    drag.entry.y = clamp(drag.startY + dy, area.yMin, area.yMax);
+    applyEntryStyles(drag.node, drag.entry, drag.item);
+    positionToolbar();
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    const { node, entry, item } = drag;
+    node.classList.remove('is-dragging');
+    node.removeEventListener('pointermove', onDragMove);
+    node.removeEventListener('pointerup', endDrag);
+    node.removeEventListener('pointercancel', endDrag);
+    applyEntryStyles(node, entry, item);
+    drag = null;
+    saveState();
+    positionToolbar();
+  }
+
+  function placeItem(item, options = {}) {
+    const existing = entryOf(item.id);
+    if (existing) {
+      select(item.id);
+      showToast(`${item.name} در اتاق است؛ همین‌جا می‌توانی جابه‌جایش کنی.`);
+      return;
+    }
+    const area = areaFor(item);
+    const spot = DEFAULT_SPOT[item.look.style] || { x: 50, y: 80, s: 1 };
+    const entry = {
+      id: item.id,
+      x: clamp(Number(options.x) || spot.x, area.xMin, area.xMax),
+      y: clamp(Number(options.y) || spot.y, area.yMin, area.yMax),
+      s: clamp(Number(options.s) || spot.s, SCALE_MIN, SCALE_MAX),
+      f: 0
+    };
+    // اگر جایی که می‌خواهیم بگذاریم اشغال است، کمی کنار می‌رویم.
+    let attempts = 0;
+    while (state.placed.some((other) => other.id !== entry.id && Math.abs(other.x - entry.x) < 6 && Math.abs(other.y - entry.y) < 5) && attempts < 12) {
+      attempts += 1;
+      entry.x = clamp(entry.x + (attempts % 2 ? 7 : -7), area.xMin, area.xMax);
+      entry.y = clamp(entry.y - (attempts % 3 ? 2 : -2), area.yMin, area.yMax);
+    }
+    state.placed.push(entry);
+    saveState();
+    renderPlaced();
+    renderSheet();
+    select(item.id);
+    showToast(`${item.name} در اتاق گذاشته شد؛ با کشیدن هر جایش ببر.`);
+    const node = document.querySelector(`.placed[data-item="${entry.id}"]`);
+    if (node) {
+      node.classList.add('is-new');
+      setTimeout(() => node.classList.remove('is-new'), 320);
+    }
+  }
+
+  function removePlaced(item) {
+    const before = state.placed.length;
+    state.placed = state.placed.filter((entry) => entry.id !== item.id);
+    if (state.placed.length === before) return;
+    if (selectedId === item.id) selectedId = '';
+    saveState();
+    renderPlaced();
+    renderSheet();
+    showToast(`${item.name} از اتاق برداشته شد.`);
+  }
+
+  function updateSelected(action) {
+    const entry = selectedId ? entryOf(selectedId) : null;
+    if (!entry) return;
+    const item = CATALOG.byId[entry.id];
+    if (!item) return;
+    if (action === 'bigger') entry.s = clamp(entry.s + 0.12, SCALE_MIN, SCALE_MAX);
+    if (action === 'smaller') entry.s = clamp(entry.s - 0.12, SCALE_MIN, SCALE_MAX);
+    if (action === 'flip') entry.f = entry.f ? 0 : 1;
+    if (action === 'remove') {
+      removePlaced(item);
+      return;
+    }
+    if (action === 'done') {
+      select('');
+      showToast('چیدمان ذخیره شد.');
+      return;
+    }
+    const node = document.querySelector(`.placed[data-item="${entry.id}"]`);
+    if (node) applyEntryStyles(node, entry, item);
+    saveState();
+    positionToolbar();
   }
 
   /* ---------------- آیتم‌های تازه ---------------- */
@@ -468,33 +998,30 @@
 
   function openSheet(mode) {
     sheetMode = mode;
-    const config = SHEET_CONFIG[mode];
-    sheetTab = config.tabs[0].id;
-    $('#overlay-eyebrow').textContent = config.eyebrow;
-    $('#overlay-title').textContent = config.title;
+    sheetTab = SHEET_CONFIG[mode].tabs[0].id;
+    $('#overlay-eyebrow').textContent = SHEET_CONFIG[mode].eyebrow;
+    $('#overlay-title').textContent = SHEET_CONFIG[mode].title;
     $('#room-overlay').hidden = false;
-    document.body.classList.add('sheet-open');
     renderSheet();
     $('#sheet-close').focus();
   }
 
   function closeSheet() {
     $('#room-overlay').hidden = true;
-    document.body.classList.remove('sheet-open');
   }
 
   function renderSheet() {
+    if ($('#room-overlay').hidden) return;
     const config = SHEET_CONFIG[sheetMode];
     const tabs = $('#sheet-tabs');
     tabs.innerHTML = '';
     config.tabs.forEach((tab) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'sheet-tab';
+      button.className = `sheet-tab${tab.id === sheetTab ? ' active' : ''}`;
       button.textContent = tab.label;
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(tab.id === sheetTab));
-      if (tab.id === sheetTab) button.classList.add('active');
       button.addEventListener('click', () => {
         sheetTab = tab.id;
         renderSheet();
@@ -519,6 +1046,11 @@
     if (sheetMode === 'shop') {
       note.hidden = false;
       note.textContent = `امتیاز قابل استفاده: ${available.toLocaleString('fa-IR')} — آیتم‌های خریداری‌شده دیگر از حساب کم نمی‌شوند.`;
+      return;
+    }
+    if (sheetTab === 'furniture' || sheetTab === 'decor') {
+      note.hidden = false;
+      note.textContent = 'آیتمی را که داری «بگذار» و بعد در اتاق هرجایش می‌خواهی بکش.';
       return;
     }
     note.hidden = true;
@@ -559,24 +1091,23 @@
     card.append(price);
 
     const equipped = isEquipped(item);
-    if (equipped) {
-      const badge = document.createElement('span');
-      badge.className = 'item-badge owned';
-      badge.textContent = 'روی نوا / اتاق';
-      card.append(badge);
-    } else {
-      const badge = document.createElement('span');
-      badge.className = `item-badge ${statusClass(item)}`;
-      badge.textContent = statusLabel(item);
-      card.append(badge);
-    }
+    const badge = document.createElement('span');
+    badge.className = `item-badge ${equipped ? 'owned' : statusClass(item)}`;
+    badge.textContent = equipped ? 'روی نوا / اتاق' : statusLabel(item);
+    card.append(badge);
 
     const action = document.createElement('button');
     action.type = 'button';
     if (status === 'owned') {
+      const placable = item.cat === 'furniture' || item.cat === 'decor';
       action.className = 'item-btn';
-      action.textContent = equipped ? 'برداشتن' : 'استفاده';
+      action.textContent = placable ? (equipped ? 'برداشتن' : 'گذاشتن در اتاق') : (equipped ? 'برداشتن' : 'استفاده');
       action.addEventListener('click', () => {
+        if (placable) {
+          if (equipped) removePlaced(item);
+          else placeItem(item);
+          return;
+        }
         if (equipped) unequip(item);
         else equip(item);
       });
@@ -585,7 +1116,6 @@
       action.textContent = rule.type === 'buy' ? 'خرید' : 'دریافت';
       action.addEventListener('click', () => openPreview(item));
     } else {
-      // حتی آیتم قفل‌شده هم پیش‌نمایش دارد تا بچه‌ها بدانند چطور باز می‌شود.
       action.className = 'item-btn';
       action.textContent = 'پیش‌نمایش';
       action.addEventListener('click', () => openPreview(item));
@@ -601,29 +1131,36 @@
     }
     if (item.cat === 'accessory') return state.equipped.accessories[item.look.slot] === item.id;
     if (item.cat === 'background') return state.bg === item.id;
-    if (item.cat === 'furniture' || item.cat === 'decor') return state.slots[item.look.place] === item.id;
+    if (item.cat === 'furniture' || item.cat === 'decor') return Boolean(entryOf(item.id));
     return false;
   }
 
-  /* ---------------- اعمال روی اتاق و ربات ---------------- */
+  /* ---------------- اعمال روی نوا ---------------- */
 
   function equip(item) {
-    if (state.owned.includes(item.id) === false && statusOf(item) !== 'available') return;
+    if (!state.owned.includes(item.id) && statusOf(item) !== 'available') return;
+    if (item.cat === 'furniture' || item.cat === 'decor') {
+      placeItem(item);
+      return;
+    }
     if (item.cat === 'clothing') state.equipped.clothing = item.id;
     else if (item.cat === 'color') {
       if (item.look.slot === 'detail') state.equipped.detail = item.id;
       else state.equipped.color = item.id;
     } else if (item.cat === 'accessory') state.equipped.accessories[item.look.slot] = item.id;
     else if (item.cat === 'background') state.bg = item.id;
-    else if (item.cat === 'furniture' || item.cat === 'decor') state.slots[item.look.place] = item.id;
 
     saveState();
     renderRoom();
-    if (!$('#room-overlay').hidden) renderSheet();
+    renderSheet();
     showToast(`${item.name} اعمال شد.`);
   }
 
   function unequip(item) {
+    if (item.cat === 'furniture' || item.cat === 'decor') {
+      removePlaced(item);
+      return;
+    }
     if (item.cat === 'clothing') {
       if (state.equipped.clothing === item.id) return showToast('حداقل یکی از لباس‌ها باید روی نوا باشد.');
       return;
@@ -631,8 +1168,6 @@
     if (item.cat === 'background') {
       if (state.bg === item.id) state.bg = 'bg-day';
       else return;
-    } else if (item.cat === 'furniture' || item.cat === 'decor') {
-      if (state.slots[item.look.place] === item.id) state.slots[item.look.place] = '';
     } else if (item.cat === 'accessory') {
       if (state.equipped.accessories[item.look.slot] === item.id) state.equipped.accessories[item.look.slot] = '';
     } else if (item.cat === 'color') {
@@ -641,7 +1176,7 @@
     }
     saveState();
     renderRoom();
-    if (!$('#room-overlay').hidden) renderSheet();
+    renderSheet();
     showToast(`${item.name} برداشته شد.`);
   }
 
@@ -698,19 +1233,25 @@
     const placedTitle = document.createElement('b');
     placedTitle.textContent = 'وسایل داخل اتاق';
     wrap.append(placedTitle);
-    ITEM_SLOTS.forEach((slot) => {
-      const item = CATALOG.byId[state.slots[slot]];
+    if (!state.placed.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty-note';
+      empty.textContent = 'اتاق خالی است؛ از تب «وسایل» یا «دکوراسیون» یک آیتم بگذار.';
+      wrap.append(empty);
+      return wrap;
+    }
+    state.placed.forEach((entry) => {
+      const item = CATALOG.byId[entry.id];
+      if (!item) return;
       const row = document.createElement('div');
       row.className = 'slot-row';
-      row.innerHTML = `<div><b>${escapeHtml(SLOT_TITLES[slot])}</b> <span>${escapeHtml(item?.name || 'خالی')}</span></div>`;
-      if (item) {
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'item-btn';
-        remove.textContent = 'برداشتن';
-        remove.addEventListener('click', () => unequip(item));
-        row.append(remove);
-      }
+      row.innerHTML = `<div><b>${escapeHtml(item.name)}</b> <span>قابل جابه‌جایی با کشیدن</span></div>`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'item-btn';
+      remove.textContent = 'برداشتن';
+      remove.addEventListener('click', () => removePlaced(item));
+      row.append(remove);
       wrap.append(row);
     });
     return wrap;
@@ -722,7 +1263,9 @@
     previewItem = item;
     $('#preview-title').textContent = item.name;
     $('#preview-desc').textContent = item.hint;
-    $('#preview-stage').innerHTML = itemArt(item);
+    const stage = $('#preview-stage');
+    stage.innerHTML = itemArt(item);
+    stage.classList.toggle('is-room', item.cat === 'furniture' || item.cat === 'decor');
     $('#preview-overlay').hidden = false;
 
     const status = statusOf(item);
@@ -731,12 +1274,15 @@
     const buy = $('#preview-buy');
 
     if (status === 'owned') {
-      statusNode.textContent = isEquipped(item) ? 'این آیتم الان روی نوا / اتاق است.' : 'این آیتم در حساب تو ذخیره شده است.';
-      buy.textContent = isEquipped(item) ? 'برداشتن' : 'استفاده';
+      const placed = Boolean(entryOf(item.id));
+      statusNode.textContent = placed
+        ? 'این آیتم الان در اتاق است؛ با انگشت یا ماوس جابه‌جایش کن.'
+        : 'این آیتم در حساب تو ذخیره شده است.';
+      buy.textContent = placed ? 'برداشتن' : (item.cat === 'furniture' || item.cat === 'decor' ? 'گذاشتن در اتاق' : 'استفاده');
       buy.disabled = false;
       buy.onclick = () => {
         closePreview();
-        if (isEquipped(item)) unequip(item);
+        if (placed) removePlaced(item);
         else equip(item);
       };
     } else if (status === 'short') {
@@ -787,8 +1333,6 @@
         showToast(`برای خرید ${(price - available).toLocaleString('fa-IR')} امتیاز دیگر لازم داری.`);
         return;
       }
-      // اول از سرور اجازه می‌گیریم؛ اگر سرور در دسترس نبود، همان‌جا با قواعد کاتالوگ
-      // اعتبارسنجی می‌کنیم تا امتیاز اشتباه کسر نشود.
       const server = await requestPurchase(item.id);
       if (server.conflict) {
         showToast('این آیتم قبلاً دریافت شده است.');
@@ -807,7 +1351,6 @@
     saveState();
     renderRoom();
     renderFresh();
-    if (!$('#room-overlay').hidden) renderSheet();
     closePreview();
     showToast(price > 0 ? `${item.name} با ${price.toLocaleString('fa-IR')} امتیاز دریافت شد!` : `${item.name} به حساب تو اضافه شد!`);
   }
@@ -850,7 +1393,7 @@
     return {
       owned: state.owned,
       equipped: state.equipped,
-      slots: state.slots,
+      placed: state.placed,
       wall: state.wall,
       floor: state.floor,
       bg: state.bg,
@@ -861,6 +1404,14 @@
   function applyServerRoom(room) {
     if (!room || typeof room !== 'object') return;
     if (Array.isArray(room.owned)) state.owned = room.owned.filter((id) => CATALOG.byId[id]);
+    if (Array.isArray(room.placed)) {
+      const seen = [];
+      state.placed = room.placed.map(sanitizePlaced).filter((entry) => {
+        if (!entry || seen.includes(entry.id)) return false;
+        seen.push(entry.id);
+        return true;
+      });
+    }
     if (Number.isFinite(room.spent)) state.spent = Math.max(0, room.spent);
     refreshPoints();
   }
@@ -932,9 +1483,6 @@
 
   /* ---------------- ارتباط با امتیاز ---------------- */
 
-  // آیتم‌های رایگان از اول در حساب هستند و آیتم‌های مرحله‌ای (امتیاز/سطح)
-  // لحظه‌ای که شرطشان برسد خودکار آزاد می‌شوند و یک‌بار در «تازه آزاد شد» می‌آیند.
-  // آیتم‌های خریدنی هرگز خودکار آزاد نمی‌شوند؛ باید با امتیاز گرفته شوند.
   function grantFreeItems() {
     let changed = false;
     CATALOG.items.forEach((item) => {
@@ -994,13 +1542,38 @@
     $('#preview-overlay')?.addEventListener('click', (event) => {
       if (event.target.id === 'preview-overlay') closePreview();
     });
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      if (!$('#preview-overlay').hidden) closePreview();
-      else if (!$('#room-overlay').hidden) closeSheet();
+
+    const toolbar = $('#place-toolbar');
+    toolbar?.querySelectorAll('button[data-act]').forEach((button) => {
+      button.addEventListener('click', () => updateSelected(button.dataset.act));
     });
 
-    // ضربه روی نوا: سلام و دست‌تکان دادن
+    // ضربه روی جای خالی صحنه، انتخاب را برمی‌دارد.
+    $('#room-stage')?.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('.placed') || event.target.closest('.place-toolbar') || event.target.closest('.room-robot')) return;
+      select('');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (!$('#preview-overlay').hidden) closePreview();
+        else if (!$('#room-overlay').hidden) closeSheet();
+        else select('');
+      }
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId) {
+        const item = CATALOG.byId[selectedId];
+        if (item) removePlaced(item);
+      }
+      if (selectedId && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        const entry = entryOf(selectedId);
+        if (entry) {
+          event.preventDefault();
+          nudge(entry, event.key);
+        }
+      }
+    });
+
+    // نوا سلام می‌کند
     const robot = $('#room-robot');
     robot?.addEventListener('click', () => {
       if (robot.classList.contains('is-waving')) return;
@@ -1009,6 +1582,14 @@
       showToast(lines[Math.floor(Math.random() * lines.length)]);
       setTimeout(() => robot.classList.remove('is-waving'), 900);
     });
+    robot?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        robot.click();
+      }
+    });
+
+    window.addEventListener('resize', positionToolbar);
   }
 
   /* ---------------- راه‌اندازی ---------------- */
@@ -1019,8 +1600,6 @@
     refreshAll();
     loadConfig();
     loadFromServer();
-    // امتیاز در همان صفحه هم بالا می‌رود (دیدن درس، آزمون، چالش)؛
-    // هر تغییری را با فاصلهٔ کوتاه می‌بینیم تا آیتم تازه همان‌جا باز شود.
     setInterval(() => {
       const before = lifetime;
       const beforeAvailable = available;
@@ -1038,6 +1617,10 @@
     get state() { return clone(state); },
     refresh: refreshAll,
     openSheet,
+    placeItem: (id, options) => CATALOG.byId[id] && placeItem(CATALOG.byId[id], options),
+    removeItem: (id) => CATALOG.byId[id] && removePlaced(CATALOG.byId[id]),
+    select,
+    updateSelected,
     openPreview: (id) => CATALOG.byId[id] && openPreview(CATALOG.byId[id])
   };
 

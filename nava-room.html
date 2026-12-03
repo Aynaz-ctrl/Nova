@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="nava-room.css?v=1" />
+    <link rel="stylesheet" href="nava-room.css?v=4" />
     <link rel="stylesheet" href="mobile-nav.css?v=3" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
@@ -16,8 +16,8 @@
     <script src="scores.js?v=2" defer></script>
     <script src="session.js?v=3" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
-    <script src="nava-room-catalog.js?v=1" defer></script>
-    <script src="nava-room.js?v=1" defer></script>
+    <script src="nava-room-catalog.js?v=2" defer></script>
+    <script src="nava-room.js?v=4" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -46,28 +46,45 @@
 
       <section class="room-card" aria-label="اتاق نوا">
         <div class="room-stage" id="room-stage" data-bg="day">
-          <div class="room-3d">
-            <div class="room-wall">
-              <span class="wall-window" aria-hidden="true"></span>
-              <span class="wall-shadow" aria-hidden="true"></span>
+          <div class="room-scene" id="room-scene">
+            <div class="room-back">
+              <div class="room-wall">
+                <span class="wall-window" aria-hidden="true"><i class="window-sun"></i><i class="window-cloud"></i><i class="window-cloud small"></i></span>
+                <span class="wall-molding" aria-hidden="true"></span>
+                <span class="wall-baseboard" aria-hidden="true"></span>
+                <span class="wall-light" aria-hidden="true"></span>
+                <span class="wall-shade" aria-hidden="true"></span>
+              </div>
+              <div class="room-side left" aria-hidden="true"></div>
+              <div class="room-side right" aria-hidden="true"></div>
+              <div class="room-floor" aria-hidden="true"><span class="floor-grain"></span></div>
+              <div class="room-corner" aria-hidden="true"></div>
             </div>
-            <div class="room-floor" aria-hidden="true"></div>
-            <div class="room-corner" aria-hidden="true"></div>
 
-            <div class="room-slot slot-wall-top" data-slot="wall-top"></div>
-            <div class="room-slot slot-wall-left" data-slot="wall-left"></div>
-            <div class="room-slot slot-wall-center" data-slot="wall-center"></div>
-            <div class="room-slot slot-floor-center" data-slot="floor-center"></div>
-            <div class="room-slot slot-floor-left" data-slot="floor-left"></div>
-            <div class="room-slot slot-floor-right" data-slot="floor-right"></div>
+            <div class="room-items" id="room-items"></div>
 
-            <div class="room-robot" id="room-robot" aria-label="ربات نوا در اتاق"></div>
-            <div class="robot-caption">
-              <b id="robot-outfit">لباس روزمره</b>
-              <span id="robot-accessories">بدون اکسسوری</span>
+            <div class="room-glow" aria-hidden="true"></div>
+            <div class="room-robot" id="room-robot" role="img" tabindex="0" aria-label="ربات نوا؛ ضربه بزن تا سلام کند"></div>
+            <div class="room-vignette" aria-hidden="true"></div>
+          </div>
+
+          <div class="robot-caption">
+            <b id="robot-outfit">لباس روزمره</b>
+            <span id="robot-accessories">بدون اکسسوری</span>
+          </div>
+
+          <div class="place-toolbar" id="place-toolbar" hidden>
+            <b id="place-name">وسیله</b>
+            <div class="place-tools">
+              <button type="button" data-act="smaller" aria-label="کوچک‌تر">−</button>
+              <button type="button" data-act="bigger" aria-label="بزرگ‌تر">+</button>
+              <button type="button" data-act="flip" aria-label="برگرداندن">⇋</button>
+              <button type="button" data-act="remove" class="danger" aria-label="برداشتن">حذف</button>
+              <button type="button" data-act="done" class="done" aria-label="تمام">✓ تمام</button>
             </div>
           </div>
-          <p class="room-tip" id="room-tip">روی نوا ضربه بزن تا برایت دست تکان بدهد 👋</p>
+
+          <p class="room-tip" id="room-tip">هر وسیله را بگیر و هر جای اتاق بکش؛ روی نوا بزن تا سلام کند 👋</p>
         </div>
 
         <div class="room-actions">
