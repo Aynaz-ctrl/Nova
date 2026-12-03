@@ -290,7 +290,7 @@
       return `<g><rect x="66" y="68" width="68" height="26" rx="12" fill="#222b40" opacity=".9"/><rect x="66" y="68" width="68" height="6" rx="3" fill="#ffffff" opacity=".18"/><rect x="71" y="74" width="24" height="14" rx="6" fill="${look.glow}" opacity=".42"/><rect x="105" y="74" width="24" height="14" rx="6" fill="${look.glow}" opacity=".42"/><path d="M60 74h8" stroke="#222b40" stroke-width="5"/><path d="M132 74h8" stroke="#222b40" stroke-width="5"/><path d="M72 74h6" stroke="#ffffff" stroke-width="2" opacity=".4"/></g>`;
     }
     if (style === 'headphones') {
-      return `<g><path d="M46 56a54 60 0 0 0 108 0" fill="none" stroke="#222b40" stroke-width="9"/><rect x="28" y="60" width="22" height="40" rx="10" fill="#222b40"/><rect x="150" y="60" width="22" height="40" rx="10" fill="#222b40"/><rect x="33" y="67" width="12" height="26" rx="6" fill="${look.accent}"/><rect x="155" y="67" width="12" height="26" rx="6" fill="${look.accent}"/></g>`;
+      return `<g><path d="M46 54a54 38 0 0 0 108 0" fill="none" stroke="#222b40" stroke-width="9"/><rect x="28" y="64" width="22" height="42" rx="10" fill="#222b40"/><rect x="150" y="64" width="22" height="42" rx="10" fill="#222b40"/><rect x="33" y="71" width="12" height="28" rx="6" fill="${look.accent}"/><rect x="155" y="71" width="12" height="28" rx="6" fill="${look.accent}"/></g>`;
     }
     if (style === 'scarf') {
       return `<g><rect x="68" y="122" width="64" height="15" rx="7.5" fill="${look.accent}"/><path d="M118 135h14l5 44-17 6z" fill="${look.accent}" opacity=".9"/><rect x="68" y="122" width="64" height="4.5" rx="2.2" fill="#ffffff" opacity=".32"/><path d="M82 130h8v13h-8z" fill="#ffffff" opacity=".22"/></g>`;
