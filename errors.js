@@ -24,13 +24,13 @@
         gap: 10px;
         padding: 12px 14px;
         border-radius: 14px;
-        border: 1px solid #f3d5a8;
-        background: #fff8ec;
-        color: #6b4710;
+        border: 1px solid #a9ddef;
+        background: #f0fbff;
+        color: #14586f;
         font-family: Vazirmatn, system-ui, sans-serif;
         font-size: 13px;
         line-height: 1.8;
-        box-shadow: 0 18px 40px -22px rgb(80 50 0 / 45%);
+        box-shadow: 0 18px 40px -22px rgb(20 80 110 / 45%);
         transform: translateY(140%);
         opacity: 0;
         transition: transform .28s ease, opacity .28s ease;
@@ -43,7 +43,7 @@
         border: 0;
         border-radius: 9px;
         padding: 5px 10px;
-        background: #6b4710;
+        background: #17506b;
         color: #fff;
         font: inherit;
         font-size: 12px;

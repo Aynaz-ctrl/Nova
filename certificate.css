@@ -152,7 +152,7 @@
 .lock-checklist li span { color: #354a63; font-weight: 600; }
 .lock-checklist li b { color: #7b8798; font-size: .92em; }
 .lock-checklist li.done { border-color: #c9e9d7; background: #f1fbf6; }
-.lock-checklist li.done b { color: #2e8b62; }
+.lock-checklist li.done b { color: #2c6f8c; }
 .lock-progress { display: flex; align-items: center; gap: 10px; width: min(100%, 420px); margin-top: 14px; }
 .lock-track { flex: 1; height: 9px; overflow: hidden; border-radius: 99px; background: #e3edf2; }
 .lock-track i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #59bfdf, #2f88ad); transition: width .5s ease; }

@@ -91,7 +91,7 @@
       }
       .score-copy small { color: #6d8497; font-size: .58rem; font-weight: 700; letter-spacing: .02em; }
       .score-dock.is-bumped .score-pill { animation: score-bump .55s cubic-bezier(.3, 1.5, .5, 1); }
-      .score-dock.is-bumped .score-copy b { color: #0f8f58; }
+      .score-dock.is-bumped .score-copy b { color: #1f8fb8; }
       @keyframes score-bump {
         0% { transform: scale(1); }
         35% { transform: scale(1.14) rotate(-2deg); }
@@ -128,7 +128,7 @@
       .score-row small { color: #8ba0b1; font-size: .64rem; }
       .score-total-row { background: #0f1e3f; color: #fff; margin-top: 3px; }
       .score-total-row em { color: #cfe6f2; }
-      .score-total-row b { color: #ffe9a8; }
+      .score-total-row b { color: #bfe9f7; }
       .score-hint { margin: 9px 0 0; color: #8ba0b1; font-size: .66rem; line-height: 1.7; }
 
       .score-toast {
@@ -142,11 +142,11 @@
         align-items: center;
         gap: 10px;
         padding: 10px 14px;
-        border: 1px solid #bfe3d2;
+        border: 1px solid #a9ddef;
         border-radius: 14px;
-        background: linear-gradient(180deg, #f2fff8 0%, #e4faf0 100%);
-        box-shadow: 0 20px 44px -24px rgb(9 80 50 / 45%);
-        color: #0d5b3c;
+        background: linear-gradient(180deg, #f4fdff 0%, #e2f5fc 100%);
+        box-shadow: 0 20px 44px -24px rgb(20 90 120 / 45%);
+        color: #14586f;
         transform: translateY(-130%);
         opacity: 0;
         transition: transform .32s cubic-bezier(.3, 1.2, .5, 1), opacity .28s ease;
@@ -155,8 +155,8 @@
       .score-toast.is-shown { transform: translateY(0); opacity: 1; }
       .score-toast-gem { font-size: 1.2rem; }
       .score-toast p { margin: 0; font-size: .82rem; font-weight: 700; line-height: 1.6; }
-      .score-toast b { font-variant-numeric: tabular-nums; color: #0a7a4c; }
-      .score-toast span { display: block; color: #3d7d63; font-size: .72rem; font-weight: 600; }
+      .score-toast b { font-variant-numeric: tabular-nums; color: #1f8fb8; }
+      .score-toast span { display: block; color: #4a7f96; font-size: .72rem; font-weight: 600; }
 
       @media (max-width: 760px) {
         .score-dock { top: calc(9px + env(safe-area-inset-top)); inset-inline-end: 9px; }
