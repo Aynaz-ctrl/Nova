@@ -225,8 +225,18 @@
     return '';
   }
 
+  let svgSeq = 0;
+  function uniqueId(prefix) {
+    svgSeq += 1;
+    return `${prefix}${svgSeq}`;
+  }
+
   function robotSvg(lookInput, extra = '') {
     const look = lookInput;
+    // هر تصویر شناسهٔ گرادیان خودش را دارد؛ وگرنه مرورگر همه را به اولین
+    // تعریف صفحه وصل می‌کند و رنگ پیش‌نمایش‌ها یکی می‌شود.
+    const bodyId = uniqueId('rb-body-');
+    const glowId = uniqueId('rb-glow-');
     const accs = look.accessories || {};
     const hatItem = CATALOG.byId[accs.hat];
     const eyesItem = CATALOG.byId[accs.eyes];
@@ -235,26 +245,26 @@
 
     return `<svg viewBox="0 0 200 258" role="img" aria-label="ربات نوا" ${extra}>
       <defs>
-        <linearGradient id="rb-body" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${bodyId}" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="${look.body}"/><stop offset="1" stop-color="${look.body2}"/>
         </linearGradient>
-        <radialGradient id="rb-glow" cx=".5" cy=".5" r=".5">
+        <radialGradient id="${glowId}" cx=".5" cy=".5" r=".5">
           <stop offset="0" stop-color="${look.glow}"/><stop offset="1" stop-color="${look.glow}" stop-opacity="0"/>
         </radialGradient>
       </defs>
       <ellipse cx="100" cy="248" rx="46" ry="7" fill="#0f1e3f" opacity=".12"/>
       <!-- پاها -->
-      <rect x="76" y="208" width="20" height="34" rx="9" fill="url(#rb-body)" stroke="${look.body2}" stroke-width="1"/>
-      <rect x="104" y="208" width="20" height="34" rx="9" fill="url(#rb-body)" stroke="${look.body2}" stroke-width="1"/>
+      <rect x="76" y="208" width="20" height="34" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
+      <rect x="104" y="208" width="20" height="34" rx="9" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
       <rect x="70" y="234" width="32" height="12" rx="6" fill="${look.accent}" opacity=".9"/>
       <rect x="98" y="234" width="32" height="12" rx="6" fill="${look.accent}" opacity=".9"/>
       <!-- بازوها -->
-      <rect x="40" y="150" width="20" height="52" rx="10" fill="url(#rb-body)" stroke="${look.body2}" stroke-width="1"/>
-      <rect x="140" y="150" width="20" height="52" rx="10" fill="url(#rb-body)" stroke="${look.body2}" stroke-width="1"/>
+      <rect x="40" y="150" width="20" height="52" rx="10" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
+      <rect x="140" y="150" width="20" height="52" rx="10" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1"/>
       <circle cx="50" cy="206" r="12" fill="${look.body}" stroke="${look.body2}" stroke-width="1.5"/>
       <circle cx="150" cy="206" r="12" fill="${look.body}" stroke="${look.body2}" stroke-width="1.5"/>
       <!-- بدن -->
-      <rect x="58" y="138" width="84" height="78" rx="30" fill="url(#rb-body)" stroke="${look.body2}" stroke-width="1.5"/>
+      <rect x="58" y="138" width="84" height="78" rx="30" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
       <circle cx="100" cy="182" r="12" fill="${look.accent}" opacity=".14"/>
       <text x="100" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="${look.accent}">N</text>
       ${clothingLayer(look.clothing, look)}
@@ -266,7 +276,7 @@
       <rect x="38" y="84" width="8" height="16" rx="4" fill="${look.glow}" opacity=".55"/>
       <rect x="154" y="84" width="8" height="16" rx="4" fill="${look.glow}" opacity=".55"/>
       <!-- سر و ویزور -->
-      <rect x="48" y="36" width="104" height="96" rx="40" fill="url(#rb-body)" stroke="${look.body2}" stroke-width="1.5"/>
+      <rect x="48" y="36" width="104" height="96" rx="40" fill="url(#${bodyId})" stroke="${look.body2}" stroke-width="1.5"/>
       <rect x="62" y="56" width="76" height="56" rx="24" fill="#111726"/>
       <ellipse cx="88" cy="82" rx="8" ry="9" fill="${look.glow}"/>
       <ellipse cx="112" cy="82" rx="8" ry="9" fill="${look.glow}"/>
@@ -290,7 +300,7 @@
     desk: `<svg viewBox="0 0 160 120"><rect x="14" y="30" width="132" height="14" rx="5" fill="#d9b48a"/><rect x="26" y="44" width="10" height="60" rx="3" fill="#b58e63"/><rect x="124" y="44" width="10" height="60" rx="3" fill="#b58e63"/><rect x="26" y="58" width="108" height="8" rx="3" fill="#c6a077"/><rect x="88" y="14" width="34" height="24" rx="4" fill="#2c6f8c"/><rect x="93" y="18" width="24" height="15" rx="2" fill="#bfe9f7"/><circle cx="132" cy="20" r="8" fill="#59bfdf" opacity=".9"/></svg>`,
     chair: `<svg viewBox="0 0 110 140"><rect x="24" y="16" width="60" height="52" rx="12" fill="#59bfdf"/><rect x="30" y="30" width="48" height="26" rx="7" fill="#8fd6ee"/><rect x="18" y="70" width="74" height="16" rx="8" fill="#3b7ea1"/><rect x="24" y="86" width="9" height="44" rx="4" fill="#b58e63"/><rect x="77" y="86" width="9" height="44" rx="4" fill="#b58e63"/></svg>`,
     bed: `<svg viewBox="0 0 200 120"><rect x="10" y="52" width="180" height="42" rx="12" fill="#e8eef7"/><rect x="10" y="74" width="180" height="20" rx="9" fill="#9fb3cd"/><rect x="16" y="58" width="66" height="24" rx="9" fill="#ffffff"/><rect x="10" y="32" width="16" height="74" rx="6" fill="#b58e63"/><rect x="88" y="54" width="100" height="24" rx="8" fill="#59bfdf"/><rect x="174" y="38" width="16" height="66" rx="6" fill="#b58e63"/><path d="M104 54h70v6" stroke="#ffffff" stroke-width="3" opacity=".7"/></svg>`,
-    lamp: `<svg viewBox="0 0 110 150"><path d="M46 16h20v96h-20z" fill="#c8a97e"/><ellipse cx="56" cy="142" rx="34" ry="7" fill="#c8a97e"/><path d="M20 34h72l-12 40h-48z" fill="#59bfdf"/><path d="M28 78h56l-4 8h-48z" fill="#8fd6ee"/><circle cx="56" cy="58" r="30" fill="url(#lampGlow)"/><defs><radialGradient id="lampGlow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs></svg>`,
+    lamp: `<svg viewBox="0 0 110 150"><path d="M46 16h20v96h-20z" fill="#c8a97e"/><ellipse cx="56" cy="142" rx="34" ry="7" fill="#c8a97e"/><path d="M20 34h72l-12 40h-48z" fill="#59bfdf"/><path d="M28 78h56l-4 8h-48z" fill="#8fd6ee"/><circle cx="56" cy="58" r="26" fill="#fff3c4" opacity=".55"/></svg>`,
     shelf: `<svg viewBox="0 0 130 160"><rect x="12" y="20" width="106" height="126" rx="10" fill="#d9b48a"/><rect x="20" y="28" width="90" height="34" rx="5" fill="#f6fbff"/><rect x="20" y="72" width="90" height="34" rx="5" fill="#f6fbff"/><rect x="20" y="116" width="90" height="26" rx="5" fill="#f6fbff"/><rect x="28" y="32" width="9" height="26" rx="2" fill="#2c6f8c"/><rect x="40" y="36" width="8" height="22" rx="2" fill="#59bfdf"/><rect x="50" y="34" width="10" height="24" rx="2" fill="#8fd6ee"/><rect x="74" y="78" width="28" height="22" rx="4" fill="#bfe9f7"/><circle cx="98" cy="128" r="12" fill="#8fd6ee"/><rect x="94" y="132" width="8" height="10" rx="2" fill="#59bfdf"/></svg>`,
     sofa: `<svg viewBox="0 0 190 120"><rect x="10" y="40" width="170" height="52" rx="16" fill="#3b7ea1"/><rect x="20" y="52" width="150" height="30" rx="10" fill="#59bfdf"/><rect x="10" y="84" width="170" height="16" rx="7" fill="#2c6f8c"/><rect x="22" y="26" width="146" height="22" rx="10" fill="#4b90b4"/><rect x="22" y="100" width="12" height="12" rx="4" fill="#b58e63"/><rect x="156" y="100" width="12" height="12" rx="4" fill="#b58e63"/><rect x="88" y="52" width="14" height="24" rx="5" fill="#e8f6fc"/></svg>`,
     beanbag: `<svg viewBox="0 0 150 110"><ellipse cx="75" cy="74" rx="66" ry="32" fill="#f0b6cd"/><ellipse cx="75" cy="62" rx="52" ry="27" fill="#fbd9e6"/><ellipse cx="75" cy="54" rx="28" ry="12" fill="#ffffff" opacity=".5"/></svg>`,
