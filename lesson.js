@@ -48,6 +48,7 @@ markDone.addEventListener('click', () => {
   const firstTime = !current[lessonId];
   current[lessonId] = true;
   aynStore.set('aynovaLessons', current);
+  window.aynScore?.refresh();
   window.aynovaSync?.save();
   showDoneState();
   if (!firstTime) return;

@@ -37,7 +37,8 @@ if (challenges[selectedId]) {
     const result = document.querySelector('#score-result');
     result.hidden = false;
     result.innerHTML = `<strong>امتیاز تو: ${score.toLocaleString('fa-IR')} از ۱۰</strong><p>ارزیابی آزمایشی ثبت شد. پاسخ دقیق‌تر و با جزئیات بیشتر، امتیاز بالاتری می‌گیرد.</p>`;
-    localStorage.setItem(`aynovaChallenge${selectedId}`, JSON.stringify({ answer, score }));
+    aynStore.set(`aynovaChallenge${selectedId}`, { answer, score });
+    window.aynScore?.refresh();
     window.aynovaSync?.save();
   });
 }

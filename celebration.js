@@ -144,6 +144,7 @@
 
   function close() {
     root.hidden = true;
+    document.body.classList.remove('score-muted');
     const callback = onClose;
     onClose = null;
     if (typeof callback === 'function') callback();
@@ -177,6 +178,7 @@
 
     onClose = afterClose;
     root.hidden = false;
+    document.body.classList.add('score-muted');
     card.scrollTop = 0;
     card.focus({ preventScroll: true });
   }

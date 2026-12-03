@@ -35,7 +35,7 @@ function renderProgress(data) {
   const totalLessons = chapters.reduce((total, chapter) => total + chapter.lessons, 0);
   const quizScore = Object.values(quizzes).reduce((total, quiz) => total + (quiz.score || 0), 0);
   const challengeScore = Object.values(challenges).reduce((total, challenge) => total + (challenge.score || 0), 0);
-  const totalScore = completedLessons * 10 + quizScore + challengeScore;
+  const totalScore = window.aynScore?.total?.() ?? (completedLessons * 10 + quizScore + challengeScore);
   const percentage = Math.round((completedLessons / totalLessons) * 100);
 
   document.querySelector('#student-name').textContent = name;
