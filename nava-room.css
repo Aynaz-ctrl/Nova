@@ -443,3 +443,95 @@ button { font: inherit; }
   .nava-look, .room-robot.is-waving .nava-look, .placed.is-new { animation: none; }
   .placed { transition: filter .2s ease; }
 }
+
+/* ==========================================================================
+   صحنهٔ رندرشده — اتاق واقعی با پرسپکتیو، نور پنجره و متریال
+   ========================================================================== */
+
+.room-stage[data-render="1"] .room-back { display: none; }
+
+.room-scene {
+  background-image: url("assets/nava-room-bg.png?v=1");
+  background-position: 50% 50%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* رنگرزی دیوار و کف روی رندر؛ روشنایی و بافت تصویر حفظ می‌شود */
+.room-stage[data-render="1"] .room-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 37.5% 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--wall-tint, #ffffff);
+  mix-blend-mode: color;
+  opacity: var(--wall-tint-a, 0);
+  transition: opacity .35s ease, background-color .35s ease;
+}
+.room-stage[data-render="1"] .room-scene::after {
+  content: "";
+  position: absolute;
+  inset: 62% 0 0 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--floor-tint, #ffffff);
+  mix-blend-mode: color;
+  opacity: var(--floor-tint-a, 0);
+  transition: opacity .35s ease, background-color .35s ease;
+}
+
+/* پردهٔ رنگی برای حالت‌های روز/غروب/شب/جنگل */
+.room-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--bg-tint, transparent); transition: background-color .5s ease; }
+
+.room-stage[data-bg="sunset"] { --bg-tint: rgb(255 150 74 / 20%); }
+.room-stage[data-bg="space"] { --bg-tint: rgb(8 17 38 / 62%); }
+.room-stage[data-bg="forest"] { --bg-tint: rgb(96 176 128 / 13%); }
+
+/* نوا روی کف می‌ایستد: قد و جای پا با پرسپکتیو کف هم‌خوان است */
+.room-robot {
+  top: 91%;
+  width: auto;
+  height: 46.9%;
+  animation: robot-enter .85s cubic-bezier(.16, 1.12, .28, 1) both;
+}
+
+/* سایهٔ تماس جهت‌دار: نور از پنجرهٔ سمت چپ می‌آید، سایه به راست می‌افتد */
+.room-robot::before {
+  left: 50%;
+  bottom: -1.6%;
+  width: 118%;
+  height: 9%;
+  background: radial-gradient(ellipse at center, rgb(28 34 46 / 40%), rgb(28 34 46 / 15%) 52%, transparent 72%);
+  filter: blur(5px);
+  transform: translateX(-50%) skewX(-26deg);
+}
+.room-robot::after {
+  left: 58%;
+  bottom: 0.4%;
+  width: 150%;
+  height: 11%;
+  background: radial-gradient(ellipse at center, rgb(120 170 220 / 20%), transparent 70%);
+  filter: blur(12px);
+  transform: translateX(-50%) skewX(-30deg);
+}
+
+/* سایهٔ وسایل هم با همان نور هم‌جهت است */
+.placed-shadow {
+  left: 54%;
+  bottom: -1.6%;
+  width: 96%;
+  height: 13%;
+  transform: translateX(-50%) skewX(-24deg);
+  background: radial-gradient(ellipse at center, rgb(26 32 44 / calc(.40 * var(--sh, 1))), rgb(26 32 44 / calc(.17 * var(--sh, 1))) 50%, transparent 72%);
+  filter: blur(4px);
+}
+
+/* لایه‌های نوری قدیمی روی رندر لازم نیستند */
+.room-stage[data-render="1"] .room-glow { display: none; }
+.room-stage[data-render="1"] .room-vignette { background: radial-gradient(122% 92% at 50% 46%, transparent 62%, rgb(10 16 30 / 18%) 100%); }
+
+@media (max-width: 760px) {
+  /* روی گوشی، برش افقی تصویر اتاق بزرگ‌تر دیده می‌شود؛ نوا کمی درشت‌تر می‌ایستد */
+  .room-robot { top: 93%; width: auto; height: 54%; }
+}

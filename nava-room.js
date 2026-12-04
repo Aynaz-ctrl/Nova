@@ -17,8 +17,8 @@
   const ACCESSORY_SLOTS = ['hat', 'eyes', 'ears', 'neck'];
 
   // ناحیهٔ مجاز هر وسیله در صحنه (درصد از عرض/ارتفاع صحنه).
-  const FLOOR_AREA = { xMin: 5, xMax: 95, yMin: 59, yMax: 96 };
-  const WALL_AREA = { xMin: 6, xMax: 94, yMin: 13, yMax: 61 };
+  const FLOOR_AREA = { xMin: 5, xMax: 95, yMin: 63, yMax: 97 };
+  const WALL_AREA = { xMin: 6, xMax: 94, yMin: 14, yMax: 60 };
   const SCALE_MIN = 0.65;
   const SCALE_MAX = 1.9;
 
@@ -48,7 +48,7 @@
       { id: 'furn-plant', x: 9, y: 88, s: 1, f: 0 }
     ],
     wall: 'wall-default',
-    floor: 'floor-default',
+    floor: 'floor-wood',
     bg: 'bg-day',
     spent: 0,
     seen: [],
@@ -558,6 +558,10 @@
     { id: 'floor-green', label: 'چمن', value: 'linear-gradient(178deg,#cbe7c5 0%,#b2d8ab 40%,#93bb8c 100%)', swatch: '#b5dbb5' }
   ];
 
+  // شدت ته‌رنگ روی صحنهٔ رندرشده؛ کف چوبیِ خود رندر تقریباً دست‌نخورده می‌ماند.
+  const WALL_TINT_ALPHA = { 'wall-default': 0.30, 'wall-cream': 0.26, 'wall-mint': 0.32, 'wall-lilac': 0.34, 'wall-navy': 0.58 };
+  const FLOOR_TINT_ALPHA = { 'floor-wood': 0.06, 'floor-default': 0.30, 'floor-marble': 0.58, 'floor-green': 0.46 };
+
   /* ---------------- رندر صحنه ---------------- */
 
   function entryOf(id) {
@@ -625,6 +629,11 @@
     const floorNode = stage.querySelector('.room-floor');
     if (wallNode) wallNode.style.backgroundImage = wall.value;
     if (floorNode) floorNode.style.backgroundImage = floor.value;
+    // روی صحنهٔ رندرشده، رنگ‌ها به‌جای بازرنگ‌کردن کل سطح، فقط ته‌رنگ می‌دهند
+    stage.style.setProperty('--wall-tint', wall.swatch || '#ffffff');
+    stage.style.setProperty('--wall-tint-a', String(WALL_TINT_ALPHA[wall.id] ?? 0.34));
+    stage.style.setProperty('--floor-tint', floor.swatch || '#ffffff');
+    stage.style.setProperty('--floor-tint-a', String(FLOOR_TINT_ALPHA[floor.id] ?? 0.30));
     stage.classList.toggle('is-dark-wall', state.wall === 'wall-navy' || state.bg === 'space');
 
     renderPlaced();
