@@ -535,3 +535,29 @@ button { font: inherit; }
   /* روی گوشی، برش افقی تصویر اتاق بزرگ‌تر دیده می‌شود؛ نوا کمی درشت‌تر می‌ایستد */
   .room-robot { top: 93%; width: auto; height: 54%; }
 }
+
+/* --- انتخاب وسیله: هالهٔ نور و کمی بالا آمدن، مثل انتخاب اجسام در بازی --- */
+.placed.is-selected { --pop: 1.02; }
+.placed.is-selected svg {
+  filter: drop-shadow(0 0 5px rgb(120 222 255 / 80%))
+          drop-shadow(0 0 14px rgb(120 222 255 / 42%))
+          drop-shadow(0 14px 18px rgb(10 26 46 / 26%));
+  animation: select-pulse 2.4s ease-in-out infinite;
+}
+.placed:hover:not(.is-selected) svg { filter: drop-shadow(0 12px 16px rgb(10 26 46 / 22%)); }
+@keyframes select-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .88; }
+}
+
+/* نوا کمی تاب می‌خورد تا ایستادنش خشک نباشد */
+.nava-look { animation: robot-breathe 6.2s ease-in-out infinite, robot-sway 9s ease-in-out infinite; }
+@keyframes robot-sway {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -.45deg; }
+  70% { rotate: .4deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placed.is-selected svg, .nava-look { animation: none; }
+}
