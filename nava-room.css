@@ -451,7 +451,7 @@ button { font: inherit; }
 .room-stage[data-render="1"] .room-back { display: none; }
 
 .room-scene {
-  background-image: url("assets/nava-room-bg.png?v=3");
+  background-image: url("assets/nava-room-bg.png?v=4");
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -502,7 +502,7 @@ button { font: inherit; }
   bottom: -1.6%;
   width: 118%;
   height: 9%;
-  background: radial-gradient(ellipse at center, rgb(28 34 46 / 40%), rgb(28 34 46 / 15%) 52%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgb(28 34 46 / 28%), rgb(28 34 46 / 10%) 52%, transparent 72%);
   filter: blur(5px);
   transform: translateX(-50%) skewX(-26deg);
 }
@@ -529,7 +529,7 @@ button { font: inherit; }
 
 /* لایه‌های نوری قدیمی روی رندر لازم نیستند */
 .room-stage[data-render="1"] .room-glow { display: none; }
-.room-stage[data-render="1"] .room-vignette { background: radial-gradient(122% 92% at 50% 46%, transparent 62%, rgb(10 16 30 / 18%) 100%); }
+.room-stage[data-render="1"] .room-vignette { background: radial-gradient(122% 92% at 50% 46%, transparent 72%, rgb(10 16 30 / 7%) 100%); }
 
 @media (max-width: 760px) {
   /* روی گوشی، برش افقی تصویر اتاق بزرگ‌تر دیده می‌شود؛ نوا کمی درشت‌تر می‌ایستد */
