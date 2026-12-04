@@ -381,7 +381,7 @@ button { font: inherit; }
   44% { transform: rotate(2.2deg) translateY(-.6%); }
   68% { transform: rotate(-1.4deg); }
 }
-.room-robot::before { width: 120%; height: 6.5%; bottom: -2.2%; background: radial-gradient(ellipse at center, rgb(10 26 46 / 52%), rgb(10 26 46 / 18%) 55%, transparent 74%); filter: blur(6px); }
+.room-robot::before { width: 120%; height: 6.5%; bottom: -2.2%; background: radial-gradient(ellipse at center, rgb(10 26 46 / 38%), rgb(10 26 46 / 12%) 55%, transparent 74%); filter: blur(6px); }
 .room-robot::after { width: 190%; height: 22%; bottom: -6%; background: radial-gradient(ellipse at center, rgb(122 205 255 / 26%), rgb(122 205 255 / 8%) 46%, transparent 72%); filter: blur(10px); }
 
 /* --- دیوار: نور نرم، بافت و عمق --- */
@@ -451,7 +451,7 @@ button { font: inherit; }
 .room-stage[data-render="1"] .room-back { display: none; }
 
 .room-scene {
-  background-image: url("assets/nava-room-bg.png?v=4");
+  background-image: url("assets/nava-room-bg.png?v=5");
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -529,7 +529,7 @@ button { font: inherit; }
 
 /* لایه‌های نوری قدیمی روی رندر لازم نیستند */
 .room-stage[data-render="1"] .room-glow { display: none; }
-.room-stage[data-render="1"] .room-vignette { background: radial-gradient(122% 92% at 50% 46%, transparent 72%, rgb(10 16 30 / 7%) 100%); }
+.room-stage[data-render="1"] .room-vignette { background: radial-gradient(128% 96% at 50% 46%, transparent 84%, rgb(10 16 30 / 3%) 100%); }
 
 @media (max-width: 760px) {
   /* روی گوشی، برش افقی تصویر اتاق بزرگ‌تر دیده می‌شود؛ نوا کمی درشت‌تر می‌ایستد */

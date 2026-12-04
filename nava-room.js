@@ -569,7 +569,7 @@
     if (item.cat === 'furniture' || item.cat === 'decor') {
       const sprite = SPRITE[item.look.style];
       if (sprite) {
-        return `<img class="placed-art" src="assets/room-items/${sprite}.png?v=3" alt="" draggable="false">`;
+        return `<img class="placed-art" src="assets/room-items/${sprite}.png?v=4" alt="" draggable="false">`;
       }
       const art = ART[item.look.style];
       return art ? `<svg viewBox="${art.vb}" aria-hidden="true">${art.svg(uniqueId('i'))}</svg>` : '';
