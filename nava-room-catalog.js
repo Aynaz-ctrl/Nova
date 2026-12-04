@@ -60,19 +60,26 @@
     // ---------- وسایل اتاق ----------
     { id: 'furn-rug', cat: 'furniture', name: 'فرش', hint: 'فرش گرد آبی', unlock: { type: 'free' }, look: { style: 'rug', place: 'floor-center' } },
     { id: 'furn-desk', cat: 'furniture', name: 'میز', hint: 'میز کار نوا', unlock: { type: 'free' }, look: { style: 'desk', place: 'floor-right' } },
-    { id: 'furn-chair', cat: 'furniture', name: 'صندلی', hint: 'صندلی راحت', unlock: { type: 'points', value: 40 }, look: { style: 'chair', place: 'floor-left' } },
+    { id: 'furn-chair', cat: 'furniture', name: 'صندلی', hint: 'صندلی راحت', unlock: { type: 'free' }, look: { style: 'chair', place: 'floor-left' } },
     { id: 'furn-bed', cat: 'furniture', name: 'تخت', hint: 'برای استراحت بعد از درس', unlock: { type: 'points', value: 120 }, look: { style: 'bed', place: 'floor-left' } },
     { id: 'furn-lamp', cat: 'furniture', name: 'چراغ', hint: 'نور ملایم اتاق', unlock: { type: 'free' }, look: { style: 'lamp', place: 'floor-right' } },
-    { id: 'furn-shelf', cat: 'furniture', name: 'قفسه', hint: 'قفسهٔ کتاب‌ها', unlock: { type: 'points', value: 90 }, look: { style: 'shelf', place: 'floor-left' } },
-    { id: 'furn-sofa', cat: 'furniture', name: 'مبل', hint: 'مبل کوچک راحت', unlock: { type: 'buy', price: 55 }, look: { style: 'sofa', place: 'floor-right' } },
+    { id: 'furn-shelf', cat: 'furniture', name: 'کتابخانه', hint: 'قفسهٔ کتاب‌ها', unlock: { type: 'free' }, look: { style: 'shelf', place: 'floor-left' } },
+    { id: 'furn-sofa', cat: 'furniture', name: 'مبل', hint: 'مبل راحت سه‌نفره', unlock: { type: 'free' }, look: { style: 'sofa', place: 'floor-right' } },
     { id: 'furn-plant', cat: 'furniture', name: 'گلدان', hint: 'یک گیاه سبز', unlock: { type: 'free' }, look: { style: 'plant', place: 'floor-left' } },
     { id: 'furn-beanbag', cat: 'furniture', name: 'پاف', hint: 'برای نشستن روی زمین', unlock: { type: 'buy', price: 35 }, look: { style: 'beanbag', place: 'floor-center' } },
+    { id: 'furn-laptop', cat: 'furniture', name: 'میز لپ‌تاپ', hint: 'لپ‌تاپ روی میز کوچک', unlock: { type: 'free' }, look: { style: 'laptop', place: 'floor-center' } },
+    { id: 'furn-wardrobe', cat: 'furniture', name: 'کمد لباس', hint: 'کمد چوبی دو در', unlock: { type: 'free' }, look: { style: 'wardrobe', place: 'floor-left' } },
+    { id: 'furn-plant-tall', cat: 'furniture', name: 'گلدان بلند', hint: 'برگ‌های پهن و بلند', unlock: { type: 'free' }, look: { style: 'plant-tall', place: 'floor-left' } },
+    { id: 'furn-plant-cactus', cat: 'furniture', name: 'کاکتوس', hint: 'گلدان کوچک کنار پنجره', unlock: { type: 'free' }, look: { style: 'plant-cactus', place: 'floor-left' } },
 
     // ---------- دکوراسیون ----------
-    { id: 'decor-painting', cat: 'decor', name: 'تابلو', hint: 'تابلوی انتزاعی آبی', unlock: { type: 'buy', price: 50 }, look: { style: 'painting', place: 'wall-center' } },
+    { id: 'decor-painting', cat: 'decor', name: 'تابلو', hint: 'تابلوی انتزاعی آبی', unlock: { type: 'free' }, look: { style: 'painting', place: 'wall-center' } },
     { id: 'decor-garland', cat: 'decor', name: 'پرچم‌های جشن', hint: 'آویز رنگی دیوار', unlock: { type: 'points', value: 60 }, look: { style: 'garland', place: 'wall-top' } },
     { id: 'decor-neon', cat: 'decor', name: 'نئون نوا', hint: 'نور نئون روی دیوار', unlock: { type: 'buy', price: 75 }, look: { style: 'neon', place: 'wall-center' } },
     { id: 'decor-poster', cat: 'decor', name: 'پوستر ستاره', hint: 'پوستر کهکشان', unlock: { type: 'level', value: 3 }, look: { style: 'poster', place: 'wall-center' } },
+    { id: 'decor-clock', cat: 'decor', name: 'ساعت دیواری', hint: 'ساعت چوبی روی دیوار', unlock: { type: 'free' }, look: { style: 'clock', place: 'wall-center' } },
+    { id: 'decor-vase', cat: 'decor', name: 'گلدان تزئینی', hint: 'گلدان سرامیکی با گل', unlock: { type: 'free' }, look: { style: 'vase', place: 'floor-center' } },
+    { id: 'decor-books', cat: 'decor', name: 'دستهٔ کتاب', hint: 'چند کتاب روی هم', unlock: { type: 'free' }, look: { style: 'books', place: 'floor-center' } },
 
     // ---------- پس‌زمینه‌ها ----------
     { id: 'bg-day', cat: 'background', name: 'روز روشن', hint: 'اتاق همیشگی', unlock: { type: 'free' }, look: { style: 'day' } },

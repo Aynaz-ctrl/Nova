@@ -451,7 +451,7 @@ button { font: inherit; }
 .room-stage[data-render="1"] .room-back { display: none; }
 
 .room-scene {
-  background-image: url("assets/nava-room-bg.png?v=1");
+  background-image: url("assets/nava-room-bg.png?v=3");
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -560,4 +560,14 @@ button { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .placed.is-selected svg, .nava-look { animation: none; }
+}
+
+/* وسایل رندرشده: تصویر آمادهٔ سه‌بعدی به‌جای SVG، با سایهٔ پخته‌شده در خود تصویر */
+.placed-art { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.placed.is-sprite .placed-shadow { display: none; }
+.placed.is-sprite:hover:not(.is-selected) .placed-art { filter: brightness(1.03); }
+.placed.is-sprite.is-selected .placed-art { filter: drop-shadow(0 0 6px rgb(120 222 255 / 65%)); animation: select-pulse 2.4s ease-in-out infinite; }
+.placed.is-sprite.is-dragging .placed-art { filter: brightness(1.05) drop-shadow(0 8px 10px rgb(10 26 46 / 22%)); }
+@media (prefers-reduced-motion: reduce) {
+  .placed.is-sprite.is-selected .placed-art { animation: none; }
 }

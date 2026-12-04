@@ -24,28 +24,47 @@
 
   // جای پیش‌فرض هر وسیله تا اتاق از اول خالی نباشد.
   const DEFAULT_SPOT = {
-    rug: { x: 50, y: 82, s: 1.2 },
-    desk: { x: 79, y: 88, s: 1 },
-    chair: { x: 22, y: 88, s: 1 },
+    rug: { x: 50, y: 93, s: 1.05 },
+    desk: { x: 82, y: 81, s: 1 },
+    laptop: { x: 33, y: 91, s: 1 },
+    chair: { x: 74, y: 87, s: 1 },
     bed: { x: 21, y: 86, s: 1 },
-    lamp: { x: 92, y: 73, s: 1 },
-    shelf: { x: 15, y: 72, s: 1 },
-    sofa: { x: 79, y: 84, s: 1 },
+    lamp: { x: 37, y: 78, s: 1 },
+    shelf: { x: 11, y: 81, s: 1 },
+    sofa: { x: 58, y: 80, s: 1 },
+    wardrobe: { x: 27, y: 79, s: 1 },
     beanbag: { x: 52, y: 93, s: 1 },
-    plant: { x: 9, y: 88, s: 1 },
-    painting: { x: 66, y: 47, s: 1 },
+    plant: { x: 7, y: 94, s: 1 },
+    'plant-tall': { x: 94, y: 88, s: 1 },
+    'plant-cactus': { x: 19, y: 92, s: 1 },
+    painting: { x: 44, y: 42, s: 1 },
     garland: { x: 50, y: 31, s: 1 },
     neon: { x: 33, y: 43, s: 1 },
-    poster: { x: 50, y: 39, s: 1 }
+    poster: { x: 50, y: 39, s: 1 },
+    clock: { x: 64, y: 34, s: 1 },
+    vase: { x: 66, y: 95, s: 1 },
+    books: { x: 46, y: 96, s: 1 }
   };
 
   const DEFAULT_STATE = {
     owned: [],
     equipped: { clothing: 'cloth-everyday', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
     placed: [
-      { id: 'furn-rug', x: 50, y: 82, s: 1.2, f: 0 },
-      { id: 'furn-desk', x: 79, y: 88, s: 1, f: 0 },
-      { id: 'furn-plant', x: 9, y: 88, s: 1, f: 0 }
+      { id: 'furn-rug', x: 50, y: 93, s: 1.05, f: 0 },
+      { id: 'furn-shelf', x: 11, y: 81, s: 1, f: 0 },
+      { id: 'furn-wardrobe', x: 27, y: 79, s: 1, f: 0 },
+      { id: 'furn-sofa', x: 58, y: 80, s: 1, f: 0 },
+      { id: 'furn-desk', x: 82, y: 81, s: 1, f: 0 },
+      { id: 'furn-chair', x: 74, y: 87, s: 1, f: 0 },
+      { id: 'furn-lamp', x: 37, y: 78, s: 1, f: 0 },
+      { id: 'furn-laptop', x: 33, y: 91, s: 1, f: 0 },
+      { id: 'furn-plant', x: 7, y: 94, s: 1, f: 0 },
+      { id: 'furn-plant-tall', x: 94, y: 88, s: 1, f: 0 },
+      { id: 'furn-plant-cactus', x: 19, y: 92, s: 1, f: 0 },
+      { id: 'decor-vase', x: 66, y: 95, s: 1, f: 0 },
+      { id: 'decor-books', x: 46, y: 96, s: 1, f: 0 },
+      { id: 'decor-painting', x: 44, y: 42, s: 1, f: 0 },
+      { id: 'decor-clock', x: 64, y: 34, s: 1, f: 0 }
     ],
     wall: 'wall-default',
     floor: 'floor-wood',
@@ -283,6 +302,22 @@
     </linearGradient>`;
 
   // هر طرح: viewBox، عرض پایه (درصد از عرض صحنه) و بدنهٔ SVG.
+  // وسایلی که با رندر سه‌بعدی ساخته شده‌اند به‌جای SVG تصویر خودشان را دارند.
+  const SPRITE = {
+    rug: 'rug', desk: 'desk', laptop: 'laptop', chair: 'chair', shelf: 'shelf',
+    sofa: 'sofa', bed: 'bed', wardrobe: 'wardrobe', lamp: 'lamp', plant: 'plant',
+    'plant-tall': 'plant-tall', 'plant-cactus': 'plant-cactus', beanbag: 'beanbag',
+    painting: 'painting', poster: 'poster', clock: 'clock', vase: 'vase', books: 'books'
+  };
+
+  // عرض پایه بر حسب متر: ۱ متر در میانهٔ کف حدود ۱۴٪ عرض صحنه است.
+  const SPRITE_WIDTH = {
+    rug: 23, desk: 18.5, laptop: 9.2, chair: 7, shelf: 13.4, sofa: 22.7,
+    bed: 16.8, wardrobe: 16.8, lamp: 5.9, plant: 7.3, 'plant-tall': 8.7,
+    'plant-cactus': 4.8, beanbag: 12, painting: 13.2, poster: 10.4,
+    clock: 5.3, vase: 4.8, books: 5
+  };
+
   const ART = {
     rug: {
       vb: '0 0 340 170', w: 34,
@@ -532,6 +567,10 @@
       return robotSvg(resolveLook({ color: item.id }), 'aria-hidden="true"');
     }
     if (item.cat === 'furniture' || item.cat === 'decor') {
+      const sprite = SPRITE[item.look.style];
+      if (sprite) {
+        return `<img class="placed-art" src="assets/room-items/${sprite}.png?v=2" alt="" draggable="false">`;
+      }
       const art = ART[item.look.style];
       return art ? `<svg viewBox="${art.vb}" aria-hidden="true">${art.svg(uniqueId('i'))}</svg>` : '';
     }
@@ -559,7 +598,7 @@
   ];
 
   // شدت ته‌رنگ روی صحنهٔ رندرشده؛ کف چوبیِ خود رندر تقریباً دست‌نخورده می‌ماند.
-  const WALL_TINT_ALPHA = { 'wall-default': 0.30, 'wall-cream': 0.26, 'wall-mint': 0.32, 'wall-lilac': 0.34, 'wall-navy': 0.58 };
+  const WALL_TINT_ALPHA = { 'wall-default': 0.24, 'wall-cream': 0.20, 'wall-mint': 0.26, 'wall-lilac': 0.28, 'wall-navy': 0.52 };
   const FLOOR_TINT_ALPHA = { 'floor-wood': 0.06, 'floor-default': 0.30, 'floor-marble': 0.58, 'floor-green': 0.46 };
 
   /* ---------------- رندر صحنه ---------------- */
@@ -574,6 +613,8 @@
   }
 
   function widthOf(entry, item) {
+    const sprite = SPRITE[item.look.style];
+    if (sprite) return (SPRITE_WIDTH[item.look.style] || 12) * entry.s * depthFactor(entry, item);
     const art = ART[item.look.style];
     return (art ? art.w : 12) * entry.s * depthFactor(entry, item);
   }
@@ -596,7 +637,7 @@
     node.style.setProperty('--sh', (wall ? 0.55 : clamp(0.4 + 0.7 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.4, 1.05)).toFixed(2));
     node.style.setProperty('--depth', clamp(depth - 0.7, 0, 0.7).toFixed(2));
     node.style.setProperty('--flip', entry.f ? '-1' : '1');
-    node.style.zIndex = String(wall ? 40 + Math.round(entry.y) : 120 + Math.round((entry.y - 56) * 3));
+    node.style.zIndex = String(item.look.style === 'rug' ? 3 : wall ? 40 + Math.round(entry.y) : 120 + Math.round((entry.y - 56) * 3));
   }
 
   // بعد از تغییر اندازهٔ صفحه، درصدها دوباره به پیکسل تبدیل می‌شوند.
@@ -655,6 +696,7 @@
       node.setAttribute('tabindex', '0');
       node.setAttribute('aria-label', `${item.name} — بکش تا جابه‌جا شود`);
       node.innerHTML = `${itemArt(item)}<span class="placed-shadow" aria-hidden="true"></span><span class="placed-handle" aria-hidden="true">⠿</span>`;
+      if (SPRITE[item.look.style]) node.classList.add('is-sprite');
       applyEntryStyles(node, entry, item);
       if (entry.id === selectedId) node.classList.add('is-selected');
       node.addEventListener('pointerdown', (event) => startDrag(event, entry, node));
