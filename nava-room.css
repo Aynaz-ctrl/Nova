@@ -30,7 +30,7 @@ button { font: inherit; }
 
 /* ---------- صحنهٔ اتاق ---------- */
 .room-card { margin-top: 24px; overflow: hidden; border: 1px solid #dbe7ee; border-radius: 28px; background: #fff; box-shadow: 0 26px 60px -42px rgb(15 30 63 / 70%), 0 2px 4px rgb(15 30 63 / 4%); }
-.room-stage { position: relative; aspect-ratio: 16 / 10; min-height: 360px; overflow: hidden; background: #0b1526; isolation: isolate; }
+.room-stage { position: relative; aspect-ratio: 16 / 10; min-height: 360px; overflow: hidden; background: #f6f1e6; isolation: isolate; }
 .room-scene { position: absolute; inset: 0; }
 
 /* دیوار پشت */
@@ -451,7 +451,7 @@ button { font: inherit; }
 .room-stage[data-render="1"] .room-back { display: none; }
 
 .room-scene {
-  background-image: url("assets/nava-room-bg.png?v=5");
+  background-image: url("assets/nava-room-bg.png?v=6"), linear-gradient(180deg, #fffdf8 0%, #f7f1e4 58%, #f1e6d2 100%);
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -484,9 +484,9 @@ button { font: inherit; }
 /* پردهٔ رنگی برای حالت‌های روز/غروب/شب/جنگل */
 .room-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--bg-tint, transparent); transition: background-color .5s ease; }
 
-.room-stage[data-bg="sunset"] { --bg-tint: rgb(255 150 74 / 20%); }
-.room-stage[data-bg="space"] { --bg-tint: rgb(8 17 38 / 62%); }
-.room-stage[data-bg="forest"] { --bg-tint: rgb(96 176 128 / 13%); }
+.room-stage[data-bg="sunset"] { --bg-tint: rgb(255 150 74 / 10%); }
+.room-stage[data-bg="space"] { --bg-tint: rgb(8 17 38 / 16%); }
+.room-stage[data-bg="forest"] { --bg-tint: rgb(96 176 128 / 7%); }
 
 /* نوا روی کف می‌ایستد: قد و جای پا با پرسپکتیو کف هم‌خوان است */
 .room-robot {
@@ -529,7 +529,8 @@ button { font: inherit; }
 
 /* لایه‌های نوری قدیمی روی رندر لازم نیستند */
 .room-stage[data-render="1"] .room-glow { display: none; }
-.room-stage[data-render="1"] .room-vignette { background: radial-gradient(128% 96% at 50% 46%, transparent 84%, rgb(10 16 30 / 3%) 100%); }
+.room-stage[data-render="1"] .room-vignette { display: none; }
+.room-stage[data-render="1"]::after { display: none; }
 
 @media (max-width: 760px) {
   /* روی گوشی، برش افقی تصویر اتاق بزرگ‌تر دیده می‌شود؛ نوا کمی درشت‌تر می‌ایستد */
