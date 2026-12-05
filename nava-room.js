@@ -27,6 +27,8 @@
   const CORNER_BAND = 15.5;
   const CORNER_GROW = 0.30;
   const CORNER_SQUASH = 0.78;
+  // شیب خط کفِ دیوار کناری؛ لبه‌های افقی وسیله هم موازی همان خط می‌شوند.
+  const CORNER_SKEW = 0.24;
 
   // جای پیش‌فرض هر وسیله تا اتاق از اول خالی نباشد.
   const DEFAULT_SPOT = {
@@ -649,12 +651,18 @@
     node.style.setProperty('--sh', (wall ? 0.55 : clamp(0.4 + 0.7 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.4, 1.05)).toFixed(2));
     node.style.setProperty('--depth', clamp(depth - 0.7, 0, 0.7).toFixed(2));
     node.style.setProperty('--flip', entry.f ? '-1' : '1');
-    const corner = wall ? cornerShare(entry.x) : 0;
-    const grow = 1 + CORNER_GROW * corner;
+    // گوشه برای همهٔ وسایل حساب می‌شود، نه فقط وسایل دیواری؛ وسیله‌ای که روی
+    // زمین هم به گوشه برده شود باید با همان سطح مایل بنشیند.
+    const corner = cornerShare(entry.x);
+    const grow = wall ? 1 + CORNER_GROW * corner : 1;
     // دیوار کناری یک صفحهٔ مایل است: عرض با cos شیب کوتاه می‌شود، ارتفاع نه.
-    const squash = 1 - (1 - CORNER_SQUASH) * clamp(corner / 0.18, 0, 1);
+    const squashTarget = wall ? CORNER_SQUASH : CORNER_SQUASH + 0.08;
+    const squash = 1 - (1 - squashTarget) * clamp(corner / 0.18, 0, 1);
+    // لبهٔ افقی وسیله موازی خط کف دیوار کناری می‌شود تا کجِ دیوار دیده شود.
+    const skew = (entry.x < 50 ? -1 : 1) * Math.atan(CORNER_SKEW * corner) * (180 / Math.PI);
     node.style.setProperty('--cy', grow.toFixed(3));
     node.style.setProperty('--cx', (grow * squash).toFixed(3));
+    node.style.setProperty('--skew', `${skew.toFixed(2)}deg`);
     node.style.zIndex = String(item.look.style === 'rug' ? 3 : wall ? 40 + Math.round(entry.y) : 120 + Math.round((entry.y - 56) * 3));
   }
 
