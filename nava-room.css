@@ -451,7 +451,7 @@ button { font: inherit; }
 .room-stage[data-render="1"] .room-back { display: none; }
 
 .room-scene {
-  background-image: url("assets/nava-room-bg.png?v=6"), linear-gradient(180deg, #fffdf8 0%, #f7f1e4 58%, #f1e6d2 100%);
+  background-image: url("assets/nava-room-bg.png?v=7"), linear-gradient(180deg, #fffdf8 0%, #f7f1e4 58%, #f1e6d2 100%);
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
