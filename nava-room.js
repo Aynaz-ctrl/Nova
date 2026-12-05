@@ -18,9 +18,15 @@
 
   // ناحیهٔ مجاز هر وسیله در صحنه (درصد از عرض/ارتفاع صحنه).
   const FLOOR_AREA = { xMin: 5, xMax: 95, yMin: 63, yMax: 97 };
-  const WALL_AREA = { xMin: 6, xMax: 94, yMin: 14, yMax: 60 };
+  const WALL_AREA = { xMin: 2, xMax: 98, yMin: 14, yMax: 60 };
   const SCALE_MIN = 0.65;
   const SCALE_MAX = 1.9;
+
+  // دو سر دیوار در تصویر اتاق متمایل است؛ هرچه وسیله به گوشه نزدیک‌تر باشد،
+  // با همان پرسپکتیو بلندتر و کمی باریک‌تر دیده می‌شود.
+  const CORNER_BAND = 15.5;
+  const CORNER_GROW = 0.30;
+  const CORNER_SQUASH = 0.78;
 
   // جای پیش‌فرض هر وسیله تا اتاق از اول خالی نباشد.
   const DEFAULT_SPOT = {
@@ -612,6 +618,12 @@
     return clamp(0.74 + 0.55 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.72, 1.32);
   }
 
+  // ۰ در میانهٔ دیوار، ۱ در لبهٔ کادر که دیوار بیشترین شیب را دارد.
+  function cornerShare(x) {
+    const d = x <= 50 ? CORNER_BAND - x : x - (100 - CORNER_BAND);
+    return clamp(d / CORNER_BAND, 0, 1);
+  }
+
   function widthOf(entry, item) {
     const sprite = SPRITE[item.look.style];
     if (sprite) return (SPRITE_WIDTH[item.look.style] || 12) * entry.s * depthFactor(entry, item);
@@ -637,6 +649,12 @@
     node.style.setProperty('--sh', (wall ? 0.55 : clamp(0.4 + 0.7 * ((entry.y - FLOOR_AREA.yMin) / (FLOOR_AREA.yMax - FLOOR_AREA.yMin)), 0.4, 1.05)).toFixed(2));
     node.style.setProperty('--depth', clamp(depth - 0.7, 0, 0.7).toFixed(2));
     node.style.setProperty('--flip', entry.f ? '-1' : '1');
+    const corner = wall ? cornerShare(entry.x) : 0;
+    const grow = 1 + CORNER_GROW * corner;
+    // دیوار کناری یک صفحهٔ مایل است: عرض با cos شیب کوتاه می‌شود، ارتفاع نه.
+    const squash = 1 - (1 - CORNER_SQUASH) * clamp(corner / 0.18, 0, 1);
+    node.style.setProperty('--cy', grow.toFixed(3));
+    node.style.setProperty('--cx', (grow * squash).toFixed(3));
     node.style.zIndex = String(item.look.style === 'rug' ? 3 : wall ? 40 + Math.round(entry.y) : 120 + Math.round((entry.y - 56) * 3));
   }
 
