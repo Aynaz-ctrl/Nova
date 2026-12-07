@@ -6,7 +6,7 @@ const navaStates = [
     fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
     label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای'
   },
-  { type: 'image', src: 'assets/nava-standing.png?v=6' },
+  { type: 'image', src: 'assets/nava-standing.png?v=7' },
   { key: 'desk', type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
   { key: 'painting', type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
   { key: 'garden', type: 'video', src: 'assets/nava-watering-flower.mp4?v=1', label: 'ربات نوا در حال آب دادن به گل‌ها', theme: 'garden' },
