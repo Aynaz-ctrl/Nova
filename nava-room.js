@@ -22,6 +22,18 @@
   const SCALE_MIN = 0.65;
   const SCALE_MAX = 1.9;
 
+  // رنگ لباس: هر لباس با همین پالت رنگ‌پذیر است. خالی یعنی رنگ اصلی خود لباس.
+  const CLOTH_COLORS = [
+    { id: '', label: 'رنگ اصلی', swatch: 'conic-gradient(#4aa8e0,#46bd8c,#d9a441,#ef7fa8,#8f6ce0,#4aa8e0)' },
+    { id: 'sky', label: 'آبی', swatch: '#4aa8e0' },
+    { id: 'mint', label: 'نعنایی', swatch: '#46bd8c' },
+    { id: 'violet', label: 'بنفش', swatch: '#8f6ce0' },
+    { id: 'rose', label: 'صورتی', swatch: '#ef7fa8' },
+    { id: 'sunset', label: 'نارنجی', swatch: '#f2913d' },
+    { id: 'navy', label: 'سرمه‌ای', swatch: '#33507e' },
+    { id: 'gold', label: 'طلایی', swatch: '#d9a441' }
+  ];
+
   // دو سر دیوار در تصویر اتاق متمایل است؛ هرچه وسیله به گوشه نزدیک‌تر باشد،
   // با همان پرسپکتیو بلندتر و کمی باریک‌تر دیده می‌شود.
   const CORNER_BAND = 15.5;
@@ -56,7 +68,7 @@
 
   const DEFAULT_STATE = {
     owned: [],
-    equipped: { clothing: 'cloth-everyday', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
+    equipped: { clothing: 'cloth-everyday', clothColor: '', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
     placed: [
       { id: 'furn-rug', x: 50, y: 93, s: 1.05, f: 0 },
       { id: 'furn-shelf', x: 11, y: 81, s: 1, f: 0 },
@@ -143,6 +155,7 @@
     }
     if (saved.equipped && typeof saved.equipped === 'object') {
       base.equipped.clothing = CATALOG.byId[saved.equipped.clothing]?.look?.style ? saved.equipped.clothing : base.equipped.clothing;
+      base.equipped.clothColor = CLOTH_COLORS.some((entry) => entry.id === saved.equipped.clothColor) ? saved.equipped.clothColor : '';
       base.equipped.color = CATALOG.byId[saved.equipped.color]?.look?.slot === 'body' ? saved.equipped.color : base.equipped.color;
       base.equipped.detail = CATALOG.byId[saved.equipped.detail]?.look?.slot === 'detail' ? saved.equipped.detail : '';
       const accessories = saved.equipped.accessories || {};
@@ -241,6 +254,7 @@
     const look = { body: base.body, body2: base.body2, accent: base.accent, glow: base.glow };
     if (detailItem?.look?.slot === 'detail') look.accent = detailItem.look.accent;
     look.clothing = CATALOG.byId[overridesLook?.clothing || state.equipped.clothing]?.look?.style || 'tee';
+    look.clothColor = overridesLook?.clothColor ?? state.equipped.clothColor;
     look.colorId = colorItem?.look?.slot === 'body' ? colorItem.id : 'color-classic';
     look.accessories = { ...state.equipped.accessories, ...(overridesLook?.accessories || {}) };
     return look;
@@ -248,7 +262,7 @@
 
   /* ---------------- ظاهر ربات: رندر پریمیوم + لایه‌های لباس و اکسسوری ---------------- */
 
-  const LOOK_BASE = 'assets/nava-standing.png?v=8';
+  const LOOK_BASE = 'assets/nava-standing.png?v=9';
   const CLOTH_ART = {
     tee: 'assets/nava-look/look-cloth-tee.png?v=3',
     sport: 'assets/nava-look/look-cloth-sport.png?v=3',
@@ -257,6 +271,14 @@
     fantasy: 'assets/nava-look/look-cloth-fantasy.png?v=3',
     festive: 'assets/nava-look/look-cloth-festive.png?v=3'
   };
+  // نسخهٔ رنگ‌شدهٔ هر لباس؛ فقط برای رنگ‌های پالت ساخته شده است.
+  const CLOTH_TINTED = ['sky', 'mint', 'violet', 'rose', 'sunset', 'navy', 'gold'];
+  function clothSrc(style, colorId) {
+    if (colorId && CLOTH_TINTED.includes(colorId)) {
+      return `assets/nava-look/cloth-${style}-${colorId}.webp?v=1`;
+    }
+    return CLOTH_ART[style] || CLOTH_ART.tee;
+  }
   const ACC_ART = {
     cap: 'assets/nava-look/look-acc-cap.png?v=3',
     crown: 'assets/nava-look/look-acc-crown.png?v=3',
@@ -289,7 +311,7 @@
       const item = CATALOG.byId[accs[slot]];
       return item ? ACC_ART[item.look.style] : '';
     };
-    const cloth = CLOTH_ART[look.clothing] || CLOTH_ART.tee;
+    const cloth = clothSrc(look.clothing, look.clothColor);
     const tint = BODY_TINT[look.colorId] || BODY_TINT['color-classic'];
     const layers = [
       `<img class="nava-layer body" src="${LOOK_BASE}" alt="" draggable="false" decoding="async">`,
@@ -1064,9 +1086,46 @@
       body.append(renderPaintPanel());
     } else {
       const items = CATALOG.items.filter((item) => item.cat === sheetTab);
+      if (sheetMode === 'look' && sheetTab === 'clothing') body.append(renderClothColorPanel());
       body.append(renderItemGrid(items, sheetMode === 'shop' ? 'shop' : 'equip'));
     }
     renderSheetNote();
+  }
+
+  // پالت رنگ لباس؛ روی هر لباسی که پوشیده شده اعمال می‌شود.
+  function renderClothColorPanel() {
+    const wrap = document.createElement('div');
+    wrap.className = 'cloth-colors';
+
+    const title = document.createElement('b');
+    title.textContent = 'رنگ لباس';
+    wrap.append(title);
+
+    const row = document.createElement('div');
+    row.className = 'swatch-row';
+    CLOTH_COLORS.forEach((entry) => {
+      const active = (state.equipped.clothColor || '') === entry.id;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `swatch${active ? ' active' : ''}`;
+      button.style.background = entry.swatch;
+      button.title = entry.label;
+      button.setAttribute('aria-label', `رنگ لباس ${entry.label}`);
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => setClothColor(entry));
+      row.append(button);
+    });
+    wrap.append(row);
+    return wrap;
+  }
+
+  function setClothColor(entry) {
+    if ((state.equipped.clothColor || '') === entry.id) return;
+    state.equipped.clothColor = entry.id;
+    saveState();
+    renderRoom();
+    renderSheet();
+    showToast(entry.id ? `رنگ لباس ${entry.label} شد.` : 'لباس به رنگ اصلی خودش برگشت.');
   }
 
   function renderSheetNote() {

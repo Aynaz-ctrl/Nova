@@ -345,6 +345,8 @@ button { font: inherit; }
 .score-dock { display: none !important; }
 
 .paint-panel { display: grid; gap: 10px; }
+.cloth-colors { display: grid; gap: 9px; margin-bottom: 14px; padding: 12px; border-radius: 14px; background: #f2f9fd; box-shadow: inset 0 0 0 1px #dfeef7; }
+.cloth-colors b { color: #173a55; font-size: .82rem; }
 .paint-panel b { color: #173a55; font-size: .82rem; }
 .swatch-row { display: flex; flex-wrap: wrap; gap: 9px; }
 .swatch { width: 42px; height: 42px; padding: 0; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 1px #dce9f1, 0 6px 14px -10px rgb(15 30 63 / 60%); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
