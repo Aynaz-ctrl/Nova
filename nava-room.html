@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="nava-room.css?v=18" />
+    <link rel="stylesheet" href="nava-room.css?v=19" />
     <link rel="stylesheet" href="mobile-nav.css?v=3" />
     <link rel="stylesheet" href="mobile-layout.css?v=2" />
     <script src="api.js?v=1" defer></script>
@@ -17,7 +17,7 @@
     <script src="session.js?v=3" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
     <script src="nava-room-catalog.js?v=3" defer></script>
-    <script src="nava-room.js?v=20" defer></script>
+    <script src="nava-room.js?v=21" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -75,7 +75,6 @@
             <div class="room-items" id="room-items"></div>
 
             <div class="room-glow" aria-hidden="true"></div>
-            <div class="room-robot-legs" id="room-robot-legs" aria-hidden="true"></div>
             <div class="room-robot" id="room-robot" role="img" tabindex="0" aria-label="ربات نوا؛ ضربه بزن تا سلام کند"></div>
             <div class="room-vignette" aria-hidden="true"></div>
           </div>
@@ -83,12 +82,7 @@
           <div class="robot-caption">
             <b id="robot-outfit">لباس روزمره</b>
             <span id="robot-accessories">بدون اکسسوری</span>
-            <span id="robot-activity" hidden></span>
           </div>
-
-          <button class="roam-toggle" id="roam-toggle" type="button" aria-pressed="true">
-            <span aria-hidden="true">⏸</span> حرکت نوا
-          </button>
 
           <div class="place-toolbar" id="place-toolbar" hidden>
             <b id="place-name">وسیله</b>

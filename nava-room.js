@@ -702,7 +702,6 @@
         if (entry && item) applyEntryStyles(node, entry, item);
       });
       positionToolbar();
-      resyncPose();
     }, 120);
   }
 
@@ -729,7 +728,6 @@
     renderPlaced();
     renderRobot();
     renderHeader();
-    resyncPose();
   }
 
   function renderPlaced() {
@@ -764,9 +762,6 @@
   function renderRobot() {
     const robot = $('#room-robot');
     if (robot) robot.innerHTML = robotSvg(resolveLook());
-    // نیم‌تنه و پاها جدا رندر می‌شوند تا در حالت نشسته پاها پشت مبل بمانند.
-    const legs = $('#room-robot-legs');
-    if (legs) legs.innerHTML = robotSvg(resolveLook());
 
     const outfit = CATALOG.byId[state.equipped.clothing];
     const accessories = ACCESSORY_SLOTS
@@ -917,7 +912,6 @@
     drag = null;
     saveState();
     positionToolbar();
-    resyncPose();
   }
 
   function placeItem(item, options = {}) {
@@ -964,7 +958,6 @@
     saveState();
     renderPlaced();
     renderSheet();
-    resyncPose();
     showToast(`${item.name} از اتاق برداشته شد.`);
   }
 
@@ -989,7 +982,6 @@
     if (node) applyEntryStyles(node, entry, item);
     saveState();
     positionToolbar();
-    resyncPose();
   }
 
   /* ---------------- آیتم‌های تازه ---------------- */
@@ -1635,288 +1627,6 @@
     renderFresh();
   }
 
-  /* ---------------- نوا در اتاق زندگی می‌کند ----------------
-     نوا بین وسایل راه می‌رود و همان‌جا کار خودش را می‌کند: روی مبل
-     می‌نشیند، پشت میز کار می‌کند، روی صندلی کتاب می‌خواند و کنار
-     گلدان به گل‌ها آب می‌دهد. هندسهٔ هر ایستگاه از جای همان وسیله
-     درمی‌آید، پس با جابه‌جا کردن وسایل، نوا هم جای تازه‌اش را پیدا می‌کند. */
-
-  const NAVA_HEIGHT = 46.9;   // قد نوا، درصد از ارتفاع صحنه
-  const NAVA_HIP = 0.58;      // خط لگن در تصویر نوا
-  const NAVA_CUT = 0.66;      // برش بین نیم‌تنه و پاها (پایین‌تر از دست‌ها)
-  const NAVA_STAND = 91;      // خط ایستادن پیش‌فرض روی کف
-  // نسبت ارتفاع به عرض تصویر هر وسیله (برای پیدا کردن سطح نشستن)
-  const FURN_ASPECT = {
-    sofa: 158 / 264, chair: 253 / 135, desk: 162 / 268,
-    plant: 147 / 79, 'plant-tall': 164 / 81, 'plant-cactus': 226 / 102
-  };
-
-  const PROP_ART = {
-    book: `<svg class="prop-book" viewBox="0 0 120 78" aria-hidden="true">
-        <defs>
-          <linearGradient id="bkPage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e7dfca"/></linearGradient>
-        </defs>
-        <path d="M60 16C47 5 27 2 9 7v52c18-5 38-2 51 8z" fill="url(#bkPage)" stroke="#c9bda3" stroke-width="1.5"/>
-        <path d="M60 16c13-11 33-14 51-9v52c-18-5-38-2-51 8z" fill="url(#bkPage)" stroke="#c9bda3" stroke-width="1.5"/>
-        <path class="prop-page" d="M60 16c13-11 33-14 51-9v52c-18-5-38-2-51 8z" fill="#ffffff"/>
-        <path d="M60 16v51" stroke="#b9ad93" stroke-width="2.6"/>
-        <g stroke="#a7c9dd" stroke-width="2.2" stroke-linecap="round" opacity=".9">
-          <path d="M20 25c9-2 18 0 26 4M20 36c9-2 18 0 26 4M20 47c9-2 18 0 26 4"/>
-          <path d="M100 25c-9-2-18 0-26 4M100 36c-9-2-18 0-26 4"/>
-        </g>
-      </svg>`,
-    mug: `<svg class="prop-mug" viewBox="0 0 60 64" aria-hidden="true">
-        <ellipse cx="26" cy="57" rx="18" ry="4" fill="#0f1e3f" opacity=".14"/>
-        <path d="M10 16h30v24a11 11 0 0 1-11 11H21a11 11 0 0 1-11-11z" fill="#f8fcff" stroke="#cfe0ec" stroke-width="2"/>
-        <path d="M40 22h5a8 8 0 0 1 0 16h-5" fill="none" stroke="#cfe0ec" stroke-width="3.2"/>
-        <ellipse cx="25" cy="16" rx="15" ry="4.6" fill="#e7c9a0"/>
-        <ellipse cx="25" cy="15.4" rx="12" ry="3.2" fill="#a9743f"/>
-        <g class="prop-steam" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none">
-          <path d="M18 10c-3-4 3-6 0-10"/><path d="M25 9c-3-4 3-6 0-10"/><path d="M32 10c-3-4 3-6 0-10"/>
-        </g>
-      </svg>`,
-    can: `<svg class="prop-can" viewBox="0 0 110 96" aria-hidden="true">
-        <path d="M34 26h32a10 10 0 0 1 10 10v30a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12V36a10 10 0 0 1 10-10z" fill="#7fd1e9" stroke="#3d8faf" stroke-width="2"/>
-        <path d="M34 26h32v7H34z" fill="#ffffff" opacity=".4"/>
-        <path d="M34 34 10 17 6 24l26 17z" fill="#7fd1e9" stroke="#3d8faf" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M76 38c12 2 16 12 13 24" fill="none" stroke="#3d8faf" stroke-width="6" stroke-linecap="round"/>
-        <path d="M52 47h12M52 57h12" stroke="#ffffff" stroke-width="2" opacity=".45"/>
-      </svg>
-      <span class="prop-drops" aria-hidden="true"><i></i><i></i><i></i></span>`
-  };
-
-  let pose = { key: '', kind: 'idle', x: 50, y: NAVA_STAND, label: '' };
-  let roamTimer = 0;
-  let roamOn = true;
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  function furnZ(entry) {
-    return 120 + Math.round((entry.y - 56) * 3);
-  }
-
-  // ارتفاع واقعی نوا در صحنه (روی گوشی بلندتر است)، درصد از ارتفاع صحنه.
-  function navaHeightPct() {
-    const robot = $('#room-robot');
-    const stage = $('#room-stage');
-    if (!robot || !stage || typeof robot.getBoundingClientRect !== 'function') return NAVA_HEIGHT;
-    const box = robot.getBoundingClientRect();
-    const rect = stage.getBoundingClientRect();
-    if (!box.height || !rect.height) return NAVA_HEIGHT;
-    return (box.height / rect.height) * 100;
-  }
-
-  // ارتفاع تصویر وسیله، درصد از ارتفاع صحنه.
-  function spriteHeightPct(entry, item) {
-    const { width, height } = stageSize();
-    const aspect = FURN_ASPECT[item.look.style] || 1;
-    return widthOf(entry, item) * aspect * (width / height);
-  }
-
-  function stationFor(entry) {
-    const item = entry ? CATALOG.byId[entry.id] : null;
-    if (!item) return null;
-    const style = item.look.style;
-    const navaH = navaHeightPct();
-    if (style === 'sofa' || style === 'chair') {
-      const seatFrac = style === 'sofa' ? 0.48 : 0.415;
-      const hPct = spriteHeightPct(entry, item);
-      const seat = entry.y - seatFrac * hPct;
-      // پاها تا کجای وسیله کوتاه شوند: روی مبل پشت جلوی مبل پنهان می‌شوند،
-      // روی صندلی تا کف می‌رسند.
-      const feet = entry.y - (style === 'sofa' ? 0.08 : 0) * hPct;
-      const z = furnZ(entry);
-      return {
-        key: item.id,
-        kind: style,
-        label: style === 'sofa' ? 'روی مبل نشسته' : 'روی صندلی کتاب می‌خواند',
-        x: entry.x,
-        y: seat + (1 - NAVA_HIP) * navaH,
-        z: z + 2,
-        legsZ: z - 1,
-        legk: clamp((feet - seat) / ((1 - NAVA_CUT) * navaH), 0.18, 1),
-        prop: style === 'sofa' ? 'mug' : 'book'
-      };
-    }
-    if (style === 'desk') {
-      return {
-        key: item.id, kind: 'desk', label: 'پشت میز، نوشتن',
-        x: entry.x, y: entry.y - 0.8, z: furnZ(entry) - 3, legsZ: 0, legk: 1, prop: ''
-      };
-    }
-    if (style === 'plant' || style === 'plant-tall' || style === 'plant-cactus') {
-      const gap = widthOf(entry, item) / 2 + 3.6;
-      let x = entry.x + gap;
-      if (x > 88) x = entry.x - gap;
-      return {
-        key: item.id, kind: 'water', label: 'گل‌ها را آب می‌دهد',
-        x: clamp(x, 6, 94), y: entry.y + 0.6, z: furnZ(entry) + 2, legsZ: 0, legk: 1,
-        prop: 'can', flip: x < entry.x
-      };
-    }
-    return null;
-  }
-
-  function idleStation() {
-    return { key: 'idle', kind: 'idle', label: '', x: 50, y: NAVA_STAND, z: 300, legsZ: 0, legk: 1, prop: '' };
-  }
-
-  function stationList() {
-    const list = [];
-    state.placed.forEach((entry) => {
-      const station = stationFor(entry);
-      if (station) list.push(station);
-    });
-    return list;
-  }
-
-  // ظاهر هر مرحله: جای نوا، برش پاها، لایه‌ها و وسیلهٔ دستش.
-  function paintPose(station) {
-    const stage = $('#room-stage');
-    if (!stage) return;
-    pose = { ...station };
-    stage.style.setProperty('--nava-left', `${station.x}%`);
-    stage.style.setProperty('--nava-top', `${station.y}%`);
-    stage.style.setProperty('--legk', String(station.legk ?? 1));
-    stage.style.setProperty('--face', station.flip ? '-1' : '1');
-    stage.dataset.pose = station.kind;
-    const sitting = station.kind === 'sofa' || station.kind === 'chair';
-    stage.classList.toggle('is-sitting', sitting);
-    const robot = $('#room-robot');
-    const legs = $('#room-robot-legs');
-    if (robot) robot.style.zIndex = String(station.z || 300);
-    if (legs) legs.style.zIndex = String(station.legsZ || 0);
-    setProp(station.prop);
-    const activity = $('#robot-activity');
-    if (activity) {
-      activity.textContent = station.label || '';
-      activity.hidden = !station.label;
-    }
-    document.querySelectorAll('.placed.is-watered').forEach((node) => node.classList.remove('is-watered'));
-    if (station.kind === 'water') {
-      const node = document.querySelector(`.placed[data-item="${station.key}"]`);
-      if (node) node.classList.add('is-watered');
-    }
-  }
-
-  function setProp(name) {
-    const robot = $('#room-robot');
-    if (!robot) return;
-    const current = robot.querySelector('.nava-prop');
-    if ((current?.dataset.prop || '') === (name || '')) return;
-    if (current) current.remove();
-    if (!name) return;
-    const node = document.createElement('span');
-    node.className = 'nava-prop';
-    node.dataset.prop = name;
-    node.setAttribute('aria-hidden', 'true');
-    node.innerHTML = PROP_ART[name] || '';
-    robot.append(node);
-  }
-
-  function scheduleRoam(from) {
-    clearTimeout(roamTimer);
-    if (!roamOn || reduceMotion) return;
-    const wait = 5200 + Math.random() * 4200;
-    roamTimer = setTimeout(() => roamNext(from), wait);
-  }
-
-  function roamNext(from) {
-    if (!roamOn || reduceMotion) return;
-    if (document.hidden) {
-      roamTimer = setTimeout(() => roamNext(from), 4000);
-      return;
-    }
-    const overlay = $('#room-overlay');
-    if (overlay && !overlay.hidden) {
-      roamTimer = setTimeout(() => roamNext(from), 3200);
-      return;
-    }
-    const list = stationList();
-    if (!list.length) {
-      paintPose(idleStation());
-      scheduleRoam(pose);
-      return;
-    }
-    const pool = list.filter((station) => station.key !== from?.key);
-    const choices = pool.length ? pool : list;
-    walkTo(choices[Math.floor(Math.random() * choices.length)]);
-  }
-
-  function walkTo(station) {
-    const stage = $('#room-stage');
-    if (!stage) return;
-    clearTimeout(roamTimer);
-    const { width, height } = stageSize();
-    const dx = ((station.x - pose.x) / 100) * width;
-    const dy = ((station.y - pose.y) / 100) * height;
-    const dist = Math.hypot(dx, dy);
-    const dur = reduceMotion ? 0 : clamp(dist / 105, 0.5, 2.4);
-    stage.style.setProperty('--walk-dur', `${dur}s`);
-    stage.classList.remove('is-sitting');
-    stage.classList.add('is-walking');
-    stage.dataset.pose = 'walk';
-    stage.style.setProperty('--nava-left', `${station.x}%`);
-    stage.style.setProperty('--nava-top', `${station.y}%`);
-    stage.style.setProperty('--legk', '1');
-    stage.style.setProperty('--face', station.x < pose.x ? '-1' : '1');
-    const robot = $('#room-robot');
-    const legs = $('#room-robot-legs');
-    if (robot) robot.style.zIndex = '300';
-    if (legs) legs.style.zIndex = '0';
-    setProp('');
-    pose = { ...station, kind: 'walk', label: '' };
-    const activity = $('#robot-activity');
-    if (activity) activity.hidden = true;
-    roamTimer = setTimeout(() => {
-      stage.classList.remove('is-walking');
-      paintPose(station);
-      scheduleRoam(station);
-    }, dur * 1000 + 80);
-  }
-
-  // با جابه‌جا شدن یا برداشتن وسیله، نوا جای تازه‌اش را می‌گیرد.
-  function resyncPose() {
-    const stage = $('#room-stage');
-    if (!stage) return;
-    if (!pose.key || pose.key === 'idle') {
-      if (!stationList().length) return;
-      scheduleRoam(pose);
-      return;
-    }
-    stage.style.setProperty('--walk-dur', '0s');
-    const entry = entryOf(pose.key);
-    const station = stationFor(entry);
-    stage.classList.remove('is-walking');
-    if (!station) {
-      paintPose(idleStation());
-      scheduleRoam(pose);
-      return;
-    }
-    paintPose(station);
-    scheduleRoam(station);
-  }
-
-  function toggleRoam() {
-    roamOn = !roamOn;
-    const button = $('#roam-toggle');
-    if (button) {
-      button.setAttribute('aria-pressed', roamOn ? 'true' : 'false');
-      button.classList.toggle('is-off', !roamOn);
-      const icon = button.querySelector('span');
-      if (icon) icon.textContent = roamOn ? '⏸' : '▶';
-    }
-    if (!roamOn) {
-      clearTimeout(roamTimer);
-      const stage = $('#room-stage');
-      if (stage) stage.classList.remove('is-walking');
-      const entry = pose.key && pose.key !== 'idle' ? entryOf(pose.key) : null;
-      paintPose(stationFor(entry) || idleStation());
-    } else {
-      clearTimeout(roamTimer);
-      roamTimer = setTimeout(() => roamNext(pose), 700);
-    }
-  }
-
   /* ---------------- رویدادها ---------------- */
 
   function bind() {
@@ -1926,7 +1636,6 @@
     $('#sheet-close')?.addEventListener('click', closeSheet);
     $('#preview-close')?.addEventListener('click', closePreview);
     $('#preview-cancel')?.addEventListener('click', closePreview);
-    $('#roam-toggle')?.addEventListener('click', toggleRoam);
 
     $('#room-overlay')?.addEventListener('click', (event) => {
       if (event.target.id === 'room-overlay') closeSheet();
@@ -1972,7 +1681,8 @@
 
     // نوا سلام می‌کند
     const robot = $('#room-robot');
-    robot?.addEventListener('click', () => {      if (robot.classList.contains('is-waving')) return;
+    robot?.addEventListener('click', () => {
+      if (robot.classList.contains('is-waving')) return;
       robot.classList.add('is-waving');
       const lines = ['نوا می‌گوید: خوشحالم که اینجایی!', 'نوا می‌گوید: اتاقت خیلی قشنگ شده!', 'نوا می‌گوید: بیا با هم درس بخوانیم؟', 'نوا می‌گوید: دوست خوبم، سلام!'];
       showToast(lines[Math.floor(Math.random() * lines.length)]);
@@ -1996,27 +1706,6 @@
     refreshAll();
     loadConfig();
     loadFromServer();
-    const stage = $('#room-stage');
-    if (stage) {
-      stage.classList.add('is-entering');
-      setTimeout(() => stage.classList.remove('is-entering'), 950);
-    }
-    if (!reduceMotion) {
-      const toggle = $('#roam-toggle');
-      if (toggle) {
-        toggle.setAttribute('aria-pressed', 'true');
-        toggle.classList.remove('is-off');
-      }
-      roamTimer = setTimeout(() => roamNext(pose), 1800);
-    } else {
-      const toggle = $('#roam-toggle');
-      if (toggle) {
-        toggle.setAttribute('aria-pressed', 'false');
-        toggle.classList.add('is-off');
-        const icon = toggle.querySelector('span');
-        if (icon) icon.textContent = '▶';
-      }
-    }
     setInterval(() => {
       const before = lifetime;
       const beforeAvailable = available;
