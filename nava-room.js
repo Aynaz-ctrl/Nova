@@ -1684,7 +1684,15 @@
     robot?.addEventListener('click', () => {
       if (robot.classList.contains('is-waving')) return;
       robot.classList.add('is-waving');
-      const lines = ['نوا می‌گوید: خوشحالم که اینجایی!', 'نوا می‌گوید: اتاقت خیلی قشنگ شده!', 'نوا می‌گوید: بیا با هم درس بخوانیم؟', 'نوا می‌گوید: دوست خوبم، سلام!'];
+      const lines = [
+        'نوا می‌گوید: خوشحالم که اینجایی!',
+        'نوا می‌گوید: اتاقت خیلی قشنگ شده!',
+        'نوا می‌گوید: بیا با هم درس بخوانیم؟',
+        'نوا می‌گوید: دوست خوبم، سلام!',
+        'نوا می‌گوید: دوره‌ها را ببین و برایم وسایل جدید بگیر!',
+        'نوا می‌گوید: مرسی، خیلی عالیه!',
+        'نوا می‌گوید: سلام، چطوری؟'
+      ];
       showToast(lines[Math.floor(Math.random() * lines.length)]);
       setTimeout(() => robot.classList.remove('is-waving'), 900);
     });
