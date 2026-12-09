@@ -262,7 +262,7 @@
 
   /* ---------------- ظاهر ربات: رندر پریمیوم + لایه‌های لباس و اکسسوری ---------------- */
 
-  const LOOK_BASE = 'assets/nava-standing.png?v=10';
+  const LOOK_BASE = 'assets/nava-standing.png?v=11';
   const CLOTH_ART = {
     tee: 'assets/nava-look/look-cloth-tee.png?v=3',
     sport: 'assets/nava-look/look-cloth-sport.png?v=3',
