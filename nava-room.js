@@ -154,7 +154,10 @@
       base.owned = saved.owned.filter((id, index, list) => CATALOG.byId[id] && list.indexOf(id) === index);
     }
     if (saved.equipped && typeof saved.equipped === 'object') {
-      base.equipped.clothing = CATALOG.byId[saved.equipped.clothing]?.look?.style ? saved.equipped.clothing : base.equipped.clothing;
+      const savedCloth = saved.equipped.clothing;
+      base.equipped.clothing = savedCloth === ''
+        ? ''
+        : (CATALOG.byId[savedCloth]?.look?.style ? savedCloth : base.equipped.clothing);
       base.equipped.clothColor = CLOTH_COLORS.some((entry) => entry.id === saved.equipped.clothColor) ? saved.equipped.clothColor : '';
       base.equipped.color = CATALOG.byId[saved.equipped.color]?.look?.slot === 'body' ? saved.equipped.color : base.equipped.color;
       base.equipped.detail = CATALOG.byId[saved.equipped.detail]?.look?.slot === 'detail' ? saved.equipped.detail : '';
@@ -253,7 +256,7 @@
     const base = colorItem?.look?.slot === 'body' ? colorItem.look : CATALOG.byId['color-classic'].look;
     const look = { body: base.body, body2: base.body2, accent: base.accent, glow: base.glow };
     if (detailItem?.look?.slot === 'detail') look.accent = detailItem.look.accent;
-    look.clothing = CATALOG.byId[overridesLook?.clothing || state.equipped.clothing]?.look?.style || 'tee';
+    look.clothing = CATALOG.byId[overridesLook?.clothing || state.equipped.clothing]?.look?.style || '';
     look.clothColor = overridesLook?.clothColor ?? state.equipped.clothColor;
     look.colorId = colorItem?.look?.slot === 'body' ? colorItem.id : 'color-classic';
     look.accessories = { ...state.equipped.accessories, ...(overridesLook?.accessories || {}) };
@@ -311,11 +314,11 @@
       const item = CATALOG.byId[accs[slot]];
       return item ? ACC_ART[item.look.style] : '';
     };
-    const cloth = clothSrc(look.clothing, look.clothColor);
+    const cloth = look.clothing ? clothSrc(look.clothing, look.clothColor) : '';
     const tint = BODY_TINT[look.colorId] || BODY_TINT['color-classic'];
     const layers = [
       `<img class="nava-layer body" src="${LOOK_BASE}" alt="" draggable="false" decoding="async">`,
-      `<img class="nava-layer cloth" src="${cloth}" alt="" draggable="false" decoding="async">`,
+      cloth && `<img class="nava-layer cloth" src="${cloth}" alt="" draggable="false" decoding="async">`,
       art('neck') && `<img class="nava-layer acc" src="${art('neck')}" alt="" draggable="false" decoding="async">`,
       art('ears') && `<img class="nava-layer acc" src="${art('ears')}" alt="" draggable="false" decoding="async">`,
       art('eyes') && `<img class="nava-layer acc" src="${art('eyes')}" alt="" draggable="false" decoding="async">`,
@@ -1251,8 +1254,8 @@
       return;
     }
     if (item.cat === 'clothing') {
-      if (state.equipped.clothing === item.id) return showToast('حداقل یکی از لباس‌ها باید روی نوا باشد.');
-      return;
+      if (state.equipped.clothing !== item.id) return;
+      state.equipped.clothing = '';
     }
     if (item.cat === 'background') {
       if (state.bg === item.id) state.bg = 'bg-day';
