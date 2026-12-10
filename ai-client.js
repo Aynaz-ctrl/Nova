@@ -1,12 +1,14 @@
 const apiUrl = process.env.OPENAI_API_URL || 'https://api.openai.com/v1/chat/completions';
 const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const apiKey = process.env.OPENAI_API_KEY;
+const maxTokens = Number(process.env.OPENAI_MAX_TOKENS) || 500;
+const timeoutMs = Number(process.env.OPENAI_TIMEOUT_MS) || 20_000;
 
 async function generateReply(message, name) {
   if (!apiKey) return null;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20_000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(apiUrl, {
       method: 'POST',
@@ -15,7 +17,7 @@ async function generateReply(message, name) {
       body: JSON.stringify({
         model,
         temperature: 0.7,
-        max_tokens: 500,
+        max_tokens: maxTokens,
         messages: [
           { role: 'system', content: `تو «نوا» مربی صمیمی و باحوصلهٔ یادگیری ${name || 'دانش‌آموز'} هستی. فارسی روان، طبیعی و گرم جواب بده؛ خشک، رباتیک یا بیش‌ازحد رسمی نباش. پاسخ را کوتاه اما مفید بنویس، اگر سوال مبهم بود یک سوال روشن‌کننده بپرس، و برای کودک از زبان ساده و امن استفاده کن. دربارهٔ موضوعات درسی هوش مصنوعی مثال ساده بزن و اگر پاسخ را نمی‌دانی صادقانه بگو.` },
           { role: 'user', content: message.trim() }
