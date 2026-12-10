@@ -1,7 +1,21 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const dataDirectory = process.env.DATA_DIR || path.join(__dirname, 'data');
+// مسیر داده به ترتیب: متغیر DATA_DIR، دیسک پایدار لیارا (/data)، پوشهٔ data کنار پروژه.
+// روی لیارا دیسک به /data وصل می‌شود تا دیتابیس بین استقرارها پاک نشود.
+function resolveDataDirectory() {
+  if (process.env.DATA_DIR) return process.env.DATA_DIR;
+  const diskPath = '/data';
+  try {
+    if (fs.statSync(diskPath).isDirectory()) {
+      fs.accessSync(diskPath, fs.constants.W_OK);
+      return diskPath;
+    }
+  } catch {}
+  return path.join(__dirname, 'data');
+}
+
+const dataDirectory = resolveDataDirectory();
 const filePath = path.join(dataDirectory, 'database.json');
 
 function emptyDatabase() {
