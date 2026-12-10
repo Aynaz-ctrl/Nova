@@ -44,6 +44,29 @@ cat /var/lib/nova/database.json
 - `ALLOWED_ORIGINS=https://aynaz-ctrl.github.io,https://89.42.199.90.sslip.io,http://89.42.199.90,http://localhost:3000`
 - برای پاسخ‌های واقعی هوش مصنوعی، `OPENAI_API_KEY` (و در صورت نیاز `OPENAI_MODEL`) را هم اضافه کنید؛ بدون آن `ai-client.js` جواب‌های آمادهٔ فارسی می‌دهد.
 
+### هوش مصنوعی محلی روی همان سرور
+
+مدل زبانی روی خود سرور نصب است و کلید بیرونی لازم ندارد:
+
+- سرویس `ollama.service` روی `127.0.0.1:11434` گوش می‌دهد (فقط محلی، از بیرون بسته است).
+- مدل نصب‌شده: `qwen2.5:1.5b` (حدود ۱ گیگ، مناسب یک هسته و ۲ گیگ رم).
+- `/etc/nova/nova.env`:
+
+```
+OPENAI_API_URL=http://127.0.0.1:11434/v1/chat/completions
+OPENAI_MODEL=qwen2.5:1.5b
+OPENAI_API_KEY=local-ollama
+OPENAI_MAX_TOKENS=160
+OPENAI_TIMEOUT_MS=45000
+OPENAI_TEMPERATURE=0.3
+OPENAI_SYSTEM_PROMPT=...
+```
+
+- `OPENAI_MAX_TOKENS`، `OPENAI_TIMEOUT_MS`، `OPENAI_TEMPERATURE` و `OPENAI_SYSTEM_PROMPT` اختیاری‌اند.
+- اگر بعداً کلید یک سرویس ابری گذاشته شد، فقط `OPENAI_API_URL` و `OPENAI_MODEL` و `OPENAI_API_KEY` را عوض کنید.
+- عوض کردن مدل: `ollama pull <model>` بعد `OPENAI_MODEL` را در `nova.env` تغییر بدهید و `systemctl restart nova`.
+- هشدار منابع: مدل بزرگ‌تر از ۱.۵ میلیارد پارامتر رم سرور را پر می‌کند و می‌تواند سرویس‌های دیگر را از کار بیندازد.
+
 ## نکتهٔ امنیتی
 
 `GET /api/admin/overview` هنوز احراز هویت ندارد. اگر سایت عمومی شد، قبل از آن باید رمز یا توکن بگیرد.
