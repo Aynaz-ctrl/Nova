@@ -4,6 +4,7 @@ const apiKey = process.env.OPENAI_API_KEY;
 const maxTokens = Number(process.env.OPENAI_MAX_TOKENS) || 500;
 const timeoutMs = Number(process.env.OPENAI_TIMEOUT_MS) || 20_000;
 const systemPrompt = process.env.OPENAI_SYSTEM_PROMPT;
+const temperature = process.env.OPENAI_TEMPERATURE ? Number(process.env.OPENAI_TEMPERATURE) : 0.7;
 
 async function generateReply(message, name) {
   if (!apiKey) return null;
@@ -17,7 +18,7 @@ async function generateReply(message, name) {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        temperature: 0.7,
+        temperature,
         max_tokens: maxTokens,
         messages: [
           { role: 'system', content: systemPrompt || `تو «نوا» مربی صمیمی و باحوصلهٔ یادگیری ${name || 'دانش‌آموز'} هستی. فارسی روان، طبیعی و گرم جواب بده؛ خشک، رباتیک یا بیش‌ازحد رسمی نباش. پاسخ را کوتاه اما مفید بنویس، اگر سوال مبهم بود یک سوال روشن‌کننده بپرس، و برای کودک از زبان ساده و امن استفاده کن. دربارهٔ موضوعات درسی هوش مصنوعی مثال ساده بزن و اگر پاسخ را نمی‌دانی صادقانه بگو.` },
