@@ -2,15 +2,3 @@
 
 .panel-title > div { display: grid; gap: 3px; }
 .panel-hint { margin: 0; color: #738197; font-size: .78rem; line-height: 1.7; }
-.room-admin { display: grid; gap: 8px; }
-.room-admin-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 130px 120px; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid #e2ecf2; border-radius: 12px; background: #fafdff; }
-.room-admin-row b { font-size: .82rem; color: #173a55; }
-.room-admin-row small { display: block; color: #7a8b9d; font-size: .68rem; }
-.room-admin-row select, .room-admin-row input { height: 38px; padding: 0 10px; border: 1px solid #d7e4eb; border-radius: 9px; font: inherit; font-size: .8rem; }
-.room-admin-row input[type="number"] { width: 100%; }
-.room-admin-row input:disabled { opacity: .45; }
-#room-save { min-height: 38px; padding: 0 14px; font-size: .8rem; }
-@media (max-width: 760px) {
-  .room-admin-row { grid-template-columns: 1fr 1fr; }
-  .room-admin-row b { grid-column: 1 / -1; }
-}
