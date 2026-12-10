@@ -1,13 +1,32 @@
 // آدرس بک‌اند آی‌نوا در یک نقطه تنظیم می‌شود.
-// اگر سایت و API روی یک دامنه باشند، همین مقدار خالی درست است.
-// برای اتصال به سرور جدا، آدرس کامل را اینجا بگذارید، مثلاً:
-// window.AYNOVA_API_BASE = 'https://api.example.com';
 //
-// راه سریع‌تر بدون تغییر کد: در کنسول مرورگر اجرا کنید
-// localStorage.setItem('aynovaApiBase', 'https://api.example.com')
+// سرور اصلی: https://89.42.199.90.sslip.io
+// اگر صفحه از خود سرور یا از localhost باز شود، درخواست‌ها همان‌جا (same-origin) می‌روند.
+// اگر صفحه از گیت‌هاب پیجز باز شود، خودکار به سرور اصلی وصل می‌شود.
+//
+// راه تغییر بدون دست‌زدن به کد: در کنسول مرورگر اجرا کنید
+// localStorage.setItem('aynovaApiBase', 'https://example.com')
+// و برای برگشت به حالت پیش‌فرض: localStorage.removeItem('aynovaApiBase')
 window.AYNOVA_API_BASE = window.AYNOVA_API_BASE || '';
 
 (function () {
+  const SERVER_HOST = '89.42.199.90.sslip.io';
+  const SERVER_BASE = 'https://' + SERVER_HOST;
+
+  let host = '';
+  try {
+    host = window.location.hostname;
+  } catch {
+    host = '';
+  }
+
+  // روی همین سرور، لوکال‌هاست یا فایل محلی، آدرس نسبی درست است.
+  const sameOrigin =
+    host === SERVER_HOST ||
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '';
+
   let stored = '';
   try {
     stored = localStorage.getItem('aynovaApiBase') || '';
@@ -15,7 +34,9 @@ window.AYNOVA_API_BASE = window.AYNOVA_API_BASE || '';
     stored = '';
   }
 
-  const base = (stored || window.AYNOVA_API_BASE || '').trim().replace(/\/+$/, '');
+  const base = (stored || window.AYNOVA_API_BASE || (sameOrigin ? '' : SERVER_BASE))
+    .trim()
+    .replace(/\/+$/, '');
   window.AYNOVA_API_BASE = base;
 
   window.aynApi = function aynApi(path) {
