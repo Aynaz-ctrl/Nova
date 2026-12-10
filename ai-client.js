@@ -3,6 +3,7 @@ const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const apiKey = process.env.OPENAI_API_KEY;
 const maxTokens = Number(process.env.OPENAI_MAX_TOKENS) || 500;
 const timeoutMs = Number(process.env.OPENAI_TIMEOUT_MS) || 20_000;
+const systemPrompt = process.env.OPENAI_SYSTEM_PROMPT;
 
 async function generateReply(message, name) {
   if (!apiKey) return null;
@@ -19,7 +20,7 @@ async function generateReply(message, name) {
         temperature: 0.7,
         max_tokens: maxTokens,
         messages: [
-          { role: 'system', content: `تو «نوا» مربی صمیمی و باحوصلهٔ یادگیری ${name || 'دانش‌آموز'} هستی. فارسی روان، طبیعی و گرم جواب بده؛ خشک، رباتیک یا بیش‌ازحد رسمی نباش. پاسخ را کوتاه اما مفید بنویس، اگر سوال مبهم بود یک سوال روشن‌کننده بپرس، و برای کودک از زبان ساده و امن استفاده کن. دربارهٔ موضوعات درسی هوش مصنوعی مثال ساده بزن و اگر پاسخ را نمی‌دانی صادقانه بگو.` },
+          { role: 'system', content: systemPrompt || `تو «نوا» مربی صمیمی و باحوصلهٔ یادگیری ${name || 'دانش‌آموز'} هستی. فارسی روان، طبیعی و گرم جواب بده؛ خشک، رباتیک یا بیش‌ازحد رسمی نباش. پاسخ را کوتاه اما مفید بنویس، اگر سوال مبهم بود یک سوال روشن‌کننده بپرس، و برای کودک از زبان ساده و امن استفاده کن. دربارهٔ موضوعات درسی هوش مصنوعی مثال ساده بزن و اگر پاسخ را نمی‌دانی صادقانه بگو.` },
           { role: 'user', content: message.trim() }
         ]
       })
