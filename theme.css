@@ -21,11 +21,11 @@ body:not(.garden-theme) {
   color: #12203f !important;
   background-color: #f6fbfe !important;
   background-image:
-    radial-gradient(rgba(89, 191, 223, 0.15) 3.5px, transparent 3.5px),
+    radial-gradient(rgba(89, 191, 223, 0.15) 1.4px, transparent 1.4px),
     radial-gradient(720px 440px at 92% -8%, #dff4fd 0%, rgba(223, 244, 253, 0) 62%),
     radial-gradient(680px 420px at -6% 6%, #e7f6ff 0%, rgba(231, 246, 255, 0) 60%),
     radial-gradient(620px 380px at 50% 104%, #eafaf4 0%, rgba(234, 250, 244, 0) 64%) !important;
-  background-size: 42px 42px, auto, auto, auto !important;
+  background-size: 28px 28px, auto, auto, auto !important;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat !important;
 }
 

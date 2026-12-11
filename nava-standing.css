@@ -61,5 +61,5 @@ body.nava-picker-open { overflow: hidden; }
 /* ستون اختصاصی ربات: محتوا دقیقاً به اندازهٔ عرض ربات از لبهٔ چپ فاصله می‌گیرد
    تا هیچ متنی زیر کاراکتر نیفتد. */
 @media (min-width: 761px) {
-  .dashboard, .section-shell { padding-left: calc(var(--nava-rail) + 40px); }
+  .dashboard, .section-shell { padding-left: calc(var(--nava-rail) + 10px); }
 }
