@@ -1,5 +1,5 @@
 :root { --nava-rail: clamp(230px, 21vw, 340px); }
-.nava-state { position: fixed; left: max(26px, calc(env(safe-area-inset-left) + 22px)); bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); z-index: 4; width: var(--nava-rail); max-width: var(--nava-rail); pointer-events: auto; user-select: none; } .nava-state img { display: block; width: auto; height: auto; max-width: 100%; max-height: clamp(300px, 46vh, 460px); margin-left: 0; margin-right: auto; object-fit: contain; object-position: bottom left; } .nava-state video { display: block; width: 100%; height: auto; } .nava-state img[hidden], .nava-state video[hidden] { display: none; } .nava-blink, .nava-smile, .nava-heart { display: none; }
+.nava-state { position: fixed; left: max(38px, calc(env(safe-area-inset-left) + 34px)); bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); z-index: 4; width: var(--nava-rail); max-width: var(--nava-rail); pointer-events: auto; user-select: none; } .nava-state img { display: block; width: auto; height: auto; max-width: 100%; max-height: clamp(300px, 46vh, 460px); margin-left: 0; margin-right: auto; object-fit: contain; object-position: bottom left; } .nava-state video { display: block; width: 100%; height: auto; } .nava-state img[hidden], .nava-state video[hidden] { display: none; } .nava-blink, .nava-smile, .nava-heart { display: none; }
 .nava-menu { position: absolute; left: calc(100% + 10px); bottom: 18px; z-index: 2; width: 158px; display: grid; gap: 4px; padding: 11px; border: 1px solid #dceaf0; border-radius: 16px; background: #fff; box-shadow: 0 12px 28px rgb(15 30 63 / 16%); opacity: 0; visibility: hidden; transform: translateX(-8px) scale(.96); transform-origin: bottom left; transition: opacity .18s ease, transform .18s ease, visibility .18s; }
 .nava-menu strong { padding: 2px 5px 6px; color: #0f1e3f; font-size: .82rem; }.nava-menu a { padding: 8px 7px; border-radius: 9px; color: #42627d; font-size: .79rem; font-weight: 700; text-decoration: none; }.nava-menu a:hover, .nava-menu a:focus-visible { color: #0f1e3f; background: #eaf8fc; outline: none; }.nava-state:hover .nava-menu, .nava-state:focus-within .nava-menu, .nava-state.is-open .nava-menu { opacity: 1; visibility: visible; transform: translateX(0) scale(1); }
 .sitting-state .nava-state img { animation: nava-sitting-breathe 2.8s ease-in-out infinite; }
@@ -58,5 +58,5 @@ body.nava-picker-open { overflow: hidden; }
 /* ستون اختصاصی ربات: محتوا دقیقاً به اندازهٔ عرض ربات از لبهٔ چپ فاصله می‌گیرد
    تا هیچ متنی زیر کاراکتر نیفتد. */
 @media (min-width: 761px) {
-  .dashboard, .section-shell { padding-left: calc(var(--nava-rail) + 56px); }
+  .dashboard, .section-shell { padding-left: calc(var(--nava-rail) + 68px); }
 }
