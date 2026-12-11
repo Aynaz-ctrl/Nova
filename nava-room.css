@@ -14,7 +14,7 @@ button { font: inherit; }
 .sidebar nav a b { width: 20px; color: #59bfdf; font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif; font-size: 1.15rem; text-align: center; font-weight: 500; }
 .sidebar nav a.active { color: #fff; background: #0f1e3f; box-shadow: 0 9px 20px rgb(15 30 63 / 14%); }
 
-.room-page { width: min(100% - 300px, 940px); margin-right: 275px; padding: 34px 0 80px; }
+.room-page { width: min(100% - 60px, 940px); margin-inline: auto; padding: 34px 0 80px; }
 
 /* ---------- سرصفحه ---------- */
 .room-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
@@ -574,3 +574,4 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .placed.is-sprite.is-selected .placed-art { animation: none; }
 }
+@media (min-width: 761px) { body { padding-right: 235px; } }

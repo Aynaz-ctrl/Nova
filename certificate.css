@@ -1,7 +1,7 @@
 :root { font-family: Vazirmatn, Tahoma, sans-serif; color: #0f1e3f; background: #f9fcfe; } * { box-sizing: border-box; } body { min-height: 100vh; margin: 0; background: #f9fcfe; } a { color: inherit; text-decoration: none; }
 .sidebar { position: fixed; inset: 0 0 0 auto; width: 235px; padding: 34px 19px; border-left: 1px solid #e1edf2; background: #fff; }.brand { display: block; direction: ltr; margin: 0 14px 40px; color: #10162d; font-family: Arial, sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: -.07em; }.brand span, .brand em { color: #75cbe8; font-style: normal; }.sidebar nav { display: grid; gap: 8px; }.sidebar nav a { display: flex; gap: 13px; align-items: center; padding: 13px 14px; border-radius: 13px; color: #687791; font-size: .92rem; font-weight: 600; }.sidebar nav a b { width: 20px; color: #59bfdf; font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif; font-size: 1.15rem; text-align: center; font-weight: 500; }.sidebar nav a.active { color: #fff; background: #0f1e3f; box-shadow: 0 9px 20px rgb(15 30 63 / 14%); }
 
-.certificate-page { width: min(100% - 295px, 900px); margin-right: 275px; padding: 34px 0 80px; }
+.certificate-page { width: min(100% - 60px, 900px); margin-inline: auto; padding: 34px 0 80px; }
 .certificate-title p { margin: 0 0 4px; color: #58738b; font-size: .9rem; font-weight: 600; }
 .certificate-title h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.065em; }
 .certificate-title > span { display: block; margin-top: 8px; max-width: 620px; color: #7b8798; font-size: .95rem; line-height: 1.9; }
@@ -209,3 +209,4 @@ body.certificate-unlocked .certificate-lock { display: none; }
   .certificate-nava img { width: 84px; }
   .nava-bubble { margin-bottom: 10px; font-size: .76rem; padding: 9px 13px; }
 }
+@media (min-width: 761px) { body { padding-right: 235px; } }

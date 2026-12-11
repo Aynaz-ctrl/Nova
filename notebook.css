@@ -28,7 +28,7 @@ a { color: inherit; text-decoration: none; }
 .sidebar nav a.active { color: #fff; background: var(--nb-ink); box-shadow: 0 9px 20px rgb(15 30 63 / 14%); }
 
 /* ---------- صفحه ---------- */
-.notebook-page { width: min(100% - 295px, 1120px); margin-right: 275px; padding: 34px 0 70px; }
+.notebook-page { width: min(100% - 60px, 1120px); margin-inline: auto; padding: 34px 0 70px; }
 .notebook-title p { margin: 0 0 4px; color: #58738b; font-size: .9rem; font-weight: 600; }
 .notebook-title h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -.065em; }
 .notebook-title > span { display: block; margin-top: 6px; color: #7b8798; font-size: .98rem; }
@@ -273,3 +273,4 @@ a { color: inherit; text-decoration: none; }
   .welcome-card { animation: none; }
   .note-card, .new-note { transition: none; }
 }
+@media (min-width: 761px) { body { padding-right: 235px; } }
