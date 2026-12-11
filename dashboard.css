@@ -21,7 +21,9 @@
 .stat-note { color: #7b8798; font-size: .78rem; }
 
 /* ---------- حباب گفتار نوا ---------- */
-.nava-say { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 10px; padding: 12px 15px; border: 1px solid #cfeaf5; border-radius: 16px; color: #14586f; background: #fff; box-shadow: 0 10px 24px rgb(15 30 63 / 10%); font-size: .82rem; font-weight: 700; line-height: 1.8; text-align: right; }
+/* حباب فقط به اندازهٔ متن خودش پهن می‌شود (max-content) و به لبهٔ راست چسبیده
+   می‌ماند؛ با left/right:0 روی کلِ عرض ستون کشیده می‌شد و از متن بلندتر دیده می‌شد. */
+.nava-say { position: absolute; left: auto; right: 0; bottom: 100%; width: max-content; max-width: 100%; margin: 0 0 10px; padding: 12px 15px; border: 1px solid #cfeaf5; border-radius: 16px; color: #14586f; background: #fff; box-shadow: 0 10px 24px rgb(15 30 63 / 10%); font-size: .82rem; font-weight: 700; line-height: 1.8; text-align: right; }
 .nava-say::after { content: ""; position: absolute; left: 24px; bottom: -7px; width: 12px; height: 12px; border-right: 1px solid #cfeaf5; border-bottom: 1px solid #cfeaf5; border-radius: 0 0 3px 0; background: #fff; transform: rotate(45deg); }
 .garden-decor { display: none; }
 .garden-theme { background: #f3fbf1; }
