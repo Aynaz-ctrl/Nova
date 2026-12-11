@@ -120,7 +120,7 @@ function setMode(mode, account) {
   }
 
   if (isLogin) {
-    pageEyebrow.textContent = 'ورود';
+    pageEyebrow.textContent = 'ادامهٔ مسیر';
     pageTitle.textContent = 'ورود با رمز عبور';
   } else if (isReset) {
     pageEyebrow.textContent = 'فراموشی رمز';
