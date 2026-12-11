@@ -84,6 +84,10 @@ body:not(.garden-theme) .sidebar nav a.active b {
 .room-page .room-heading h1,
 .lesson-header h1 {
   margin: 0 !important;
+  /* گرادیان به اندازهٔ خود متن باشد، نه عرض کل بلوک؛ وگرنه تیترهای
+     کوتاه فقط انتهای آبی گرادیان را نشان می‌دهند و یک‌رنگ دیده می‌شوند. */
+  width: fit-content !important;
+  max-width: 100% !important;
   font-size: clamp(1.75rem, 3.3vw, 2.75rem) !important;
   line-height: 1.32 !important;
   letter-spacing: -0.05em !important;
@@ -97,6 +101,9 @@ body:not(.garden-theme) .sidebar nav a.active b {
 .signup-page h1,
 .form-title-row h1,
 .character-page h1 {
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
   letter-spacing: -0.05em !important;
   color: transparent !important;
   background: linear-gradient(96deg, #0f1e3f 0%, #2f9dc6 58%, #59bfdf 100%) !important;
