@@ -199,17 +199,6 @@ a { color: inherit; text-decoration: none; }
   background: linear-gradient(160deg, #ffffff 0%, #f2fbff 58%, #e7f6fd 100%);
   box-shadow: 0 0 0 8px #fff, 0 20px 44px rgba(15, 30, 63, .12);
 }
-.spotlight-badge {
-  display: inline-block;
-  margin-bottom: 18px;
-  padding: 7px 15px;
-  border-radius: 999px;
-  color: var(--sky-strong);
-  background: var(--sky-pale);
-  box-shadow: inset 0 0 0 1px var(--sky-line);
-  font-size: .88rem;
-  font-weight: 800;
-}
 .spotlight-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .spotlight-list li { display: flex; gap: 13px; align-items: flex-start; }
 .spotlight-dot {
@@ -234,9 +223,9 @@ a { color: inherit; text-decoration: none; }
   border-radius: 24px;
   background: #fff;
   box-shadow: 0 12px 26px rgba(15, 30, 63, .06);
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: translate .22s ease, box-shadow .22s ease;
 }
-.feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(15, 30, 63, .12); }
+.feature-card:hover { translate: 0 -8px; box-shadow: 0 24px 46px rgba(15, 30, 63, .14); }
 .feature-card:nth-child(1) .feature-icon { background: var(--sky-strong); color: #fff; }
 .feature-icon {
   display: inline-grid;
@@ -447,4 +436,5 @@ a { color: inherit; text-decoration: none; }
   html { scroll-behavior: auto; }
   .feature-card:hover, .primary-button:hover, .intro-button:hover,
   .question-form button:hover, .header-link:hover { transform: none; }
+  .feature-card:hover { translate: none; box-shadow: 0 12px 26px rgba(15, 30, 63, .06); }
 }
