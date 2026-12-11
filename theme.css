@@ -140,7 +140,7 @@ body:not(.garden-theme) .sidebar nav a.active b {
 
 /* ---------- cards: soft sticker depth + lift ----------
    کارت انتخاب کاراکتر و متن داخلش هیچ عمق، سایه یا بالا‌پریدنی نمی‌گیرند. */
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy),
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option),
 body:not(.garden-theme) .auth-panel,
 body:not(.garden-theme) .account-box,
 body:not(.garden-theme) .continue-card,
@@ -152,7 +152,7 @@ body:not(.garden-theme) .lesson-row {
   box-shadow: 0 12px 26px rgba(15, 30, 63, 0.06);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):hover,
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):hover,
 body:not(.garden-theme) .lesson-row:hover {
   transform: translateY(-3px);
   border-color: #9fdcf1 !important;
@@ -180,8 +180,13 @@ body:not(.garden-theme) .picker-option.selected {
 body:not(.garden-theme) .room-card:hover,
 body:not(.garden-theme) .room-card,
 body:not(.garden-theme) .coin-card,
-body:not(.garden-theme) .coin-card:hover {
+body:not(.garden-theme) .coin-card:hover,
+body:not(.garden-theme) .character-card,
+body:not(.garden-theme) .character-card:hover,
+body:not(.garden-theme) .picker-option,
+body:not(.garden-theme) .picker-option:hover {
   transform: none !important;
+  box-shadow: none !important;
 }
 
 /* ---------- primary actions ---------- */
@@ -333,3 +338,26 @@ textarea:focus {
     transform: none;
   }
 }
+
+/* ---------- character selection stays flat: no lift, no shadow ---------- */
+body:not(.garden-theme) .character-card,
+body:not(.garden-theme) .character-card:hover,
+body:not(.garden-theme) .character-card:focus,
+body:not(.garden-theme) .character-card:focus-within,
+body:not(.garden-theme) .character-card:has(input:checked),
+body:not(.garden-theme) .card-copy,
+body:not(.garden-theme) .picker-option,
+body:not(.garden-theme) .picker-option:hover,
+body:not(.garden-theme) .picker-option:focus,
+body:not(.garden-theme) .picker-option.selected {
+  box-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+body:not(.garden-theme) .card-copy {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
