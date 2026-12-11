@@ -154,7 +154,7 @@ body:not(.garden-theme) .sidebar nav a.active b {
 
 /* ---------- cards: soft sticker depth + lift ----------
    کارت انتخاب کاراکتر و متن داخلش هیچ عمق، سایه یا بالا‌پریدنی نمی‌گیرند. */
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option),
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards),
 body:not(.garden-theme) .auth-panel,
 body:not(.garden-theme) .account-box,
 body:not(.garden-theme) .continue-card,
@@ -166,7 +166,7 @@ body:not(.garden-theme) .lesson-row {
   box-shadow: 0 12px 26px rgba(15, 30, 63, 0.06);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):hover,
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):hover,
 body:not(.garden-theme) .lesson-row:hover {
   transform: translateY(-3px);
   border-color: #9fdcf1 !important;
