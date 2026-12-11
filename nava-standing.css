@@ -1,4 +1,4 @@
-:root { --nava-rail: clamp(230px, 21vw, 340px);
+:root { --nava-rail: clamp(210px, 19vw, 310px); --dot-step: 28px;
   /* لبهٔ چپِ ستون محتوا: عرض نوار کنار ۲۵۵px و عرض کارت‌ها min(100%-275px, 980px) است،
      پس محتوا از (100% - 255px - آن عرض) شروع می‌شود. ربات به همان لبه می‌چسبد. */
   --nava-edge: max(0px, calc(100% - 255px - min(100% - 275px, 980px))); }
@@ -61,5 +61,9 @@ body.nava-picker-open { overflow: hidden; }
 /* ستون اختصاصی ربات: محتوا دقیقاً به اندازهٔ عرض ربات از لبهٔ چپ فاصله می‌گیرد
    تا هیچ متنی زیر کاراکتر نیفتد. */
 @media (min-width: 761px) {
-  .dashboard, .section-shell { padding-left: calc(var(--nava-rail) + 10px); }
+  /* جابه‌جایی با خودِ شبکهٔ نقاط سنجیده می‌شود، نه عدد دلبخواه:
+     هر واحد نقطه ۲۸px است، پس ۴.۵ واحد = ۱۲۶px به سمت چپ. */
+  .dashboard, .section-shell {
+    padding-left: calc(var(--nava-rail) + 40px - 4.5 * var(--dot-step));
+  }
 }
