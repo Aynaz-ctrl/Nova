@@ -92,7 +92,8 @@ body:not(.garden-theme) .sidebar nav a.active b {
 }
 
 /* ---------- cards: soft sticker depth + lift ---------- */
-body:not(.garden-theme) [class*="card"],
+/* کارت انتخاب کاراکتر نباید عمق یا بالا‌پریدن بگیرد؛ فقط با قاب آبی انتخابش را نشان می‌دهد. */
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.picker-option),
 body:not(.garden-theme) .auth-panel,
 body:not(.garden-theme) .account-box,
 body:not(.garden-theme) .continue-card,
@@ -104,7 +105,7 @@ body:not(.garden-theme) .lesson-row {
   box-shadow: 0 12px 26px rgba(15, 30, 63, 0.06);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-body:not(.garden-theme) [class*="card"]:hover,
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.picker-option):hover,
 body:not(.garden-theme) .lesson-row:hover {
   transform: translateY(-3px);
   border-color: #9fdcf1 !important;
@@ -114,8 +115,13 @@ body:not(.garden-theme) .lesson-row:hover {
 body:not(.garden-theme) .room-card:hover,
 body:not(.garden-theme) .room-card,
 body:not(.garden-theme) .coin-card,
-body:not(.garden-theme) .coin-card:hover {
+body:not(.garden-theme) .coin-card:hover,
+body:not(.garden-theme) .character-card,
+body:not(.garden-theme) .character-card:hover,
+body:not(.garden-theme) .picker-option,
+body:not(.garden-theme) .picker-option:hover {
   transform: none !important;
+  box-shadow: none !important;
 }
 
 /* ---------- primary actions ---------- */
