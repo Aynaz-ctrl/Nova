@@ -4,12 +4,9 @@ const signupError = document.querySelector('#signup-error');
 const loginPanel = document.querySelector('#login-panel');
 const loginForm = document.querySelector('#login-form');
 const loginError = document.querySelector('#login-error');
-const loginName = document.querySelector('#login-name');
 const loginPassword = document.querySelector('#login-password');
 const pageEyebrow = document.querySelector('#page-eyebrow');
 const pageTitle = document.querySelector('#page-title');
-const accountsStrip = document.querySelector('#accounts-strip');
-const accountsList = document.querySelector('#accounts-list');
 const authToast = document.querySelector('#auth-toast');
 const switchToRegister = document.querySelector('#switch-to-register');
 const switchToLogin = document.querySelector('#switch-to-login');
@@ -120,11 +117,10 @@ function setMode(mode, account) {
 
   if (isLogin || isReset) {
     loginTarget = account || auth?.last() || null;
-    loginName.textContent = loginTarget ? displayName(loginTarget) : 'دوست من';
   }
 
   if (isLogin) {
-    pageEyebrow.textContent = 'خوش برگشتی';
+    pageEyebrow.textContent = 'ادامهٔ مسیر';
     pageTitle.textContent = 'ورود با رمز عبور';
   } else if (isReset) {
     pageEyebrow.textContent = 'فراموشی رمز';
@@ -144,33 +140,9 @@ function setMode(mode, account) {
   resetPanel.hidden = !isReset;
   signupForm.hidden = isLogin || isReset;
   switchToLogin.hidden = !auth?.hasAccounts() || isLogin || isReset;
-  renderAccounts();
   if (isLogin) loginPassword.focus();
   else if (isReset) document.querySelector('#reset-first-name').focus();
   else document.querySelector('#first-name').focus();
-}
-
-function renderAccounts() {
-  if (!auth) return;
-  const accounts = auth.list();
-  accountsStrip.hidden = accounts.length === 0;
-  accountsList.innerHTML = '';
-  accounts.forEach((account) => {
-    const pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = 'account-pill';
-    if (loginTarget && loginTarget.key === account.key) pill.classList.add('active');
-    const name = document.createElement('b');
-    name.textContent = displayName(account);
-    const hint = document.createElement('span');
-    hint.textContent = account.character ? 'کاراکتر انتخاب کرده' : 'هنوز کاراکتر انتخاب نکرده';
-    pill.append(name, hint);
-    pill.addEventListener('click', () => {
-      setMode('login', account);
-      showToast(`رمز عبور ${displayName(account)} را وارد کن.`);
-    });
-    accountsList.append(pill);
-  });
 }
 
 // دکمهٔ چشم رمز را نشان می‌دهد تا بچه‌ها اشتباه تایپ نکنند.
@@ -429,7 +401,6 @@ loginForm.addEventListener('submit', async (event) => {
       return;
     }
 
-    showToast(`خوش برگشتی ${displayName(result.account)}!`);
     window.location.href = nextPage(result.account);
   } catch {
     showError(loginError, 'ورود انجام نشد. اتصال یا مرورگر را بررسی کن و دوباره تلاش کن.');

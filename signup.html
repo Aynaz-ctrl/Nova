@@ -7,12 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="signup.css?v=7" />
+    <link rel="stylesheet" href="signup.css?v=8" />
     <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="theme.css?v=2" />
     <script src="api.js?v=2" defer></script>
     <script src="errors.js?v=2" defer></script>
     <script src="auth.js?v=4" defer></script>
-    <script src="signup.js?v=10" defer></script>
+    <script src="signup.js?v=11" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -34,14 +34,6 @@
 
         <!-- حالت بازگشت: فقط رمز عبور -->
         <div class="auth-panel" id="login-panel" hidden>
-          <div class="auth-chip">
-            <span class="auth-avatar" aria-hidden="true">✦</span>
-            <div>
-              <b>خوش برگشتی، <span id="login-name">دوست من</span>!</b>
-              <span>حساب تو در این دستگاه هست؛ فقط رمز عبورت را وارد کن تا از همان‌جایی که بودی ادامه بدهی.</span>
-            </div>
-          </div>
-
           <form id="login-form" novalidate>
             <label for="login-password">رمز عبور</label>
             <div class="password-field">
@@ -54,7 +46,6 @@
 
           <p class="auth-switch">
             <button class="link-button" type="button" id="switch-to-reset">رمز عبورم را فراموش کردم</button>
-            <span class="switch-sep" aria-hidden="true">•</span>
             <button class="link-button" type="button" id="switch-to-register">حساب من نیست؛ می‌خواهم حساب بسازم</button>
           </p>
         </div>
@@ -144,11 +135,6 @@
             <button class="link-button" type="button" id="switch-to-login" hidden>قبلاً حساب ساختم؛ می‌خواهم وارد شوم</button>
           </p>
         </form>
-      </section>
-
-      <section class="accounts-strip" id="accounts-strip" hidden>
-        <p>حساب‌های این دستگاه</p>
-        <div class="accounts-list" id="accounts-list"></div>
       </section>
     </main>
 

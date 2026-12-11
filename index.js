@@ -27,7 +27,7 @@ function greetReturningUser() {
 
   if (heroWelcome) {
     heroWelcome.textContent = insideSession
-      ? `سلام ${name}! خوش برگشتی؛ خانهٔ آی‌نوا منتظرت است.`
+      ? `سلام ${name}! خانهٔ آی‌نوا منتظرت است.`
       : `سلام ${name}! اسم تو روی این دستگاه ذخیره شده؛ برای واردشدن فقط رمز عبور خودت را وارد کن.`;
     heroWelcome.hidden = false;
   }
