@@ -2,7 +2,6 @@
 .account-box { display:grid; gap:7px; margin-top:20px; padding:17px 18px; border:1px dashed #cbe6f2; border-radius:16px; background:#f6fcfe; }
 .account-box p { margin:0; color:#657491; font-size:.76rem; font-weight:700; }
 .account-box b { color:#14586f; font-size:1rem; }
-.account-box span { color:#5d7489; font-size:.79rem; line-height:1.85; }
 .logout-account { height:46px; margin-top:7px; padding:0 16px; border:1px solid #b7dced; border-radius:12px; color:#1d6a8b; background:#eef9fd; font:inherit; font-size:.84rem; font-weight:800; cursor:pointer; }
 .logout-account:hover { border-color:#75cbe8; background:#e0f4fc; }
 @media (min-width: 761px) { body { padding-right: 235px; } }
