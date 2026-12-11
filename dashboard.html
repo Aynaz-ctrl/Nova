@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="dashboard.css?v=12" />
+    <link rel="stylesheet" href="dashboard.css?v=13" />
     <link rel="stylesheet" href="mobile-nav.css?v=5" />
     <link rel="stylesheet" href="mobile-layout.css?v=5" />
     <link rel="stylesheet" href="nava-standing.css?v=22" /><link rel="stylesheet" href="theme.css?v=5" />
@@ -17,7 +17,7 @@
     <script src="session.js?v=3" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
     <script src="nava-companion.js?v=16" defer></script>
-    <script src="dashboard.js?v=2" defer></script>
+    <script src="dashboard.js?v=3" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -38,11 +38,38 @@
         <p class="subtitle">با یک قدم کوتاه، مسیرت را ادامه بده.</p>
       </section>
 
+      <!-- ادامهٔ آموزش: همیشه اول صفحه -->
       <section class="continue-card" aria-labelledby="lesson-title">
-        <div class="lesson-top"><span>پیشرفت کوتاه تو</span><strong id="progress-number">۰٪</strong></div>
+        <p class="continue-eyebrow" id="continue-eyebrow">ادامهٔ آموزش</p>
         <h2 id="lesson-title">هوش مصنوعی چیست؟</h2>
-        <div class="progress-track" aria-label="پیشرفت درس"><span id="progress-fill"></span></div>
-        <a class="lesson-button" id="continue-lesson" href="courses.html?v=1">دیدن دوره‌ها</a>
+        <p class="continue-meta" id="continue-meta">فصل ۱: آشنایی با دنیای هوش مصنوعی · درس ۱ از ۳</p>
+        <div class="continue-progress">
+          <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
+          <strong id="progress-number">۰٪</strong>
+        </div>
+        <a class="lesson-button" id="continue-lesson" href="lesson.html?v=9&amp;lesson=1-1">ادامهٔ درس</a>
+      </section>
+
+      <!-- وضعیت یادگیری -->
+      <section class="stats" aria-label="وضعیت یادگیری تو">
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">📖</span>
+          <strong class="stat-value" id="stat-chapters">۰</strong>
+          <span class="stat-label">فصل کامل‌شده</span>
+          <small class="stat-note" id="stat-lessons">۰ درس از ۱۴</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">★</span>
+          <strong class="stat-value" id="stat-challenges">۰</strong>
+          <span class="stat-label">چالش حل‌شده</span>
+          <small class="stat-note" id="stat-challenges-note">از ۳ چالش</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">☑︎</span>
+          <strong class="stat-value" id="stat-quizzes">۰</strong>
+          <span class="stat-label">آزمون داده‌شده</span>
+          <small class="stat-note" id="stat-quizzes-note">از ۴ آزمون</small>
+        </article>
       </section>
 
       <section class="courses" id="courses">
@@ -56,6 +83,6 @@
     <div class="garden-decor" aria-hidden="true">
       <span class="garden-flower flower-a">🌼</span><span class="garden-flower flower-b">🌷</span><span class="garden-flower flower-c">🌸</span><span class="garden-flower flower-d">🌻</span><span class="garden-flower flower-e">🌼</span><span class="garden-flower flower-f">🌷</span><span class="garden-leaf leaf-a">🌿</span><span class="garden-leaf leaf-b">🍃</span><span class="garden-leaf leaf-c">🌿</span>
     </div>
-    <aside class="nava-state" aria-label="حالت همراه نوا"><img id="nava-state-image" alt="ربات نوا" hidden /><span class="nava-blink" aria-hidden="true"></span><span class="nava-smile" aria-hidden="true">⌣</span><span class="nava-heart" aria-hidden="true">♥</span><video id="nava-state-video" muted playsinline preload="auto" hidden aria-label="ربات نوا"></video><nav class="nava-menu" aria-label="گزینه‌های نوا"><strong>نوا</strong><button class="nava-pick" type="button">انتخاب ربات</button><a href="chatbot.html?v=2">صحبت با نوا</a></nav></aside>
+    <aside class="nava-state" aria-label="حالت همراه نوا"><p class="nava-say" id="nava-say" hidden></p><img id="nava-state-image" alt="ربات نوا" hidden /><span class="nava-blink" aria-hidden="true"></span><span class="nava-smile" aria-hidden="true">⌣</span><span class="nava-heart" aria-hidden="true">♥</span><video id="nava-state-video" muted playsinline preload="auto" hidden aria-label="ربات نوا"></video><nav class="nava-menu" aria-label="گزینه‌های نوا"><strong>نوا</strong><button class="nava-pick" type="button">انتخاب ربات</button><a href="chatbot.html?v=2">صحبت با نوا</a></nav></aside>
   </body>
 </html>
