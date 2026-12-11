@@ -16,7 +16,7 @@ function greetReturningUser() {
 
   const name = String(account.firstName || '').trim() || 'دوست من';
   const insideSession = sessionStorage.getItem('aynovaSessionStarted');
-  heroLogin.href = insideSession ? 'dashboard.html' : 'signup.html?v=8';
+  heroLogin.href = insideSession ? 'dashboard.html' : 'signup.html?v=9';
   heroLogin.textContent = '';
   const label = document.createElement('span');
   label.textContent = insideSession ? `ادامهٔ خانهٔ آی‌نوا` : `ادامه با ${name}`;
@@ -27,7 +27,7 @@ function greetReturningUser() {
 
   if (heroWelcome) {
     heroWelcome.textContent = insideSession
-      ? `سلام ${name}! خوش برگشتی؛ خانهٔ آی‌نوا منتظرت است.`
+      ? `سلام ${name}! خانهٔ آی‌نوا منتظرت است.`
       : `سلام ${name}! اسم تو روی این دستگاه ذخیره شده؛ برای واردشدن فقط رمز عبور خودت را وارد کن.`;
     heroWelcome.hidden = false;
   }
