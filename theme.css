@@ -1,72 +1,70 @@
-/* Shared AyNova theme layer — loads after each page stylesheet.
-   Warm cream canvas, violet→pink brand gradient, sticker-style cards. */
+/* AyNova shared theme layer — loads after each page stylesheet.
+   Brand: navy #0f1e3f (primary) + sky #59bfdf (secondary), with sunny accents. */
 :root {
-  --nv-navy: #1b1a55;
-  --nv-indigo: #3b2f8f;
-  --nv-violet: #7b4bff;
-  --nv-purple: #a855f7;
-  --nv-pink: #ff5fa2;
-  --nv-coral: #ff7a59;
+  --nv-navy: #0f1e3f;
+  --nv-navy-soft: #1b3157;
+  --nv-sky: #59bfdf;
+  --nv-sky-strong: #2f9dc6;
+  --nv-sky-pale: #e8f7fd;
+  --nv-sky-line: #cfeaf5;
   --nv-sun: #ffc93c;
-  --nv-mint: #17c9a4;
-  --nv-ink: #221f52;
-  --nv-muted: #57507a;
-  --nv-cream: #fff8ec;
-  --nv-line: #eadffb;
-  --nv-brand: linear-gradient(100deg, #7b4bff 0%, #b44bff 55%, #ff5fa2 100%);
+  --nv-coral: #ff8a5b;
+  --nv-mint: #2fd3a8;
+  --nv-ink: #12203f;
+  --nv-muted: #5c7290;
+  --nv-paper: #ffffff;
+  --nv-brand: linear-gradient(96deg, #0f1e3f 0%, #1d6f9a 55%, #59bfdf 100%);
 }
 
 /* ---------- canvas ---------- */
 body:not(.garden-theme) {
-  color: #221f52 !important;
-  background-color: #fff8ec !important;
+  color: #12203f !important;
+  background-color: #f6fbfe !important;
   background-image:
-    radial-gradient(rgba(123, 75, 255, 0.1) 1.3px, transparent 1.3px),
-    radial-gradient(820px 480px at 90% -6%, #ffe6f2 0%, rgba(255, 230, 242, 0) 62%),
-    radial-gradient(760px 480px at -10% 4%, #eae1ff 0%, rgba(234, 225, 255, 0) 60%),
-    radial-gradient(720px 420px at 50% 106%, #e3fff7 0%, rgba(227, 255, 247, 0) 66%) !important;
-  background-size: 26px 26px, auto, auto, auto !important;
+    radial-gradient(rgba(89, 191, 223, 0.15) 1.4px, transparent 1.4px),
+    radial-gradient(720px 440px at 92% -8%, #dff4fd 0%, rgba(223, 244, 253, 0) 62%),
+    radial-gradient(680px 420px at -6% 6%, #e7f6ff 0%, rgba(231, 246, 255, 0) 60%),
+    radial-gradient(620px 380px at 50% 104%, #eafaf4 0%, rgba(234, 250, 244, 0) 64%) !important;
+  background-size: 28px 28px, auto, auto, auto !important;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat !important;
 }
 
 /* ---------- sidebar ---------- */
-.sidebar {
-  border-left-color: #eadffb !important;
-  background: rgba(255, 255, 255, 0.9) !important;
+body:not(.garden-theme) .sidebar {
+  border-left-color: #cfeaf5 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  box-shadow: -8px 0 30px rgba(27, 26, 85, 0.05);
+  box-shadow: -8px 0 30px rgba(15, 30, 63, 0.05);
 }
-.sidebar .brand {
-  color: #1b1a55 !important;
+body:not(.garden-theme) .sidebar .brand {
+  color: #0f1e3f !important;
   letter-spacing: -0.02em !important;
 }
-.sidebar .brand span,
+body:not(.garden-theme) .sidebar .brand span,
 .sidebar .brand em {
-  color: transparent !important;
-  background: var(--nv-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #2f9dc6 !important;
 }
-.sidebar nav a {
-  color: #5a5280 !important;
+body:not(.garden-theme) .sidebar nav a {
+  color: #546c88 !important;
+  border-radius: 14px !important;
   transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
-.sidebar nav a b {
-  color: #7b4bff !important;
+body:not(.garden-theme) .sidebar nav a b {
+  color: #2f9dc6 !important;
 }
-.sidebar nav a:hover {
-  color: #3b2f8f !important;
-  background: #f4edff !important;
+body:not(.garden-theme) .sidebar nav a:hover {
+  color: #0f1e3f !important;
+  background: #e8f7fd !important;
   transform: translateX(-3px);
 }
-.sidebar nav a.active {
+body:not(.garden-theme) .sidebar nav a.active {
   color: #fff !important;
-  background: var(--nv-brand) !important;
-  box-shadow: 0 12px 24px rgba(123, 75, 255, 0.32) !important;
+  background: linear-gradient(100deg, #0f1e3f 0%, #17325c 60%, #1d5a86 100%) !important;
+  box-shadow: 0 12px 24px rgba(15, 30, 63, 0.26) !important;
 }
-.sidebar nav a.active b {
-  color: #fff !important;
+body:not(.garden-theme) .sidebar nav a.active b {
+  color: #59bfdf !important;
 }
 
 /* ---------- page titles ---------- */
@@ -82,25 +80,42 @@ body:not(.garden-theme) {
 .quizzes-page h1,
 .dashboard .welcome h1,
 .signup-page h1 {
-  color: transparent;
-  background: linear-gradient(96deg, #1b1a55 0%, #5b2bd6 46%, #ff5fa2 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #0f1e3f !important;
+  letter-spacing: -0.045em;
+}
+/* playful underline under the title block */
+.dashboard .welcome,
+.profile-page > header,
+.progress-page > header,
+.courses-page > header {
+  position: relative;
 }
 
-/* ---------- cards: sticker depth + lift ---------- */
-[class*="card"],
-.auth-panel,
-.account-box,
-.continue-card,
-.chapter,
-.lesson-row {
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+/* ---------- cards: soft sticker depth + lift ---------- */
+body:not(.garden-theme) [class*="card"],
+body:not(.garden-theme) .auth-panel,
+body:not(.garden-theme) .account-box,
+body:not(.garden-theme) .continue-card,
+body:not(.garden-theme) .chapter,
+body:not(.garden-theme) .lesson-row {
+  border-color: #cfeaf5 !important;
+  border-radius: 22px;
+  background-color: #fff;
+  box-shadow: 0 12px 26px rgba(15, 30, 63, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-[class*="card"]:hover,
-.lesson-row:hover {
+body:not(.garden-theme) [class*="card"]:hover,
+body:not(.garden-theme) .lesson-row:hover {
   transform: translateY(-3px);
-  box-shadow: 0 20px 40px rgba(27, 26, 85, 0.12) !important;
+  border-color: #9fdcf1 !important;
+  box-shadow: 0 20px 40px rgba(15, 30, 63, 0.12) !important;
+}
+/* the Nava room scene must not shift on hover */
+body:not(.garden-theme) .room-card:hover,
+body:not(.garden-theme) .room-card,
+body:not(.garden-theme) .coin-card,
+body:not(.garden-theme) .coin-card:hover {
+  transform: none !important;
 }
 
 /* ---------- primary actions ---------- */
@@ -118,10 +133,10 @@ button[type="submit"],
   color: #fff !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: var(--nv-brand) !important;
-  box-shadow: 0 12px 24px rgba(255, 95, 162, 0.3) !important;
+  background: linear-gradient(100deg, #0f1e3f 0%, #1b3157 100%) !important;
+  box-shadow: 0 12px 24px rgba(15, 30, 63, 0.22) !important;
   font-weight: 800;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 button[type="submit"]:hover,
 .lesson-button:hover,
@@ -135,25 +150,41 @@ button[type="submit"]:hover,
 .courses a:hover,
 .chat-form button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 30px rgba(123, 75, 255, 0.38) !important;
+  background: linear-gradient(100deg, #17325c 0%, #2f9dc6 100%) !important;
+  box-shadow: 0 16px 30px rgba(47, 157, 198, 0.34) !important;
+}
+
+/* secondary / quiet buttons stay light with a sky outline */
+.lesson-header .back,
+.courses .back,
+.back {
+  color: #2f9dc6 !important;
+  font-weight: 700;
 }
 
 /* ---------- forms ---------- */
+input, select, textarea {
+  border-color: #dbe9f1 !important;
+  border-radius: 14px !important;
+  background-color: #fbfdff !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
 input:focus,
 select:focus,
 textarea:focus {
   outline: none !important;
-  border-color: #9d69f7 !important;
-  box-shadow: 0 0 0 4px rgba(123, 75, 255, 0.16) !important;
+  border-color: #59bfdf !important;
+  background-color: #fff !important;
+  box-shadow: 0 0 0 4px rgba(89, 191, 223, 0.18) !important;
 }
 
 /* ---------- progress bars ---------- */
 .progress-track {
-  background: #efe6fd !important;
+  background: #e3f3fa !important;
 }
 .progress-track span,
 .progress-track i {
-  background: var(--nv-brand) !important;
+  background: linear-gradient(90deg, #59bfdf, #0f1e3f) !important;
 }
 
 /* ---------- chips / badges / stat pills ---------- */
@@ -182,25 +213,34 @@ textarea:focus {
   .summary-grid,
   .quiz-cards,
   .challenge-cards {
-    margin-top: 30px !important;
+    margin-top: 28px !important;
   }
 }
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
   .sidebar {
-    border-left-color: #eadffb !important;
-    box-shadow: -12px 0 34px rgba(27, 26, 85, 0.18) !important;
+    border-left-color: #cfeaf5 !important;
+    box-shadow: -12px 0 34px rgba(15, 30, 63, 0.16) !important;
   }
   .sidebar nav a:hover {
     transform: none;
   }
   .mobile-nav-backdrop {
-    background: rgba(27, 26, 85, 0.34) !important;
+    background: rgba(15, 30, 63, 0.32) !important;
   }
   [class*="card"]:hover,
   .lesson-row:hover {
     transform: none;
+  }
+  /* keep the mobile bar compact and legible */
+  .sidebar nav a.active {
+    background: #e8f7fd !important;
+    color: #0f1e3f !important;
+    box-shadow: none !important;
+  }
+  .sidebar nav a.active b {
+    color: #2f9dc6 !important;
   }
 }
 
