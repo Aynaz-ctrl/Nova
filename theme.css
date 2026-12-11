@@ -67,7 +67,9 @@ body:not(.garden-theme) .sidebar nav a.active b {
   color: #59bfdf !important;
 }
 
-/* ---------- page titles ---------- */
+/* ---------- page titles: same model as the landing page ----------
+   تیتر همهٔ صفحه‌ها مثل صفحهٔ اول: متن گرادیانی سرمه‌ای به آبی و
+   برچسب بالای تیتر به شکل قرص آبی روشن. */
 .admin-page h1,
 .best-page h1,
 .certificate-page h1,
@@ -79,9 +81,54 @@ body:not(.garden-theme) .sidebar nav a.active b {
 .progress-page h1,
 .quizzes-page h1,
 .dashboard .welcome h1,
-.signup-page h1 {
-  color: #0f1e3f !important;
-  letter-spacing: -0.045em;
+.room-page .room-heading h1,
+.lesson-header h1 {
+  margin: 0 !important;
+  font-size: clamp(1.75rem, 3.3vw, 2.75rem) !important;
+  line-height: 1.32 !important;
+  letter-spacing: -0.05em !important;
+  color: transparent !important;
+  background: linear-gradient(96deg, #0f1e3f 0%, #2f9dc6 58%, #59bfdf 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+/* صفحه‌های فرم‌دار اندازهٔ خودشان را نگه می‌دارند و فقط همان مدل را می‌گیرند. */
+.signup-page h1,
+.form-title-row h1,
+.character-page h1 {
+  letter-spacing: -0.05em !important;
+  color: transparent !important;
+  background: linear-gradient(96deg, #0f1e3f 0%, #2f9dc6 58%, #59bfdf 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+/* برچسب بالای تیتر */
+.admin-page header > div > p,
+.best-title > p,
+.certificate-title > p,
+.challenge-title > p,
+.chat-title > p,
+.courses-page .title > p,
+.notebook-title > p,
+.profile-title > p,
+.progress-title > p,
+.quiz-title > p,
+.room-page .room-heading > p,
+.form-title-row > div > p,
+.lesson-header p {
+  display: inline-block !important;
+  margin: 0 0 14px !important;
+  padding: 7px 15px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: #2f9dc6 !important;
+  background: #e8f7fd !important;
+  box-shadow: inset 0 0 0 1px #cfeaf5 !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  line-height: 1.6 !important;
 }
 /* playful underline under the title block */
 .dashboard .welcome,
@@ -91,8 +138,9 @@ body:not(.garden-theme) .sidebar nav a.active b {
   position: relative;
 }
 
-/* ---------- cards: soft sticker depth + lift ---------- */
-body:not(.garden-theme) [class*="card"],
+/* ---------- cards: soft sticker depth + lift ----------
+   کارت انتخاب کاراکتر و متن داخلش هیچ عمق، سایه یا بالا‌پریدنی نمی‌گیرند. */
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy),
 body:not(.garden-theme) .auth-panel,
 body:not(.garden-theme) .account-box,
 body:not(.garden-theme) .continue-card,
@@ -104,11 +152,29 @@ body:not(.garden-theme) .lesson-row {
   box-shadow: 0 12px 26px rgba(15, 30, 63, 0.06);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-body:not(.garden-theme) [class*="card"]:hover,
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):hover,
 body:not(.garden-theme) .lesson-row:hover {
   transform: translateY(-3px);
   border-color: #9fdcf1 !important;
   box-shadow: 0 20px 40px rgba(15, 30, 63, 0.12) !important;
+}
+/* قاعدهٔ قطعی: کارت انتخاب کاراکتر و کارت انتخاب در پروفایل صاف می‌مانند. */
+body:not(.garden-theme) .character-card,
+body:not(.garden-theme) .character-card:hover,
+body:not(.garden-theme) .character-card:focus,
+body:not(.garden-theme) .character-card:focus-within,
+body:not(.garden-theme) .character-card:has(input:checked),
+body:not(.garden-theme) .card-copy,
+body:not(.garden-theme) .picker-option,
+body:not(.garden-theme) .picker-option:hover,
+body:not(.garden-theme) .picker-option.selected {
+  transform: none !important;
+  box-shadow: none !important;
+  background-color: #fff !important;
+}
+body:not(.garden-theme) .character-card:has(input:checked),
+body:not(.garden-theme) .picker-option.selected {
+  border-color: #2f9dc6 !important;
 }
 /* the Nava room scene must not shift on hover */
 body:not(.garden-theme) .room-card:hover,
@@ -232,6 +298,22 @@ textarea:focus {
   [class*="card"]:hover,
   .lesson-row:hover {
     transform: none;
+  }
+  /* تیترها روی گوشی کمی جمع‌تر می‌شوند ولی همان مدل گرادیانی را دارند. */
+  .admin-page h1,
+  .best-page h1,
+  .certificate-page h1,
+  .challenges-page h1,
+  .chat-page h1,
+  .courses-page h1,
+  .notebook-page h1,
+  .profile-page h1,
+  .progress-page h1,
+  .quizzes-page h1,
+  .dashboard .welcome h1,
+  .room-page .room-heading h1,
+  .lesson-header h1 {
+    font-size: clamp(1.6rem, 6.4vw, 2rem) !important;
   }
   /* keep the mobile bar compact and legible */
   .sidebar nav a.active {
