@@ -92,6 +92,7 @@ body:not(.garden-theme) .sidebar nav a.active b {
 }
 
 /* ---------- cards: soft sticker depth + lift ---------- */
+/* کارت انتخاب کاراکتر نباید عمق یا بالا‌پریدن بگیرد؛ فقط با قاب آبی انتخابش را نشان می‌دهد. */
 body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option),
 body:not(.garden-theme) .auth-panel,
 body:not(.garden-theme) .account-box,
@@ -114,8 +115,13 @@ body:not(.garden-theme) .lesson-row:hover {
 body:not(.garden-theme) .room-card:hover,
 body:not(.garden-theme) .room-card,
 body:not(.garden-theme) .coin-card,
-body:not(.garden-theme) .coin-card:hover {
+body:not(.garden-theme) .coin-card:hover,
+body:not(.garden-theme) .character-card,
+body:not(.garden-theme) .character-card:hover,
+body:not(.garden-theme) .picker-option,
+body:not(.garden-theme) .picker-option:hover {
   transform: none !important;
+  box-shadow: none !important;
 }
 
 /* ---------- primary actions ---------- */
