@@ -35,6 +35,35 @@ function greetReturningUser() {
 
 greetReturningUser();
 
+// افکت ورود: هر بخش وقتی به دید می‌رسد نرم بالا می‌آید.
+function setupEntryMotion() {
+  const targets = document.querySelectorAll(
+    '.hero-copy > *, .hero-visual, .section-heading, .about-copy, .about-spotlight, .feature-card, .contact-copy, .question-form'
+  );
+  if (!targets.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  targets.forEach((element, index) => {
+    element.classList.add('reveal');
+    if (element.classList.contains('feature-card')) {
+      element.style.setProperty('--reveal-delay', `${(index % 3) * 0.1}s`);
+    }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-in');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+  targets.forEach((element) => observer.observe(element));
+}
+
+setupEntryMotion();
+
 introButton.addEventListener('click', () => {
   introNotice.hidden = false;
 });
