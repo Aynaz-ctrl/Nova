@@ -84,15 +84,20 @@ body:not(.garden-theme) .sidebar nav a.active b {
 .room-page .room-heading h1,
 .lesson-header h1 {
   margin: 0 !important;
-  /* گرادیان به اندازهٔ خود متن باشد، نه عرض کل بلوک؛ وگرنه تیترهای
-     کوتاه فقط انتهای آبی گرادیان را نشان می‌دهند و یک‌رنگ دیده می‌شوند. */
-  width: fit-content !important;
+  /* کادر تیتر دقیقاً به اندازهٔ خود متن است تا گرادیان روی کل کلمه بیفتد،
+     نه روی عرض بلوک؛ وگرنه تیتر کوتاه یک‌رنگ آبی دیده می‌شود.
+     display:table در همهٔ مرورگرها متن را جمع می‌کند و در خط خودش می‌ماند. */
+  display: table !important;
   max-width: 100% !important;
   font-size: clamp(1.75rem, 3.3vw, 2.75rem) !important;
   line-height: 1.32 !important;
   letter-spacing: -0.05em !important;
   color: transparent !important;
-  background: linear-gradient(96deg, #0f1e3f 0%, #2f9dc6 58%, #59bfdf 100%) !important;
+  /* در متن فارسی خواندن از راست شروع می‌شود، پس سرمه‌ای را لبهٔ راست
+     می‌گذاریم تا هر تیتر از سرمه‌ای شروع شود و به آبی برسد. */
+  background: linear-gradient(to left, #0f1e3f 0%, #1b3157 38%, #2f9dc6 74%, #59bfdf 100%) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -101,12 +106,14 @@ body:not(.garden-theme) .sidebar nav a.active b {
 .signup-page h1,
 .form-title-row h1,
 .character-page h1 {
-  width: fit-content !important;
+  display: table !important;
   max-width: 100% !important;
   margin-inline: auto !important;
   letter-spacing: -0.05em !important;
   color: transparent !important;
-  background: linear-gradient(96deg, #0f1e3f 0%, #2f9dc6 58%, #59bfdf 100%) !important;
+  background: linear-gradient(to left, #0f1e3f 0%, #1b3157 38%, #2f9dc6 74%, #59bfdf 100%) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
