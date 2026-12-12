@@ -1,16 +1,10 @@
 /* ==========================================================================
    AyNova — لایهٔ «اصول لندینگ»
-   بعد از استایل هر صفحه، theme.css و playful.css بار می‌شود و همان قواعدی را
-   که یک صفحهٔ فرود خوب لازم دارد، روی همهٔ صفحه‌ها یکدست می‌کند:
-     ۱) سلسله‌مراتب: تیتر متعادل، پاراگراف خوانا و کوتاه‌تر از ۷۰ کاراکتر
-     ۲) ریتم عمودی یکسان: فاصلهٔ تیتر صفحه تا محتوا
-     ۳) یک دکمهٔ اصلی و هدف لمسی استاندارد (۴۴px)
-     ۴) حالت فوکوس روشن و قابل‌دیدن روی همهٔ عناصر تعاملی
-     ۵) لنگرها زیر نوار امتیاز ثابت پنهان نشوند
-     ۶) احترام به prefers-reduced-motion
+   بعد از استایل هر صفحه، theme.css و playful.css بار می‌شود.
+   بخش اول: قواعد مشترک همهٔ صفحه‌ها (خوانایی، فوکوس، هدف لمسی، ریتم تیتر)
+   بخش دوم: اصول صفحهٔ فرود، دیده‌شدنی — یک CTA غالب، ارزش پیشنهادی در نمای
+            اول، ریتم عمودی یکسان بخش‌ها و تکرار CTA در پایان صفحه
    فقط دو رنگ برند: سرمه‌ای #0f1e3f و آبی #59bfdf؛ بقیه، سایه‌روشن همان دو.
-   قواعد با :where نوشته شده‌اند تا استایل اختصاصی هر صفحه همیشه اولویت
-   داشته باشد و این لایه فقط جاهای خالی را پر کند.
    ========================================================================== */
 
 :root {
@@ -21,16 +15,17 @@
   --nvp-focus-on-navy: #8fe0f8;
 }
 
-/* ---------- ۱) سلسله‌مراتب و خوانایی ---------- */
+/* ==========================================================================
+   بخش اول — قواعد مشترک
+   ========================================================================== */
+
+/* ---------- سلسله‌مراتب و خوانایی ---------- */
 :where(h1, h2, h3, h4) {
   text-wrap: balance;
 }
 :where(p, li, dd, blockquote) {
   line-height: var(--nvp-line);
   text-wrap: pretty;
-}
-:where(main p) {
-  max-width: var(--nvp-measure);
 }
 /* متن‌های کوچک روی زمینهٔ روشن باید کنتراست کافی داشته باشند */
 body:not(.garden-theme) .continue-eyebrow,
@@ -39,12 +34,12 @@ body:not(.garden-theme) .intro-notice {
   color: var(--nvp-focus) !important;
 }
 
-/* ---------- ۲) ریتم عمودی: فاصلهٔ تیتر صفحه تا محتوا یکدست باشد ---------- */
+/* ---------- ریتم: فاصلهٔ تیتر صفحه تا محتوا یکدست باشد ---------- */
 :where(.title, .challenge-title, .quiz-title, .progress-title, .profile-title, .chat-title, .best-title) {
   margin-bottom: clamp(18px, 2.4vw, 30px);
 }
 
-/* ---------- ۳) یک دکمهٔ اصلی، هدف لمسی ۴۴px ---------- */
+/* ---------- هدف لمسی ۴۴px ---------- */
 :where(a, button, [role="button"], summary, label[for]) {
   touch-action: manipulation;
 }
@@ -55,7 +50,7 @@ body:not(.garden-theme) .intro-notice {
   justify-content: center;
 }
 
-/* ---------- ۴) فوکوس روشن روی همهٔ عناصر تعاملی ---------- */
+/* ---------- فوکوس روشن روی همهٔ عناصر تعاملی ---------- */
 :where(a, button, [role="button"], summary, [tabindex]):focus-visible {
   outline: 3px solid var(--nvp-focus);
   outline-offset: 3px;
@@ -68,12 +63,12 @@ body:not(.garden-theme) :where(input, select, textarea):focus-visible {
   outline-offset: 2px !important;
 }
 
-/* ---------- ۵) لنگرها زیر نوار امتیاز ثابت نمانند ---------- */
+/* ---------- لنگرها زیر نوار امتیاز ثابت نمانند ---------- */
 :where([id]) {
   scroll-margin-top: 104px;
 }
 
-/* ---------- ۶) حرکت کمتر برای کسی که ترجیح می‌دهد ---------- */
+/* ---------- حرکت کمتر برای کسی که ترجیح می‌دهد ---------- */
 @media (prefers-reduced-motion: reduce) {
   :where(*, *::before, *::after) {
     animation-duration: 0.001ms !important;
@@ -83,7 +78,206 @@ body:not(.garden-theme) :where(input, select, textarea):focus-visible {
   }
 }
 
+/* ==========================================================================
+   بخش دوم — اصول صفحهٔ فرود (دیده‌شدنی)
+   ========================================================================== */
+
+/* ---------- ۱) بالای صفحه: تیتر، توضیح و دکمهٔ اصلی در همان نمای اول ---------- */
+body:not(.garden-theme) .site-header {
+  height: 74px;
+}
+body:not(.garden-theme) .hero {
+  min-height: 0;
+  padding-block: clamp(12px, 3vh, 32px) clamp(44px, 6vh, 70px);
+}
+body:not(.garden-theme) .hero-copy > .eyebrow {
+  margin-bottom: 18px;
+}
+body:not(.garden-theme) .hero h1 {
+  font-size: clamp(2.5rem, 5vw, 4.4rem);
+  line-height: 1.16;
+}
+body:not(.garden-theme) .hero-description {
+  max-width: 44ch;
+  margin-block: 20px 26px;
+  font-size: clamp(1.02rem, 1.3vw, 1.16rem);
+  line-height: 2;
+}
+
+/* ---------- ۲) یک دکمهٔ اصلی: CTA غالب، دکمهٔ دوم آرام‌تر ---------- */
+body:not(.garden-theme) .hero-actions {
+  gap: 14px;
+}
+body:not(.garden-theme) .hero-actions .primary-button {
+  min-height: 58px;
+  padding: 16px 34px;
+  font-size: 1.06rem;
+}
+body:not(.garden-theme) .hero-actions .intro-button {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #b9e3f2 !important;
+  background: #ffffff !important;
+  color: var(--nvp-focus) !important;
+  font-size: .92rem;
+  font-weight: 700;
+  box-shadow: none !important;
+}
+body:not(.garden-theme) .hero-actions .intro-button:hover {
+  border-color: #59bfdf !important;
+  background: #f2fbff !important;
+}
+
+/* ---------- ۳) ارزش پیشنهادی در یک نگاه: سه مزیت کوتاه زیر دکمه‌ها ---------- */
+body:not(.garden-theme) .hero-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+body:not(.garden-theme) .hero-proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #3d5b7d;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body:not(.garden-theme) .hero-proof li::before {
+  content: "✓";
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(150deg, #59bfdf, #2f9dc6);
+  box-shadow: 0 0 0 3px rgba(89, 191, 223, .16);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+/* ---------- ۴) دکمهٔ شروع، همیشه در دسترس در سربرگ ---------- */
+body:not(.garden-theme) .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body:not(.garden-theme) .header-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: linear-gradient(100deg, #0f1e3f 0%, #1b4d7d 55%, #2f9dc6 100%);
+  box-shadow: 0 10px 20px rgba(15, 30, 63, .20);
+  font-size: .9rem;
+  font-weight: 800;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+body:not(.garden-theme) .header-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px rgba(47, 157, 198, .32);
+}
+
+/* ---------- ۵) ریتم عمودی یکسان بین بخش‌های صفحه ---------- */
+body:not(.garden-theme) .about,
+body:not(.garden-theme) .features,
+body:not(.garden-theme) .contact {
+  padding-block: clamp(58px, 7vw, 100px);
+}
+body:not(.garden-theme) .section-heading {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+body:not(.garden-theme) .section-heading.centered {
+  justify-items: center;
+}
+body:not(.garden-theme) .section-heading .eyebrow {
+  margin-bottom: 0;
+}
+body:not(.garden-theme) .section-heading h2 {
+  max-width: 24ch;
+}
+
+/* ---------- ۶) تکرار CTA در پایان صفحه ---------- */
+body:not(.garden-theme) .cta-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  margin-block: clamp(16px, 3vw, 32px) 0;
+  padding: clamp(26px, 4vw, 44px) clamp(24px, 4vw, 48px);
+  border-radius: 32px;
+  color: #ffffff;
+  background:
+    radial-gradient(320px 220px at 92% 0%, rgba(89, 191, 223, .34), rgba(89, 191, 223, 0) 70%),
+    linear-gradient(120deg, #0f1e3f 0%, #16315a 52%, #1d5a86 100%);
+  box-shadow: 0 26px 52px rgba(15, 30, 63, .26);
+}
+body:not(.garden-theme) .cta-band h2 {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  line-height: 1.35;
+}
+body:not(.garden-theme) .cta-band p {
+  max-width: 46ch;
+  margin: 0;
+  color: #cfe7f5;
+  font-size: 1rem;
+  line-height: 1.95;
+}
+body:not(.garden-theme) .cta-band-button {
+  min-height: 56px;
+  padding: 15px 30px;
+  color: #0f1e3f !important;
+  background: linear-gradient(120deg, #9fdcf1, #59bfdf 60%, #2f9dc6) !important;
+  box-shadow: 0 14px 28px rgba(8, 20, 42, .28) !important;
+  font-size: 1.02rem;
+  white-space: nowrap;
+}
+body:not(.garden-theme) .cta-band-button:hover {
+  background: linear-gradient(120deg, #b9e8f8, #6cc9e6 60%, #2f9dc6) !important;
+}
+
 /* ---------- ۷) موبایل: دکمهٔ اصلی تمام‌عرض و در دسترس شست ---------- */
+@media (max-width: 760px) {
+  body:not(.garden-theme) .site-header {
+    height: 64px;
+  }
+  body:not(.garden-theme) .header-cta {
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: .78rem;
+  }
+  body:not(.garden-theme) .hero-proof {
+    gap: 8px 14px;
+    margin-top: 22px;
+  }
+  body:not(.garden-theme) .hero-proof li {
+    font-size: .86rem;
+  }
+  body:not(.garden-theme) .cta-band {
+    grid-template-columns: 1fr;
+    text-align: center;
+    border-radius: 26px;
+  }
+  body:not(.garden-theme) .cta-band p {
+    margin-inline: auto;
+  }
+  body:not(.garden-theme) .cta-band-button {
+    width: 100%;
+  }
+}
+
 @media (max-width: 560px) {
   :where(.hero-actions) {
     width: 100%;
@@ -91,7 +285,7 @@ body:not(.garden-theme) :where(input, select, textarea):focus-visible {
   :where(.hero-actions > .primary-button, .hero-actions > .intro-button) {
     width: 100%;
   }
-  :where(main p) {
-    max-width: none;
+  body:not(.garden-theme) .header-cta .cta-word {
+    display: none;
   }
 }

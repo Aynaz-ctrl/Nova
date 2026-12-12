@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=19" />
-    <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="playful.css?v=5" /><link rel="stylesheet" href="principles.css?v=1" />
+    <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="playful.css?v=5" /><link rel="stylesheet" href="principles.css?v=2" />
     <script src="api.js?v=2" defer></script>
     <script src="errors.js?v=2" defer></script>
     <script src="auth.js?v=5" defer></script>
@@ -34,20 +34,29 @@
         <span class="logo-word">Aynova</span>
         <span class="logo-ai">AI</span>
       </a>
-      <a class="header-link" href="#about">دربارهٔ آی‌نوا</a>
+      <div class="header-actions">
+        <a class="header-link" href="#about">دربارهٔ آی‌نوا</a>
+        <a class="header-cta" href="signup.html?v=9">شروع <span class="cta-word">یادگیری</span></a>
+      </div>
     </header>
 
     <main id="top">
       <section class="hero section-shell">
         <div class="hero-copy">
+          <p class="eyebrow">آموزش هوش مصنوعی برای بچه‌ها</p>
           <h1><em>هوش مصنوعی</em> را<br />قدم‌به‌قدم یاد بگیر</h1>
           <p class="hero-description">
             آی‌نوا یک مسیر آموزشی تعاملی برای کودکان و نوجوانان است؛ جایی برای شناخت هوش مصنوعی و ساختن ایده‌های واقعی.
           </p>
           <div class="hero-actions">
             <a class="primary-button" id="hero-login" href="signup.html?v=9">ورود <span aria-hidden="true">←</span></a>
-            <button class="intro-button" id="intro-button" type="button">آشنایی کامل با دوره‌های نوا <span aria-hidden="true">▶</span></button>
+            <button class="intro-button" id="intro-button" type="button">آشنایی با دوره‌های نوا <span aria-hidden="true">▶</span></button>
           </div>
+          <ul class="hero-proof">
+            <li>شروع از صفر</li>
+            <li>هر درس چند دقیقه</li>
+            <li>تمرین بعد از هر درس</li>
+          </ul>
           <p class="intro-notice" id="intro-notice" role="status" hidden>ویدیوی معرفی به‌زودی اینجا قرار می‌گیرد.</p>
         </div>
 
@@ -105,6 +114,7 @@
 
       <section class="features section-shell" aria-labelledby="features-title">
         <div class="section-heading centered">
+          <p class="eyebrow">روش یادگیری نوا</p>
           <h2 id="features-title">یادگیری، فقط دیدن یک ویدیو نیست</h2>
         </div>
         <div class="feature-grid">
@@ -124,6 +134,14 @@
             <p>با امتیاز، مرحله و مسیر پیشرفت، کودک همیشه می‌داند کجاست و قدم بعدی چیست.</p>
           </article>
         </div>
+      </section>
+
+      <section class="cta-band section-shell" aria-labelledby="cta-title">
+        <div class="cta-band-copy">
+          <h2 id="cta-title">همین امروز مسیر یادگیری را شروع کن</h2>
+          <p>حساب بساز، درس اول را ببین و اولین امتیازت را بگیر.</p>
+        </div>
+        <a class="primary-button cta-band-button" href="signup.html?v=9">شروع یادگیری <span aria-hidden="true">←</span></a>
       </section>
 
       <section class="contact section-shell" id="contact" aria-labelledby="contact-title">
