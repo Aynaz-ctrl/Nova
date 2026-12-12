@@ -209,25 +209,24 @@ body:not(.garden-theme) .stat-card:nth-child(1) .stat-icon { background: linear-
 body:not(.garden-theme) .stat-card:nth-child(2) .stat-icon { color: #ffffff !important; background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important; }
 body:not(.garden-theme) .stat-card:nth-child(3) .stat-icon { color: #0f1e3f !important; background: linear-gradient(150deg, #9fdcf1, #59bfdf) !important; }
 
-/* کارت «ادامهٔ آموزش»: بلوک سرمه‌ای درخشان */
+/* کارت «ادامهٔ آموزش»: روشن مثل بقیهٔ کارت‌ها */
 body:not(.garden-theme) .continue-card {
   position: relative;
   overflow: hidden;
-  border-color: transparent !important;
-  color: #ffffff !important;
+  border-color: #d6eef8 !important;
+  color: #0f1e3f !important;
   background:
-    radial-gradient(340px 220px at 100% 0%, rgba(89, 191, 223, 0.55), rgba(89, 191, 223, 0) 70%),
-    radial-gradient(300px 200px at 0% 100%, rgba(47, 157, 198, 0.38), rgba(47, 157, 198, 0) 70%),
-    linear-gradient(135deg, #0f1e3f 0%, #163a63 55%, #1d5a86 100%) !important;
-  box-shadow: 0 24px 50px rgba(15, 30, 63, 0.28), inset 0 0 0 1px rgba(89, 191, 223, 0.28) !important;
+    radial-gradient(340px 220px at 100% 0%, rgba(89, 191, 223, 0.22), rgba(89, 191, 223, 0) 70%),
+    linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, #eefaff 60%, #ffffff) 100%) !important;
+  box-shadow: inset 0 6px 0 #59bfdf, 0 16px 34px rgba(15, 30, 63, 0.10) !important;
 }
-body:not(.garden-theme) .continue-card h2 { color: #ffffff !important; }
-body:not(.garden-theme) .continue-eyebrow { color: #9fe6fb !important; letter-spacing: 0.04em; }
-body:not(.garden-theme) .continue-meta { color: #c9e2f3 !important; }
-body:not(.garden-theme) .continue-progress strong { color: #ffffff !important; }
+body:not(.garden-theme) .continue-card h2 { color: #0f1e3f !important; }
+body:not(.garden-theme) .continue-eyebrow { color: #2f9dc6 !important; letter-spacing: 0.04em; }
+body:not(.garden-theme) .continue-meta { color: #58738b !important; }
+body:not(.garden-theme) .continue-progress strong { color: #0f1e3f !important; }
 body:not(.garden-theme) .continue-card .progress-track {
-  background: rgba(255, 255, 255, 0.20) !important;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+  background: #e3f2fa !important;
+  box-shadow: inset 0 1px 3px rgba(15, 30, 63, 0.08);
 }
 body:not(.garden-theme) .continue-card .progress-track span {
   background-image:
@@ -235,9 +234,9 @@ body:not(.garden-theme) .continue-card .progress-track span {
     linear-gradient(90deg, #59bfdf, #a9e8fa) !important;
 }
 body:not(.garden-theme) .continue-card .lesson-button {
-  color: #062a44 !important;
-  background: linear-gradient(100deg, #59bfdf 0%, #8fe0f4 100%) !important;
-  box-shadow: 0 10px 22px rgba(89, 191, 223, 0.45) !important;
+  color: #ffffff !important;
+  background: linear-gradient(100deg, #0f1e3f 0%, #2f9dc6 100%) !important;
+  box-shadow: 0 10px 22px rgba(15, 30, 63, 0.22) !important;
 }
 
 /* ---------- ۵) فصل‌ها و درس‌ها ---------- */
@@ -371,21 +370,21 @@ body:not(.garden-theme) .quiz-result {
 body:not(.garden-theme) .summary-card:nth-child(2) { --nv-accent: #59bfdf !important; --nv-tint: #f4fcff !important; }
 body:not(.garden-theme) .summary-card:nth-child(3) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .summary-card.overall {
-  border-color: transparent !important;
-  color: #ffffff !important;
+  border-color: #d6eef8 !important;
+  color: #0f1e3f !important;
   background:
-    radial-gradient(260px 180px at 100% 0%, rgba(89, 191, 223, 0.50), rgba(89, 191, 223, 0) 70%),
-    linear-gradient(135deg, #0f1e3f 0%, #163a63 58%, #1d5a86 100%) !important;
-  box-shadow: 0 22px 44px rgba(15, 30, 63, 0.26), inset 0 0 0 1px rgba(89, 191, 223, 0.26) !important;
+    radial-gradient(260px 180px at 100% 0%, rgba(89, 191, 223, 0.22), rgba(89, 191, 223, 0) 70%),
+    linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, #eefaff 60%, #ffffff) 100%) !important;
+  box-shadow: inset 0 6px 0 #0f1e3f, 0 16px 34px rgba(15, 30, 63, 0.10) !important;
 }
 body:not(.garden-theme) .summary-card.overall > span,
-body:not(.garden-theme) .summary-card.overall small { color: #c9e2f3 !important; }
-body:not(.garden-theme) .summary-card.overall strong { color: #ffffff !important; }
-body:not(.garden-theme) .summary-card.overall .progress-track { background: rgba(255, 255, 255, 0.20) !important; }
+body:not(.garden-theme) .summary-card.overall small { color: #58738b !important; }
+body:not(.garden-theme) .summary-card.overall strong { color: #0f1e3f !important; }
+body:not(.garden-theme) .summary-card.overall .progress-track { background: #e3f2fa !important; }
 body:not(.garden-theme) .summary-card.overall .progress-track i {
   background-image:
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.35) 0 9px, rgba(255, 255, 255, 0) 9px 20px),
-    linear-gradient(90deg, #59bfdf, #a9e8fa) !important;
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.30) 0 9px, rgba(255, 255, 255, 0) 9px 20px),
+    linear-gradient(90deg, #59bfdf, #2f9dc6) !important;
 }
 body:not(.garden-theme) .insight-card {
   border-radius: 22px !important;
@@ -694,16 +693,18 @@ body:not(.garden-theme) .feature-card:nth-child(3) .feature-icon {
   background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
 }
 body:not(.garden-theme) .feature-card.featured {
-  border-color: transparent !important;
+  border-color: #d6eef8 !important;
   background:
-    radial-gradient(280px 200px at 100% 0%, rgba(89, 191, 223, 0.50), rgba(89, 191, 223, 0) 70%),
-    linear-gradient(150deg, #0f1e3f 0%, #163a63 58%, #1d5a86 100%) !important;
-  box-shadow: 0 24px 46px rgba(15, 30, 63, 0.28), inset 0 6px 0 #59bfdf !important;
+    radial-gradient(280px 200px at 100% 0%, rgba(89, 191, 223, 0.22), rgba(89, 191, 223, 0) 70%),
+    linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, #eefaff 60%, #ffffff) 100%) !important;
+  box-shadow: inset 0 6px 0 #59bfdf, 0 16px 34px rgba(15, 30, 63, 0.10) !important;
 }
 body:not(.garden-theme) .feature-card.featured .feature-icon {
-  color: #0f1e3f;
-  background: linear-gradient(150deg, #ffffff, #c9ecfa) !important;
+  color: #ffffff;
+  background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
 }
+body:not(.garden-theme) .feature-card.featured h3 { color: #0f1e3f !important; }
+body:not(.garden-theme) .feature-card.featured p { color: #58738b !important; }
 body:not(.garden-theme) .contact-list li {
   border-color: #d6eef8 !important;
   border-radius: 18px !important;
@@ -784,7 +785,7 @@ body:not(.garden-theme) .sidebar .brand span {
     font-size: 0.72rem;
   }
   body:not(.garden-theme) .continue-card {
-    box-shadow: 0 18px 36px rgba(15, 30, 63, 0.26), inset 0 0 0 1px rgba(89, 191, 223, 0.28) !important;
+    box-shadow: inset 0 5px 0 #59bfdf, 0 14px 30px rgba(15, 30, 63, 0.10) !important;
   }
   body:not(.garden-theme) .welcome::before,
   body:not(.garden-theme) .challenge-title::before,
