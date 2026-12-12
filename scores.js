@@ -67,31 +67,31 @@
         align-items: center;
         gap: 8px;
         padding: 7px 12px 7px 12px;
-        border: 1px solid #d6ecf5;
+        border: 1px solid #2b4a78;
         border-radius: 999px;
-        background: linear-gradient(180deg, #ffffff 0%, #f1fbff 100%);
-        box-shadow: 0 10px 26px -14px rgb(15 30 63 / 45%);
+        background: linear-gradient(150deg, #17325c 0%, #0f1e3f 100%);
+        box-shadow: 0 11px 24px -12px rgb(15 30 63 / 70%), 0 0 0 3px rgb(89 191 223 / 16%);
         font: inherit;
         cursor: pointer;
         transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
       }
       .score-dock { transition: opacity .2s ease, transform .2s ease; }
       body.score-muted .score-dock { opacity: 0; transform: translateY(-6px); pointer-events: none; }
-      .score-pill:hover { border-color: #a9def0; box-shadow: 0 14px 30px -14px rgb(44 111 140 / 50%); }
+      .score-pill:hover { border-color: #59bfdf; box-shadow: 0 14px 30px -12px rgb(15 30 63 / 70%), 0 0 0 4px rgb(89 191 223 / 26%); }
       .score-pill:active { transform: scale(.97); }
-      .score-pill[aria-expanded="true"] { border-color: #9adcf0; background: #f4fdff; }
+      .score-pill[aria-expanded="true"] { border-color: #59bfdf; background: linear-gradient(150deg, #1d5a86 0%, #17325c 100%); }
       .score-gem { width: 20px; height: 22px; flex: 0 0 auto; filter: drop-shadow(0 3px 6px rgb(44 140 200 / 35%)); }
       .score-copy { display: grid; line-height: 1.1; text-align: start; }
       .score-copy b {
         font-size: 1.02rem;
         font-weight: 800;
         font-variant-numeric: tabular-nums;
-        color: #0b4b6b;
+        color: #ffffff;
         transition: color .25s ease;
       }
-      .score-copy small { color: #6d8497; font-size: .58rem; font-weight: 700; letter-spacing: .02em; }
+      .score-copy small { color: #bfe3f4; font-size: .58rem; font-weight: 700; letter-spacing: .02em; }
       .score-dock.is-bumped .score-pill { animation: score-bump .55s cubic-bezier(.3, 1.5, .5, 1); }
-      .score-dock.is-bumped .score-copy b { color: #1f8fb8; }
+      .score-dock.is-bumped .score-copy b { color: #8fe0f8; }
       @keyframes score-bump {
         0% { transform: scale(1); }
         35% { transform: scale(1.14) rotate(-2deg); }

@@ -167,7 +167,7 @@ body:not(.garden-theme) .form-title-row > span {
 }
 
 /* ---------- ۴) کارت‌ها: نوار رنگی بالا و ته‌رنگ ملایم ---------- */
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card),
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best),
 body:not(.garden-theme) .chapter {
   --nv-accent: #59bfdf;
   --nv-tint: #f5fcff;
@@ -179,7 +179,7 @@ body:not(.garden-theme) .chapter {
   background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 38%, #ffffff) 100%);
   box-shadow: inset 0 5px 0 var(--nv-accent), 0 16px 34px rgba(15, 30, 63, 0.08);
 }
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):hover {
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best):hover {
   transform: translateY(-4px);
   border-color: var(--nv-accent) !important;
   background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 88%, #ffffff) 100%) !important;
@@ -305,14 +305,39 @@ body:not(.garden-theme) .challenge-card b {
   font-weight: 800 !important;
 }
 body:not(.garden-theme) .challenge-best {
-  --nv-accent: #0f1e3f !important;
-  --nv-tint: #eaf6fd !important;
-  background-image: linear-gradient(150deg, #ffffff 0%, #e3f4fd 100%) !important;
+  --nv-accent: #59bfdf !important;
+  --nv-tint: #17325c !important;
+  border-color: #274a7a !important;
+  background-image: linear-gradient(150deg, #17325c 0%, #0f1e3f 100%) !important;
+  box-shadow: inset 0 5px 0 #59bfdf, 0 18px 36px rgba(15, 30, 63, 0.26) !important;
+}
+body:not(.garden-theme) .challenge-best:hover {
+  border-color: #59bfdf !important;
+  background-image: linear-gradient(150deg, #1d5a86 0%, #17325c 100%) !important;
+  box-shadow: inset 0 5px 0 #59bfdf, 0 24px 46px rgba(15, 30, 63, 0.34), 0 0 0 4px rgba(89, 191, 223, 0.20) !important;
 }
 body:not(.garden-theme) .challenge-best .challenge-number {
-  color: #0f1e3f !important;
-  background: linear-gradient(150deg, #ffffff, #c9ecfa) !important;
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(89, 191, 223, 0.35);
+}
+body:not(.garden-theme) .challenge-best strong { color: #ffffff !important; }
+body:not(.garden-theme) .challenge-best small { color: #bfe3f4 !important; }
+body:not(.garden-theme) .challenge-best b { color: #8fe0f8 !important; }
+
+/* چیپ دفترچهٔ یادداشت در صفحهٔ دوره‌ها: همان سرمه‌ای برند. */
+body:not(.garden-theme) .notebook-chip {
+  border-color: #274a7a !important;
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #17325c 0%, #0f1e3f 100%) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 30, 63, 0.60), 0 0 0 3px rgba(89, 191, 223, 0.14);
+}
+body:not(.garden-theme) .notebook-chip:hover,
+body:not(.garden-theme) .notebook-chip:focus-visible {
+  border-color: #59bfdf !important;
+  background: linear-gradient(150deg, #1d5a86 0%, #17325c 100%) !important;
+  box-shadow: 0 14px 26px -10px rgba(15, 30, 63, 0.60), 0 0 0 4px rgba(89, 191, 223, 0.24) !important;
+  outline: none;
 }
 body:not(.garden-theme) .challenge-visual {
   border: 1px solid #bfe7f5;
