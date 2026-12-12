@@ -30,7 +30,7 @@ button { font: inherit; }
 
 /* ---------- صحنهٔ اتاق ---------- */
 .room-card { margin-top: 24px; overflow: hidden; border: 1px solid #dbe7ee; border-radius: 28px; background: #fff; box-shadow: 0 26px 60px -42px rgb(15 30 63 / 70%), 0 2px 4px rgb(15 30 63 / 4%); }
-.room-stage { position: relative; aspect-ratio: 16 / 10; min-height: 360px; overflow: hidden; background: #f6f1e6; isolation: isolate; }
+.room-stage { position: relative; aspect-ratio: 16 / 10; min-height: 360px; overflow: hidden; background: #e6f1f6; isolation: isolate; }
 .room-scene { position: absolute; inset: 0; }
 
 /* دیوار پشت */
@@ -42,11 +42,11 @@ button { font: inherit; }
 .wall-baseboard { position: absolute; inset: auto 0 0 0; height: 11px; background: linear-gradient(180deg, #ffffff, #dfeef5 70%, #cfe2ec); box-shadow: 0 -2px 5px rgb(15 30 63 / 8%); }
 .wall-window { position: absolute; top: 15%; left: 8%; width: 21%; height: 42%; overflow: hidden; border: 5px solid #fff; border-radius: 10px; background: linear-gradient(178deg, #9fdcf5 0%, #cfeeff 45%, #eefbff 100%); box-shadow: 0 12px 22px -14px rgb(15 30 63 / 55%), inset 0 0 0 1px #cfe6f2; }
 .wall-window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, transparent 40%, rgb(255 255 255 / 68%) 42%, rgb(255 255 255 / 68%) 47%, transparent 49%); }
-.window-sun { position: absolute; top: 16%; right: 18%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff8d8 0 50%, rgb(255 244 196 / 55%) 62%, transparent 72%); filter: blur(.4px); }
+.window-sun { position: absolute; top: 16%; right: 18%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #dbf2fc 0 50%, rgb(200 235 251 / 55%) 62%, transparent 72%); filter: blur(.4px); }
 .window-cloud { position: absolute; left: 12%; bottom: 26%; width: 46%; height: 13%; border-radius: 999px; background: linear-gradient(180deg, rgb(255 255 255 / 95%), rgb(232 246 255 / 85%)); }
 .window-cloud.small { left: 46%; bottom: 48%; width: 26%; height: 9%; opacity: .8; }
 
-.wall-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(104deg, rgb(255 250 224 / 60%) 0%, rgb(255 250 224 / 28%) 24%, transparent 46%); mix-blend-mode: screen; }
+.wall-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(104deg, rgb(226 245 253 / 60%) 0%, rgb(226 245 253 / 28%) 24%, transparent 46%); mix-blend-mode: screen; }
 .wall-shade { position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgb(44 111 140 / 12%)); }
 
 /* دیوارهای کناری */
@@ -57,18 +57,18 @@ button { font: inherit; }
 /* کف با پرسپکتیو */
 .room-floor { position: absolute; inset: 67% 0 0 0; overflow: hidden; background: linear-gradient(178deg, #cfe4ee 0%, #bfd9e7 38%, #a8c6d8 100%); clip-path: polygon(3.6% 0, 96.4% 0, 100% 100%, 0 100%); }
 .room-floor::after { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(96deg, rgb(255 255 255 / 30%) 0 2px, transparent 2px 5.2%), repeating-linear-gradient(178deg, rgb(15 30 63 / 7%) 0 1px, transparent 1px 3.6%); opacity: .65; }
-.floor-grain { position: absolute; inset: 0; background: radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 40%), transparent 60%), radial-gradient(70% 90% at 22% 05%, rgb(255 246 214 / 45%), transparent 70%); }
+.floor-grain { position: absolute; inset: 0; background: radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 40%), transparent 60%), radial-gradient(70% 90% at 22% 05%, rgb(217 241 252 / 45%), transparent 70%); }
 .room-corner { position: absolute; inset: 66.3% 3.4% auto; height: 5px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 78%), transparent); pointer-events: none; }
 
 /* نور و سایهٔ کلی */
-.room-glow { position: absolute; inset: 0; z-index: 285; pointer-events: none; background: radial-gradient(60% 45% at 20% 62%, rgb(255 248 220 / 26%), transparent 70%), radial-gradient(80% 60% at 84% 96%, rgb(15 30 63 / 16%), transparent 75%); mix-blend-mode: soft-light; }
+.room-glow { position: absolute; inset: 0; z-index: 285; pointer-events: none; background: radial-gradient(60% 45% at 20% 62%, rgb(223 244 252 / 26%), transparent 70%), radial-gradient(80% 60% at 84% 96%, rgb(15 30 63 / 16%), transparent 75%); mix-blend-mode: soft-light; }
 .room-vignette { position: absolute; inset: 0; z-index: 325; pointer-events: none; background: radial-gradient(120% 90% at 50% 42%, transparent 55%, rgb(9 20 38 / 26%) 100%); }
 
 /* پس‌زمینه‌ها */
-.room-stage[data-bg="sunset"] .room-wall { background: linear-gradient(176deg, #fff2e1, #ffdcc0 54%, #f7c39c); }
-.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(178deg, #e9c2a2, #d5a37c 60%, #b9815d); }
-.room-stage[data-bg="sunset"] .room-glow { background: radial-gradient(70% 55% at 24% 55%, rgb(255 196 120 / 34%), transparent 70%), radial-gradient(80% 60% at 84% 96%, rgb(84 44 22 / 22%), transparent 75%); }
-.room-stage[data-bg="sunset"] .wall-light { background: linear-gradient(104deg, rgb(255 206 148 / 72%) 0%, rgb(255 196 132 / 30%) 24%, transparent 46%); }
+.room-stage[data-bg="sunset"] .room-wall { background: linear-gradient(176deg, #e3f5fd, #c5e9fa 54%, #9cd6f7); }
+.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(178deg, #a2cfe9, #7cb0d5 60%, #5d8eb9); }
+.room-stage[data-bg="sunset"] .room-glow { background: radial-gradient(70% 55% at 24% 55%, rgb(130 201 245 / 34%), transparent 70%), radial-gradient(80% 60% at 84% 96%, rgb(22 46 84 / 22%), transparent 75%); }
+.room-stage[data-bg="sunset"] .wall-light { background: linear-gradient(104deg, rgb(156 214 247 / 72%) 0%, rgb(141 207 246 / 30%) 24%, transparent 46%); }
 
 .room-stage[data-bg="space"] .room-wall { background: radial-gradient(120% 90% at 26% 8%, #233a63, #101a33 62%, #0a1429); }
 .room-stage[data-bg="space"] .room-wall::before { content: ""; position: absolute; inset: 0; opacity: .95; background-image: radial-gradient(1.8px 1.8px at 12% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 70% 14%, #cfe9ff, transparent), radial-gradient(2.2px 2.2px at 44% 42%, #fff, transparent), radial-gradient(1.4px 1.4px at 86% 38%, #fff, transparent), radial-gradient(1.6px 1.6px at 28% 58%, #bfe9f7, transparent), radial-gradient(1.3px 1.3px at 58% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 34% 78%, #fff, transparent); }
@@ -82,9 +82,9 @@ button { font: inherit; }
 .room-stage[data-bg="space"] .wall-molding, .room-stage[data-bg="space"] .wall-baseboard { background: linear-gradient(180deg, #293c5e, #1a2946); box-shadow: none; }
 .room-stage[data-bg="space"] .room-vignette { background: radial-gradient(120% 90% at 50% 42%, transparent 48%, rgb(3 8 18 / 48%) 100%); }
 
-.room-stage[data-bg="forest"] .room-wall { background: linear-gradient(176deg, #f1fbf3, #dcf1e2 54%, #c6e3d1); }
-.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(178deg, #bcd9b4, #a3c897 60%, #86ad7c); }
-.room-stage[data-bg="forest"] .wall-light { background: linear-gradient(104deg, rgb(220 255 220 / 42%) 0%, transparent 46%); }
+.room-stage[data-bg="forest"] .room-wall { background: linear-gradient(176deg, #f1f8fb, #dcebf1 54%, #c6d9e3); }
+.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(178deg, #b4ccd9, #97b4c8 60%, #7c97ad); }
+.room-stage[data-bg="forest"] .wall-light { background: linear-gradient(104deg, rgb(223 244 252 / 42%) 0%, transparent 46%); }
 
 /* ---------- وسایل قابل جابه‌جایی ---------- */
 .room-items { position: absolute; inset: 0; }
@@ -127,7 +127,7 @@ button { font: inherit; }
 .place-tools { display: flex; gap: 5px; }
 .place-tools button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 22%); border-radius: 10px; color: #eef9ff; background: rgb(255 255 255 / 10%); font-size: .9rem; font-weight: 700; cursor: pointer; }
 .place-tools button:hover { background: rgb(255 255 255 / 20%); }
-.place-tools button.danger { color: #ffd9df; border-color: rgb(255 170 185 / 32%); background: rgb(200 60 90 / 22%); }
+.place-tools button.danger { color: #dcf2fc; border-color: rgb(176 224 249 / 32%); background: rgb(60 133 200 / 22%); }
 .place-tools button.done { width: auto; padding: 0 12px; color: #0b2b3f; border-color: transparent; background: #7fe0f5; font-size: .78rem; }
 
 /* ================= لایهٔ ارتقای کیفیت صحنه ================= */
@@ -138,7 +138,7 @@ button { font: inherit; }
 
 /* کاغذدیواری هر رنگ دیوار بافت خودش را دارد */
 .room-wall::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-repeat: repeat; }
-.room-stage[data-wall="wall-cream"] .room-wall::before { background-image: radial-gradient(rgb(220 196 150 / 26%) 1px, transparent 1.4px); background-size: 13px 13px; }
+.room-stage[data-wall="wall-cream"] .room-wall::before { background-image: radial-gradient(rgb(150 193 220 / 26%) 1px, transparent 1.4px); background-size: 13px 13px; }
 .room-stage[data-wall="wall-mint"] .room-wall::before { background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 42%) 0 11px, transparent 11px 23px); opacity: .7; }
 .room-stage[data-wall="wall-lilac"] .room-wall::before { background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 40%) 0 8px, transparent 8px 24px); }
 .room-stage[data-wall="wall-navy"] .room-wall::before { background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 7%) 0 1px, transparent 1px 46px), repeating-linear-gradient(0deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px 46px); }
@@ -152,7 +152,7 @@ button { font: inherit; }
 /* پنجره: شیشهٔ سه‌بعدی، مولیون، طاقچه و آسمان */
 .wall-window { border-width: 6px; border-radius: 12px; box-shadow: 0 18px 30px -18px rgb(15 30 63 / 62%), inset 0 0 0 1px rgb(207 230 242 / 90%), inset 0 8px 16px -10px rgb(255 255 255 / 90%); }
 .window-sky { position: absolute; inset: 0; background: linear-gradient(178deg, #8fd4f2 0%, #c8ecff 48%, #f0fbff 100%); }
-.window-sun { box-shadow: 0 0 34px 12px rgb(255 249 214 / 45%); animation: sun-breathe 9s ease-in-out infinite; }
+.window-sun { box-shadow: 0 0 34px 12px rgb(217 241 252 / 45%); animation: sun-breathe 9s ease-in-out infinite; }
 .window-cloud { filter: blur(.6px); animation: cloud-drift 46s linear infinite; }
 .window-cloud.small { animation-duration: 66s; animation-delay: -18s; }
 .window-mullion { position: absolute; background: linear-gradient(90deg, #f2f8fb, #ffffff 46%, #dbe9f2); box-shadow: 0 0 8px rgb(15 30 63 / 16%); pointer-events: none; }
@@ -167,11 +167,11 @@ button { font: inherit; }
 .room-stage.is-dark-wall .wall-curtain { background: linear-gradient(90deg, rgb(70 96 140 / 45%), rgb(38 58 92 / 30%) 62%, transparent); }
 
 /* پرتوی نور از پنجره روی کف */
-.wall-beam { position: absolute; left: 6%; top: 34%; width: 62%; height: 74%; pointer-events: none; transform: rotate(-13deg); transform-origin: 0 0; background: linear-gradient(96deg, rgb(255 250 224 / 40%) 0%, rgb(255 250 224 / 16%) 34%, transparent 62%); mix-blend-mode: screen; clip-path: polygon(0 0, 22% 0, 74% 100%, 26% 100%); filter: blur(2px); animation: beam-shimmer 8s ease-in-out infinite; }
+.wall-beam { position: absolute; left: 6%; top: 34%; width: 62%; height: 74%; pointer-events: none; transform: rotate(-13deg); transform-origin: 0 0; background: linear-gradient(96deg, rgb(226 245 253 / 40%) 0%, rgb(226 245 253 / 16%) 34%, transparent 62%); mix-blend-mode: screen; clip-path: polygon(0 0, 22% 0, 74% 100%, 26% 100%); filter: blur(2px); animation: beam-shimmer 8s ease-in-out infinite; }
 
 /* ذرات نور شناور */
 .wall-dust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.wall-dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgb(255 255 255 / 85%); box-shadow: 0 0 6px 2px rgb(255 250 224 / 55%); opacity: 0; animation: dust-float 15s linear infinite; }
+.wall-dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgb(255 255 255 / 85%); box-shadow: 0 0 6px 2px rgb(226 245 253 / 55%); opacity: 0; animation: dust-float 15s linear infinite; }
 .wall-dust i:nth-child(1) { left: 14%; top: 42%; animation-delay: 0s; }
 .wall-dust i:nth-child(2) { left: 26%; top: 30%; animation-delay: -4s; animation-duration: 19s; }
 .wall-dust i:nth-child(3) { left: 38%; top: 50%; animation-delay: -7s; animation-duration: 17s; }
@@ -184,7 +184,7 @@ button { font: inherit; }
 .room-floor { box-shadow: inset 0 26px 40px -34px rgb(15 30 63 / 55%); }
 .room-floor::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(94deg, rgb(15 30 63 / 9%) 0 1px, transparent 1px 74px), repeating-linear-gradient(88deg, rgb(255 255 255 / 26%) 0 2px, transparent 2px 132px); opacity: .8; }
 .room-floor::after { background-image: repeating-linear-gradient(96deg, rgb(255 255 255 / 22%) 0 1px, transparent 1px 38px), repeating-linear-gradient(178deg, rgb(15 30 63 / 8%) 0 1px, transparent 1px 34px); opacity: .55; }
-.floor-grain { background: radial-gradient(64% 78% at 22% 10%, rgb(255 250 226 / 58%), transparent 66%), radial-gradient(18% 45% at 18% 22%, rgb(255 255 255 / 82%), transparent 72%), radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 30%), transparent 60%), linear-gradient(178deg, transparent 62%, rgb(15 30 63 / 12%)); }
+.floor-grain { background: radial-gradient(64% 78% at 22% 10%, rgb(228 246 253 / 58%), transparent 66%), radial-gradient(18% 45% at 18% 22%, rgb(255 255 255 / 82%), transparent 72%), radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 30%), transparent 60%), linear-gradient(178deg, transparent 62%, rgb(15 30 63 / 12%)); }
 .room-corner { inset: 65.6% 3.4% auto; height: 7px; background: linear-gradient(90deg, transparent, rgb(15 30 63 / 26%) 18%, rgb(15 30 63 / 34%) 50%, rgb(15 30 63 / 26%) 82%, transparent); filter: blur(2px); opacity: .85; }
 
 /* دانهٔ فیلم و تصحیح رنگ */
@@ -268,17 +268,17 @@ button { font: inherit; }
 .item-card b { color: #173a55; font-size: .8rem; }
 .item-card small { color: #6d8497; font-size: .66rem; }
 .item-price { display: inline-flex; align-items: center; gap: 5px; justify-self: center; padding: 3px 9px; border-radius: 999px; color: #0b4b6b; background: #eaf8fc; font-size: .68rem; font-weight: 800; }
-.item-price.free { color: #1c7a63; background: #e9f8ee; }
-.item-price.short { color: #8a5a12; background: #fff6e2; }
+.item-price.free { color: #1c447a; background: #e9f4f8; }
+.item-price.short { color: #12468a; background: #e4f6fd; }
 .item-btn { padding: 7px 10px; border: 1px solid #d6ecf5; border-radius: 10px; color: #17506b; background: #f2fbfe; font-size: .72rem; font-weight: 800; cursor: pointer; }
 .item-btn:hover { border-color: #75cbe8; background: #e6f7fd; }
 .item-btn.primary { border-color: #0f1e3f; color: #fff; background: #0f1e3f; }
 .item-btn[disabled] { opacity: .6; cursor: not-allowed; }
 .item-badge { align-self: center; padding: 3px 9px; border-radius: 999px; font-size: .64rem; font-weight: 800; }
-.item-badge.owned { color: #1c7a63; background: #e9f8ee; }
+.item-badge.owned { color: #1c447a; background: #e9f4f8; }
 .item-badge.available { color: #2c6f8c; background: #e2f4fb; }
 .item-badge.locked { color: #5f6878; background: #edf1f4; }
-.item-badge.short { color: #8a5a12; background: #fff6e2; }
+.item-badge.short { color: #12468a; background: #e4f6fd; }
 
 .slot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e9eff3; border-radius: 14px; background: #fff; }
 .slot-row + .slot-row { margin-top: 8px; }
@@ -396,11 +396,11 @@ button { font: inherit; }
 /* --- کف: تخته‌های پرسپکتیو + جلای سطح --- */
 .room-floor { box-shadow: inset 0 26px 32px -26px rgb(15 30 63 / 34%); }
 .room-floor::after { background-image: repeating-linear-gradient(97deg, rgb(255 255 255 / 26%) 0 2px, transparent 2px 34px), repeating-linear-gradient(178deg, rgb(15 30 63 / 9%) 0 1px, transparent 1px 4.4%); opacity: .8; }
-.floor-grain { background: radial-gradient(58% 46% at 46% 2%, rgb(255 255 255 / 74%), transparent 62%), radial-gradient(80% 60% at 18% 0%, rgb(255 244 214 / 52%), transparent 66%), linear-gradient(180deg, transparent 40%, rgb(15 40 66 / 16%)); }
+.floor-grain { background: radial-gradient(58% 46% at 46% 2%, rgb(255 255 255 / 74%), transparent 62%), radial-gradient(80% 60% at 18% 0%, rgb(217 241 252 / 52%), transparent 66%), linear-gradient(180deg, transparent 40%, rgb(15 40 66 / 16%)); }
 .room-corner { height: 8px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 88%) 45%, rgb(255 255 255 / 60%) 70%, transparent); filter: blur(.6px); }
 
 /* --- نور و اتمسفر --- */
-.room-glow { z-index: 285; background: radial-gradient(46% 40% at 22% 58%, rgb(255 248 220 / 34%), transparent 68%), radial-gradient(70% 52% at 84% 100%, rgb(10 26 46 / 24%), transparent 74%); mix-blend-mode: soft-light; }
+.room-glow { z-index: 285; background: radial-gradient(46% 40% at 22% 58%, rgb(223 244 252 / 34%), transparent 68%), radial-gradient(70% 52% at 84% 100%, rgb(10 26 46 / 24%), transparent 74%); mix-blend-mode: soft-light; }
 .room-vignette { background: radial-gradient(118% 86% at 50% 40%, transparent 52%, rgb(8 18 34 / 34%) 100%); }
 
 /* --- آیتم‌های چیده‌شده: حس سه‌بعدی --- */
@@ -419,11 +419,11 @@ button { font: inherit; }
 .item-thumb .nava-look { height: 96%; width: auto; }
 .preview-stage svg, .item-thumb svg { filter: drop-shadow(0 8px 10px rgb(15 36 60 / 18%)); }
 /* --- کف چوبی مچ‌دار (عمق و جلا) --- */
-.room-floor { background: linear-gradient(178deg, #e7c99f 0%, #d3ac7d 34%, #bd9064 68%, #9f7550 100%); }
-.room-floor::after { background-image: repeating-linear-gradient(96deg, rgb(255 246 232 / 34%) 0 2px, transparent 2px 30px), repeating-linear-gradient(178deg, rgb(90 58 34 / 16%) 0 2px, transparent 2px 26px); opacity: .8; }
-.floor-grain { background: radial-gradient(66% 44% at 44% 0%, rgb(255 250 236 / 66%), transparent 64%), linear-gradient(180deg, transparent 34%, rgb(84 52 30 / 26%)); }
-.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(178deg, #cdbf9d 0%, #b9a87f 40%, #a08a62 72%, #86714e 100%); }
-.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(178deg, #f0c39a 0%, #deac80 38%, #c68d63 72%, #a66d47 100%); }
+.room-floor { background: linear-gradient(178deg, #9fcce7 0%, #7dafd3 34%, #6495bd 68%, #50789f 100%); }
+.room-floor::after { background-image: repeating-linear-gradient(96deg, rgb(234 248 253 / 34%) 0 2px, transparent 2px 30px), repeating-linear-gradient(178deg, rgb(34 57 90 / 16%) 0 2px, transparent 2px 26px); opacity: .8; }
+.floor-grain { background: radial-gradient(66% 44% at 44% 0%, rgb(237 249 254 / 66%), transparent 64%), linear-gradient(180deg, transparent 34%, rgb(30 51 84 / 26%)); }
+.room-stage[data-bg="forest"] .room-floor { background: linear-gradient(178deg, #9dbacd 0%, #7fa0b9 40%, #6282a0 72%, #4e6986 100%); }
+.room-stage[data-bg="sunset"] .room-floor { background: linear-gradient(178deg, #9ad1f0 0%, #80b8de 38%, #639ac6 72%, #4777a6 100%); }
 .room-stage[data-bg="space"] .room-floor { background: linear-gradient(178deg, #2c3f63 0%, #1d2b48 55%, #101a30 100%); }
 .room-stage[data-bg="space"] .room-floor::after { background-image: repeating-linear-gradient(178deg, rgb(150 190 240 / 13%) 0 1px, transparent 1px 26px), repeating-linear-gradient(96deg, rgb(170 210 255 / 10%) 0 2px, transparent 2px 30px); }
 .room-stage[data-bg="space"] .floor-grain { background: radial-gradient(70% 46% at 44% 0%, rgb(150 200 255 / 16%), transparent 66%), linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 32%)); }
@@ -453,7 +453,7 @@ button { font: inherit; }
 .room-stage[data-render="1"] .room-back { display: none; }
 
 .room-scene {
-  background-image: url("assets/nava-room-bg.png?v=8"), linear-gradient(180deg, #fffdf8 0%, #f7f1e4 58%, #f1e6d2 100%);
+  background-image: url("assets/nava-room-bg.png?v=8"), linear-gradient(180deg, #fffdf8 0%, #e4f1f7 58%, #d2e7f1 100%);
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -486,9 +486,9 @@ button { font: inherit; }
 /* پردهٔ رنگی برای حالت‌های روز/غروب/شب/جنگل */
 .room-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--bg-tint, transparent); transition: background-color .5s ease; }
 
-.room-stage[data-bg="sunset"] { --bg-tint: rgb(255 150 74 / 10%); }
+.room-stage[data-bg="sunset"] { --bg-tint: rgb(88 177 241 / 10%); }
 .room-stage[data-bg="space"] { --bg-tint: rgb(8 17 38 / 16%); }
-.room-stage[data-bg="forest"] { --bg-tint: rgb(96 176 128 / 7%); }
+.room-stage[data-bg="forest"] { --bg-tint: rgb(96 138 176 / 7%); }
 
 /* نوا روی کف می‌ایستد: قد و جای پا با پرسپکتیو کف هم‌خوان است */
 .room-robot {

@@ -91,11 +91,11 @@ a { color: inherit; text-decoration: none; }
 .note-title-input::placeholder { color: #a7b4c4; font-weight: 600; }
 .note-delete {
   flex: 0 0 auto; width: 48px; height: 48px;
-  border: 1px solid #f2dada; border-radius: 15px;
-  background: #fff7f7; color: #b23a3a; font-size: 1.05rem; cursor: pointer;
+  border: 1px solid #d3e6f3; border-radius: 15px;
+  background: #f4fafe; color: #0f1e3f; font-size: 1.05rem; cursor: pointer;
   transition: background .16s ease;
 }
-.note-delete:hover { background: #ffecec; }
+.note-delete:hover { background: #e6f3fb; }
 
 /* ---------- نوار ابزار ---------- */
 .editor-toolbar {
@@ -163,7 +163,7 @@ a { color: inherit; text-decoration: none; }
 .note-paper {
   position: relative;
   min-height: 420px; padding: 30px 30px 34px;
-  border: 1px solid #e6dfcd; border-radius: 22px;
+  border: 1px solid #dbe9f3; border-radius: 22px;
   background-color: #fffdf5;
   box-shadow: 0 22px 50px -34px rgb(15 30 63 / 45%);
   overflow: hidden;
@@ -181,11 +181,11 @@ a { color: inherit; text-decoration: none; }
 .pattern-grid { background-image: linear-gradient(rgb(120 160 190 / 13%) 1px, transparent 1px), linear-gradient(90deg, rgb(120 160 190 / 13%) 1px, transparent 1px); background-size: 22px 22px; }
 .pattern-plain { background-image: none; }
 
-.paper-cream { background-color: #fffdf5; border-color: #ece3cd; }
-.paper-sky { background-color: #f2fbff; border-color: #d3ebf5; }
-.paper-rose { background-color: #fff5f7; border-color: #f4dbe2; }
-.paper-mint { background-color: #f3fdf8; border-color: #d3efe1; }
-.paper-lilac { background-color: #f8f5ff; border-color: #e3dcf7; }
+.paper-cream { background-color: #f7fbff; border-color: #dceaf5; }
+.paper-sky { background-color: #eef8ff; border-color: #cbe6f5; }
+.paper-rose { background-color: #f1f7fe; border-color: #cfe1f2; }
+.paper-mint { background-color: #e9f5fd; border-color: #c4dff2; }
+.paper-lilac { background-color: #e4f1fb; border-color: #bcd8ee; }
 .paper-night { background-color: #1b2740; border-color: #2c3b5c; color: #eef4ff; }
 .paper-night .washi { opacity: .5; }
 

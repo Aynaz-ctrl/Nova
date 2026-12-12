@@ -3,8 +3,8 @@
 /* ---------- موج صدا هنگام ضبط ---------- */
 .voice-recording { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; padding: 9px 14px; border: 1px solid #bfe9f7; border-radius: 14px; background: #eefaff; color: #236a89; font-size: .76rem; font-weight: 700; }
 .voice-recording[hidden] { display: none; }
-.voice-recording-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #e8474a; animation: voice-rec-dot 1.25s ease-out infinite; }
-@keyframes voice-rec-dot { 0% { box-shadow: 0 0 0 0 rgb(232 71 74 / 55%); } 70% { box-shadow: 0 0 0 9px rgb(232 71 74 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(232 71 74 / 0%); } }
+.voice-recording-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #59bfdf; animation: voice-rec-dot 1.25s ease-out infinite; }
+@keyframes voice-rec-dot { 0% { box-shadow: 0 0 0 0 rgb(89 191 223 / 55%); } 70% { box-shadow: 0 0 0 9px rgb(89 191 223 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(89 191 223 / 0%); } }
 .voice-recording-text { flex: 0 0 auto; white-space: nowrap; }
 .voice-bars { display: flex; align-items: center; justify-content: center; gap: 3px; flex: 1; min-width: 0; height: 26px; }
 .voice-bars[hidden] { display: none; }
@@ -20,8 +20,8 @@
 /* ---------- متن زنده و دکمهٔ پایان در حالت صوتی ---------- */
 .voice-mode-transcript { max-width: min(82vw, 520px); min-height: 2.2em; margin: 0; padding: 10px 18px; border: 1px solid rgb(184 221 246 / 35%); border-radius: 14px; background: rgb(255 255 255 / 8%); color: #eaf6ff; font-size: 1rem !important; font-weight: 600 !important; line-height: 1.9; text-align: center; }
 .voice-mode-transcript[hidden] { display: none; }
-.voice-orb-button.is-listening { color: #fff; background: linear-gradient(135deg, #e8474a, #bf2f3a); box-shadow: 0 0 0 0 rgb(232 71 74 / 45%); animation: voice-end-pulse 1.8s ease-out infinite; }
-@keyframes voice-end-pulse { 0% { box-shadow: 0 0 0 0 rgb(232 71 74 / 45%); } 70% { box-shadow: 0 0 0 14px rgb(232 71 74 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(232 71 74 / 0%); } }
+.voice-orb-button.is-listening { color: #fff; background: linear-gradient(135deg, #59bfdf, #0f1e3f); box-shadow: 0 0 0 0 rgb(89 191 223 / 45%); animation: voice-end-pulse 1.8s ease-out infinite; }
+@keyframes voice-end-pulse { 0% { box-shadow: 0 0 0 0 rgb(89 191 223 / 45%); } 70% { box-shadow: 0 0 0 14px rgb(89 191 223 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(89 191 223 / 0%); } }
 @media (prefers-reduced-motion: reduce) { .voice-orb-button.is-listening { animation: none; } }
 @media (max-width: 760px) { .voice-mode { padding: 18px; } .voice-mode-transcript { max-width: 88vw; font-size: .92rem !important; padding: 9px 14px; } }
 

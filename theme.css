@@ -1,5 +1,5 @@
 /* AyNova shared theme layer — loads after each page stylesheet.
-   Brand: navy #0f1e3f (primary) + sky #59bfdf (secondary), with sunny accents. */
+   Brand: navy #0f1e3f (primary) + sky #59bfdf (secondary). Only these two. */
 :root {
   --nv-navy: #0f1e3f;
   --nv-navy-soft: #1b3157;
@@ -7,9 +7,6 @@
   --nv-sky-strong: #2f9dc6;
   --nv-sky-pale: #e8f7fd;
   --nv-sky-line: #cfeaf5;
-  --nv-sun: #ffc93c;
-  --nv-coral: #ff8a5b;
-  --nv-mint: #2fd3a8;
   --nv-ink: #12203f;
   --nv-muted: #5c7290;
   --nv-paper: #ffffff;
@@ -24,7 +21,7 @@ body:not(.garden-theme) {
     radial-gradient(rgba(89, 191, 223, 0.15) 1.4px, transparent 1.4px),
     radial-gradient(720px 440px at 92% -8%, #dff4fd 0%, rgba(223, 244, 253, 0) 62%),
     radial-gradient(680px 420px at -6% 6%, #e7f6ff 0%, rgba(231, 246, 255, 0) 60%),
-    radial-gradient(620px 380px at 50% 104%, #eafaf4 0%, rgba(234, 250, 244, 0) 64%) !important;
+    radial-gradient(620px 380px at 50% 104%, #e2f4fd 0%, rgba(226, 244, 253, 0) 64%) !important;
   background-size: 28px 28px, auto, auto, auto !important;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat !important;
 }

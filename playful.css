@@ -1,8 +1,8 @@
 /* ==========================================================================
    AyNova — لایهٔ رنگی و بازیگوش
    روی theme.css (و استایل هر صفحه) سوار می‌شود و همهٔ صفحه‌ها آن را آخر از همه
-   می‌خوانند. فقط رنگ‌های خود برند: سرمه‌ای #0f1e3f، آبی #59bfdf و سه لهجهٔ
-   همان پالت (آفتابی #ffc93c، نعنایی #2fd3a8، مرجانی #ff8a5b).
+   می‌خوانند. فقط دو رنگ برند: سرمه‌ای #0f1e3f و آبی #59bfdf؛ تنوع فقط از
+   سایه‌روشن و ته‌رنگ همین دو رنگ ساخته می‌شود، هیچ رنگ سومی در کار نیست.
    ========================================================================== */
 
 /* ---------- ۱) بوم صفحه: آسمان رنگی با لکه‌های نرم ---------- */
@@ -11,10 +11,10 @@ body:not(.garden-theme) {
   background-image:
     radial-gradient(rgba(47, 157, 198, 0.16) 1.6px, transparent 1.7px),
     radial-gradient(900px 620px at 102% -12%, rgba(89, 191, 223, 0.42) 0%, rgba(89, 191, 223, 0) 64%),
-    radial-gradient(760px 540px at -12% -4%, rgba(255, 201, 60, 0.28) 0%, rgba(255, 201, 60, 0) 62%),
-    radial-gradient(880px 620px at 96% 108%, rgba(47, 211, 168, 0.24) 0%, rgba(47, 211, 168, 0) 64%),
-    radial-gradient(720px 520px at 4% 96%, rgba(255, 138, 91, 0.18) 0%, rgba(255, 138, 91, 0) 62%),
-    linear-gradient(180deg, #f7fdff 0%, #edf9ff 48%, #f3fdfa 100%) !important;
+    radial-gradient(760px 540px at -12% -4%, rgba(15, 30, 63, 0.10) 0%, rgba(15, 30, 63, 0) 62%),
+    radial-gradient(880px 620px at 96% 108%, rgba(47, 157, 198, 0.26) 0%, rgba(47, 157, 198, 0) 64%),
+    radial-gradient(720px 520px at 4% 96%, rgba(89, 191, 223, 0.18) 0%, rgba(89, 191, 223, 0) 62%),
+    linear-gradient(180deg, #f7fdff 0%, #edf9ff 48%, #eef7ff 100%) !important;
   background-size: 30px 30px, auto, auto, auto, auto, auto !important;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
   background-attachment: scroll, scroll, scroll, scroll, scroll, scroll !important;
@@ -115,7 +115,7 @@ body:not(.garden-theme) .admin-page header::before {
   border-radius: 50%;
   background:
     radial-gradient(closest-side, rgba(89, 191, 223, 0.30) 0%, rgba(89, 191, 223, 0) 100%),
-    radial-gradient(closest-side at 70% 60%, rgba(255, 201, 60, 0.18) 0%, rgba(255, 201, 60, 0) 100%);
+    radial-gradient(closest-side at 70% 60%, rgba(47, 157, 198, 0.22) 0%, rgba(47, 157, 198, 0) 100%);
   pointer-events: none;
 }
 
@@ -152,7 +152,7 @@ body:not(.garden-theme) .form-title-row > div > p::before,
 body:not(.garden-theme) .lesson-header p::before {
   content: "✦";
   margin-inline-end: 6px;
-  color: #ffe08a;
+  color: #c9ecfa;
 }
 
 /* مرحله/شمارهٔ کنار تیتر فرم */
@@ -195,16 +195,16 @@ body:not(.garden-theme) .card-copy {
   background-image: none !important;
 }
 
-/* کارت‌های وضعیت خانه: هر کدام یک رنگ */
+/* کارت‌های وضعیت خانه: هر کدام یک سایهٔ برند */
 body:not(.garden-theme) .stat-card:nth-child(1) { --nv-accent: #2f9dc6 !important; --nv-tint: #eefaff !important; }
-body:not(.garden-theme) .stat-card:nth-child(2) { --nv-accent: #ffc93c !important; --nv-tint: #fffbef !important; }
-body:not(.garden-theme) .stat-card:nth-child(3) { --nv-accent: #2fd3a8 !important; --nv-tint: #effff9 !important; }
+body:not(.garden-theme) .stat-card:nth-child(2) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
+body:not(.garden-theme) .stat-card:nth-child(3) { --nv-accent: #59bfdf !important; --nv-tint: #f4fcff !important; }
 body:not(.garden-theme) .stat-card .stat-icon {
   box-shadow: 0 8px 16px rgba(15, 30, 63, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 body:not(.garden-theme) .stat-card:nth-child(1) .stat-icon { background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important; }
-body:not(.garden-theme) .stat-card:nth-child(2) .stat-icon { color: #4a3300 !important; background: linear-gradient(150deg, #ffd977, #ffb703) !important; }
-body:not(.garden-theme) .stat-card:nth-child(3) .stat-icon { color: #04402f !important; background: linear-gradient(150deg, #5ce6c3, #1fb98f) !important; }
+body:not(.garden-theme) .stat-card:nth-child(2) .stat-icon { color: #ffffff !important; background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important; }
+body:not(.garden-theme) .stat-card:nth-child(3) .stat-icon { color: #0f1e3f !important; background: linear-gradient(150deg, #9fdcf1, #59bfdf) !important; }
 
 /* کارت «ادامهٔ آموزش»: بلوک سرمه‌ای درخشان */
 body:not(.garden-theme) .continue-card {
@@ -240,8 +240,8 @@ body:not(.garden-theme) .continue-card .lesson-button {
 /* ---------- ۵) فصل‌ها و درس‌ها ---------- */
 body:not(.garden-theme) .chapters .chapter:nth-child(4n + 1) { --nv-accent: #2f9dc6 !important; --nv-tint: #f2fbff !important; }
 body:not(.garden-theme) .chapters .chapter:nth-child(4n + 2) { --nv-accent: #59bfdf !important; --nv-tint: #f4fcff !important; }
-body:not(.garden-theme) .chapters .chapter:nth-child(4n + 3) { --nv-accent: #ffc93c !important; --nv-tint: #fffbf0 !important; }
-body:not(.garden-theme) .chapters .chapter:nth-child(4n + 4) { --nv-accent: #2fd3a8 !important; --nv-tint: #f0fffa !important; }
+body:not(.garden-theme) .chapters .chapter:nth-child(4n + 3) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
+body:not(.garden-theme) .chapters .chapter:nth-child(4n + 4) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .chapter-icon {
   width: 32px !important;
   height: 32px !important;
@@ -281,22 +281,22 @@ body:not(.garden-theme) .status.available {
 
 /* ---------- ۶) چالش‌ها ---------- */
 body:not(.garden-theme) .challenge-card:nth-child(1) { --nv-accent: #2f9dc6 !important; --nv-tint: #f1fbff !important; }
-body:not(.garden-theme) .challenge-card:nth-child(2) { --nv-accent: #ffc93c !important; --nv-tint: #fffbf0 !important; }
-body:not(.garden-theme) .challenge-card:nth-child(3) { --nv-accent: #2fd3a8 !important; --nv-tint: #effff9 !important; }
+body:not(.garden-theme) .challenge-card:nth-child(2) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
+body:not(.garden-theme) .challenge-card:nth-child(3) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .challenge-card .challenge-number {
   color: #ffffff !important;
   background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.28);
 }
 body:not(.garden-theme) .challenge-card:nth-child(2) .challenge-number {
-  color: #4a3300 !important;
-  background: linear-gradient(150deg, #ffd977, #ffb703) !important;
-  box-shadow: 0 8px 16px rgba(255, 183, 3, 0.30);
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
+  box-shadow: 0 8px 16px rgba(15, 30, 63, 0.30);
 }
 body:not(.garden-theme) .challenge-card:nth-child(3) .challenge-number {
-  color: #04402f !important;
-  background: linear-gradient(150deg, #5ce6c3, #1fb98f) !important;
-  box-shadow: 0 8px 16px rgba(31, 185, 143, 0.28);
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #1d5a86, #2f9dc6) !important;
+  box-shadow: 0 8px 16px rgba(47, 157, 198, 0.28);
 }
 body:not(.garden-theme) .challenge-card b {
   color: #2f9dc6 !important;
@@ -309,13 +309,13 @@ body:not(.garden-theme) .challenge-best {
 }
 body:not(.garden-theme) .challenge-best .challenge-number {
   color: #0f1e3f !important;
-  background: linear-gradient(150deg, #ffe08a, #ffc93c) !important;
-  box-shadow: 0 8px 16px rgba(255, 201, 60, 0.35);
+  background: linear-gradient(150deg, #ffffff, #c9ecfa) !important;
+  box-shadow: 0 8px 16px rgba(89, 191, 223, 0.35);
 }
 body:not(.garden-theme) .challenge-visual {
   border: 1px solid #bfe7f5;
   background:
-    radial-gradient(220px 160px at 88% 0%, rgba(255, 201, 60, 0.35), rgba(255, 201, 60, 0) 70%),
+    radial-gradient(220px 160px at 88% 0%, rgba(89, 191, 223, 0.42), rgba(89, 191, 223, 0) 70%),
     linear-gradient(135deg, #dff5fc 0%, #aee1f4 100%) !important;
   box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.45);
 }
@@ -327,20 +327,20 @@ body:not(.garden-theme) .score-result {
 
 /* ---------- ۷) آزمون‌ها ---------- */
 body:not(.garden-theme) .quiz-card:nth-child(3n + 1) { --nv-accent: #2f9dc6 !important; --nv-tint: #f2fbff !important; }
-body:not(.garden-theme) .quiz-card:nth-child(3n + 2) { --nv-accent: #ffc93c !important; --nv-tint: #fffbf0 !important; }
-body:not(.garden-theme) .quiz-card:nth-child(3n + 3) { --nv-accent: #2fd3a8 !important; --nv-tint: #f0fffa !important; }
+body:not(.garden-theme) .quiz-card:nth-child(3n + 2) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
+body:not(.garden-theme) .quiz-card:nth-child(3n + 3) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .quiz-icon {
   color: #ffffff !important;
   background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.26);
 }
 body:not(.garden-theme) .quiz-card:nth-child(3n + 2) .quiz-icon {
-  color: #4a3300 !important;
-  background: linear-gradient(150deg, #ffd977, #ffb703) !important;
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
 }
 body:not(.garden-theme) .quiz-card:nth-child(3n + 3) .quiz-icon {
-  color: #04402f !important;
-  background: linear-gradient(150deg, #5ce6c3, #1fb98f) !important;
+  color: #ffffff !important;
+  background: linear-gradient(150deg, #1d5a86, #2f9dc6) !important;
 }
 body:not(.garden-theme) .quiz-card.ready .quiz-state {
   background: linear-gradient(100deg, #0f1e3f, #2f9dc6) !important;
@@ -366,7 +366,7 @@ body:not(.garden-theme) .quiz-result {
 
 /* ---------- ۸) پیشرفت ---------- */
 body:not(.garden-theme) .summary-card:nth-child(2) { --nv-accent: #59bfdf !important; --nv-tint: #f4fcff !important; }
-body:not(.garden-theme) .summary-card:nth-child(3) { --nv-accent: #2fd3a8 !important; --nv-tint: #f0fffa !important; }
+body:not(.garden-theme) .summary-card:nth-child(3) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .summary-card.overall {
   border-color: transparent !important;
   color: #ffffff !important;
@@ -389,14 +389,14 @@ body:not(.garden-theme) .insight-card {
   box-shadow: inset 0 5px 0 rgba(89, 191, 223, 0.55), 0 14px 30px rgba(15, 30, 63, 0.07);
 }
 body:not(.garden-theme) .insight-card.strength {
-  background: linear-gradient(160deg, #f2fdf8, #e2f9ef) !important;
-  border-color: #bfe9d6 !important;
-  box-shadow: inset 0 5px 0 #2fd3a8, 0 14px 30px rgba(15, 30, 63, 0.07) !important;
+  background: linear-gradient(160deg, #eef5fb, #dcebf8) !important;
+  border-color: #c9dcf0 !important;
+  box-shadow: inset 0 5px 0 #2f9dc6, 0 14px 30px rgba(15, 30, 63, 0.07) !important;
 }
 body:not(.garden-theme) .insight-card.practice {
-  background: linear-gradient(160deg, #fffdf4, #fff6df) !important;
-  border-color: #f4e0b5 !important;
-  box-shadow: inset 0 5px 0 #ffc93c, 0 14px 30px rgba(15, 30, 63, 0.07) !important;
+  background: linear-gradient(160deg, #edf2f9, #e2eaf5) !important;
+  border-color: #c9d6e6 !important;
+  box-shadow: inset 0 5px 0 #0f1e3f, 0 14px 30px rgba(15, 30, 63, 0.07) !important;
 }
 
 /* ---------- ۹) جدول برترین‌ها ---------- */
@@ -407,12 +407,12 @@ body:not(.garden-theme) .weekly-note {
 }
 body:not(.garden-theme) .weekly-icon {
   color: #ffffff !important;
-  background: linear-gradient(150deg, #ffd977, #ffb703) !important;
-  box-shadow: 0 8px 16px rgba(255, 183, 3, 0.30);
+  background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
+  box-shadow: 0 8px 16px rgba(15, 30, 63, 0.30);
 }
-body:not(.garden-theme) .leader-card:nth-child(1) { --nv-accent: #ffc93c !important; --nv-tint: #fffcf1 !important; }
-body:not(.garden-theme) .leader-card:nth-child(2) { --nv-accent: #9fc6da !important; --nv-tint: #f7fcff !important; }
-body:not(.garden-theme) .leader-card:nth-child(3) { --nv-accent: #ff8a5b !important; --nv-tint: #fff7f2 !important; }
+body:not(.garden-theme) .leader-card:nth-child(1) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
+body:not(.garden-theme) .leader-card:nth-child(2) { --nv-accent: #2f9dc6 !important; --nv-tint: #f0f9fe !important; }
+body:not(.garden-theme) .leader-card:nth-child(3) { --nv-accent: #59bfdf !important; --nv-tint: #f4fcff !important; }
 body:not(.garden-theme) .leader-card:nth-child(4) { --nv-accent: #2f9dc6 !important; --nv-tint: #f2fbff !important; }
 
 /* ---------- ۱۰) پروفایل و خروج ---------- */
@@ -432,20 +432,20 @@ body:not(.garden-theme) .account-box {
   box-shadow: inset 0 4px 0 rgba(89, 191, 223, 0.35);
 }
 body:not(.garden-theme) .logout-account {
-  color: #a4462a !important;
-  border: 1px solid #ffcbb8 !important;
-  background: linear-gradient(120deg, #fff7f3, #ffede4) !important;
-  box-shadow: 0 8px 18px rgba(255, 138, 91, 0.18);
+  color: #0f1e3f !important;
+  border: 1px solid #c9d8ea !important;
+  background: linear-gradient(120deg, #f4f8fd, #e6eef8) !important;
+  box-shadow: 0 8px 18px rgba(15, 30, 63, 0.14);
 }
 body:not(.garden-theme) .logout-account:hover {
-  border-color: #ff8a5b !important;
-  background: linear-gradient(120deg, #ffefe6, #ffe2d4) !important;
-  box-shadow: 0 12px 24px rgba(255, 138, 91, 0.26);
+  border-color: #2f9dc6 !important;
+  background: linear-gradient(120deg, #eaf4fd, #dcebf8) !important;
+  box-shadow: 0 12px 24px rgba(47, 157, 198, 0.24);
 }
 body:not(.garden-theme) .logout-dialog-icon {
   color: #ffffff !important;
-  background: linear-gradient(150deg, #ffb08a, #ff8a5b) !important;
-  box-shadow: 0 10px 22px rgba(255, 138, 91, 0.32);
+  background: linear-gradient(150deg, #2f9dc6, #0f1e3f) !important;
+  box-shadow: 0 10px 22px rgba(15, 30, 63, 0.32);
 }
 body:not(.garden-theme) .logout-confirm {
   background: linear-gradient(100deg, #0f1e3f 0%, #1b4d7d 55%, #2f9dc6 100%) !important;
@@ -456,7 +456,7 @@ body:not(.garden-theme) .form-card {
   border-color: #d8eef8 !important;
   background-image:
     radial-gradient(300px 200px at 100% 0%, rgba(89, 191, 223, 0.16), rgba(89, 191, 223, 0) 70%),
-    radial-gradient(240px 170px at 0% 100%, rgba(255, 201, 60, 0.14), rgba(255, 201, 60, 0) 70%),
+    radial-gradient(240px 170px at 0% 100%, rgba(15, 30, 63, 0.10), rgba(15, 30, 63, 0) 70%),
     linear-gradient(180deg, #ffffff 0%, #f8fdff 100%) !important;
   box-shadow: 0 26px 60px rgba(15, 30, 63, 0.12), 0 0 0 8px rgba(255, 255, 255, 0.65) !important;
 }
@@ -483,7 +483,7 @@ body:not(.garden-theme) .home {
   box-shadow: 0 8px 18px rgba(15, 30, 63, 0.24);
 }
 body:not(.garden-theme) .wordmark-spark {
-  color: #ffc93c !important;
+  color: #59bfdf !important;
   font-size: 0.95rem !important;
 }
 
@@ -590,7 +590,7 @@ body:not(.garden-theme) .eyebrow {
 body:not(.garden-theme) .eyebrow::before {
   content: "✦";
   margin-inline-end: 6px;
-  color: #ffe08a;
+  color: #c9ecfa;
 }
 body:not(.garden-theme) .header-link {
   border: 2px solid transparent !important;
@@ -657,21 +657,21 @@ body:not(.garden-theme) .about-spotlight {
   border: 1px solid rgba(89, 191, 223, 0.45) !important;
   background:
     radial-gradient(130% 90% at 100% 0%, rgba(89, 191, 223, 0.30) 0%, rgba(89, 191, 223, 0) 62%),
-    radial-gradient(90% 80% at 0% 100%, rgba(255, 201, 60, 0.22) 0%, rgba(255, 201, 60, 0) 60%),
+    radial-gradient(90% 80% at 0% 100%, rgba(15, 30, 63, 0.12) 0%, rgba(15, 30, 63, 0) 60%),
     linear-gradient(158deg, #ffffff 0%, #eefaff 52%, #d8f0fb 100%) !important;
 }
 body:not(.garden-theme) .spotlight-dot {
   background: linear-gradient(150deg, #59bfdf 0%, #2f9dc6 52%, #0f1e3f 100%) !important;
 }
 body:not(.garden-theme) .spotlight-list li:nth-child(2) .spotlight-dot {
-  background: linear-gradient(150deg, #ffd977 0%, #ffb703 60%, #e08900 100%) !important;
+  background: linear-gradient(150deg, #2f9dc6 0%, #1d5a86 60%, #0f1e3f 100%) !important;
 }
 body:not(.garden-theme) .spotlight-list li:nth-child(3) .spotlight-dot {
-  background: linear-gradient(150deg, #5ce6c3 0%, #1fb98f 60%, #0f6f58 100%) !important;
+  background: linear-gradient(150deg, #9fdcf1 0%, #59bfdf 60%, #2f9dc6 100%) !important;
 }
 body:not(.garden-theme) .feature-card:nth-child(1) { --nv-accent: #2f9dc6 !important; --nv-tint: #f3fbff !important; }
 body:not(.garden-theme) .feature-card:nth-child(2) { --nv-accent: #59bfdf !important; --nv-tint: #eef9ff !important; }
-body:not(.garden-theme) .feature-card:nth-child(3) { --nv-accent: #2fd3a8 !important; --nv-tint: #f0fffa !important; }
+body:not(.garden-theme) .feature-card:nth-child(3) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
 body:not(.garden-theme) .feature-card {
   border-color: #d6eef8 !important;
   border-radius: 26px !important;
@@ -684,8 +684,8 @@ body:not(.garden-theme) .feature-card .feature-icon {
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.30);
 }
 body:not(.garden-theme) .feature-card:nth-child(3) .feature-icon {
-  color: #04402f;
-  background: linear-gradient(150deg, #5ce6c3, #1fb98f) !important;
+  color: #ffffff;
+  background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
 }
 body:not(.garden-theme) .feature-card.featured {
   border-color: transparent !important;
@@ -695,8 +695,8 @@ body:not(.garden-theme) .feature-card.featured {
   box-shadow: 0 24px 46px rgba(15, 30, 63, 0.28), inset 0 6px 0 #59bfdf !important;
 }
 body:not(.garden-theme) .feature-card.featured .feature-icon {
-  color: #4a3300;
-  background: linear-gradient(150deg, #ffe08a, #ffc93c) !important;
+  color: #0f1e3f;
+  background: linear-gradient(150deg, #ffffff, #c9ecfa) !important;
 }
 body:not(.garden-theme) .contact-list li {
   border-color: #d6eef8 !important;
@@ -714,9 +714,9 @@ body:not(.garden-theme) .contact-list li::before {
   background: linear-gradient(150deg, #59bfdf, #2f9dc6);
   box-shadow: 0 0 0 3px rgba(89, 191, 223, 0.20);
 }
-body:not(.garden-theme) .contact-list li:nth-child(2)::before { background: linear-gradient(150deg, #ffd977, #ffb703); box-shadow: 0 0 0 3px rgba(255, 183, 3, 0.22); }
-body:not(.garden-theme) .contact-list li:nth-child(3)::before { background: linear-gradient(150deg, #5ce6c3, #1fb98f); box-shadow: 0 0 0 3px rgba(31, 185, 143, 0.22); }
-body:not(.garden-theme) .contact-list li:nth-child(4)::before { background: linear-gradient(150deg, #ffb08a, #ff8a5b); box-shadow: 0 0 0 3px rgba(255, 138, 91, 0.22); }
+body:not(.garden-theme) .contact-list li:nth-child(2)::before { background: linear-gradient(150deg, #2f9dc6, #1d5a86); box-shadow: 0 0 0 3px rgba(47, 157, 198, 0.22); }
+body:not(.garden-theme) .contact-list li:nth-child(3)::before { background: linear-gradient(150deg, #9fdcf1, #59bfdf); box-shadow: 0 0 0 3px rgba(89, 191, 223, 0.22); }
+body:not(.garden-theme) .contact-list li:nth-child(4)::before { background: linear-gradient(150deg, #0f1e3f, #2f9dc6); box-shadow: 0 0 0 3px rgba(15, 30, 63, 0.20); }
 body:not(.garden-theme) .question-form {
   border-color: #d6eef8 !important;
   background-image:

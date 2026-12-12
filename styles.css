@@ -6,8 +6,6 @@
   --sky-strong: #2f9dc6;
   --sky-pale: #e8f7fd;
   --sky-line: #cfeaf5;
-  --coral: #ff8a5b;
-  --mint: #2fd3a8;
   --ink: #12203f;
   --muted: #5c7290;
   --paper: #ffffff;
@@ -27,7 +25,7 @@ body {
     radial-gradient(rgba(89, 191, 223, 0.16) 1.4px, transparent 1.4px),
     radial-gradient(720px 440px at 92% -8%, #dff4fd 0%, rgba(223, 244, 253, 0) 62%),
     radial-gradient(680px 420px at -6% 6%, #e7f6ff 0%, rgba(231, 246, 255, 0) 60%),
-    radial-gradient(620px 380px at 50% 104%, #eafaf4 0%, rgba(234, 250, 244, 0) 64%);
+    radial-gradient(620px 380px at 50% 104%, #e2f4fd 0%, rgba(226, 244, 253, 0) 64%);
   background-size: 28px 28px, auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-attachment: scroll, fixed, fixed, fixed;
@@ -312,8 +310,8 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 8px 16px rgba(15, 30, 63, .2);
 }
 .journey-steps li:nth-child(2) b { background: var(--sky-strong); }
-.journey-steps li:nth-child(3) b { background: var(--mint); color: #083f33; }
-.journey-steps li:nth-child(4) b { background: var(--coral); color: #fff; }
+.journey-steps li:nth-child(3) b { background: var(--sky); color: var(--navy); }
+.journey-steps li:nth-child(4) b { background: var(--navy-soft); color: #fff; }
 .journey-steps li:not(:last-child) b { box-shadow: 80px 0 0 -19px #bfe9f7, 0 8px 16px rgba(15, 30, 63, .2); }
 
 /* ---------- contact ---------- */

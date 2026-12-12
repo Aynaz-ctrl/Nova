@@ -109,7 +109,7 @@
 .chapter-feedback button { margin-top: 8px; width: 100%; padding: 11px 14px; border: 0; border-radius: 12px; color: #0b4b6b; background: linear-gradient(180deg, #bfe9f7, #66cdec); box-shadow: 0 8px 18px -10px rgb(44 111 140 / 50%); font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
 .chapter-feedback button:hover, .chapter-feedback button:focus-visible { background: linear-gradient(180deg, #d6f3fd, #8fdcf2); outline: none; }
 .feedback-note { margin: 8px 0 0; color: #2c6f8c; font-size: .76rem; font-weight: 700; }
-.feedback-note.error { color: #b4543b; }
+.feedback-note.error { color: #0f1e3f; }
 
 @keyframes badge-pop { from { opacity: 0; transform: scale(.72) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes star-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
