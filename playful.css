@@ -169,12 +169,14 @@ body:not(.garden-theme) .form-title-row > span {
 /* ---------- ۴) کارت‌ها: نوار رنگی بالا و ته‌رنگ ملایم ---------- */
 body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card),
 body:not(.garden-theme) .chapter {
-  --nv-accent: #59bfdf !important;
-  --nv-tint: #f5fcff !important;
-  border-color: #d6eef8 !important;
-  border-radius: 24px !important;
-  background-image: linear-gradient(168deg, #ffffff 0%, var(--nv-tint) 100%) !important;
-  box-shadow: inset 0 5px 0 var(--nv-accent), 0 16px 34px rgba(15, 30, 63, 0.08) !important;
+  --nv-accent: #59bfdf;
+  --nv-tint: #f5fcff;
+  /* این چهار خط عمداً !important ندارند تا رنگ/سایهٔ اختصاصی هر کارت
+     (که با !important می‌آید) بتواند روی این پیش‌فرض بنشیند. */
+  border-color: #d6eef8;
+  border-radius: 24px;
+  background-image: linear-gradient(168deg, #ffffff 0%, var(--nv-tint) 100%);
+  box-shadow: inset 0 5px 0 var(--nv-accent), 0 16px 34px rgba(15, 30, 63, 0.08);
 }
 body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):hover {
   transform: translateY(-4px);
