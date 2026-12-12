@@ -51,25 +51,24 @@ body:not(.garden-theme) .sidebar nav a b {
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
-  border-radius: 10px;
   color: #2f9dc6 !important;
-  background: linear-gradient(150deg, #f2fcff 0%, #dcf3fc 100%) !important;
-  box-shadow: inset 0 0 0 1px #cfeaf5, 0 3px 8px rgba(47, 157, 198, 0.12);
+  /* آیکون بدون کادر و کاشی: در حالت عادی آبی، در حالت فعال سفید */
+  background: none !important;
+  box-shadow: none !important;
   font-size: 1rem !important;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  transition: transform 0.18s ease;
 }
 body:not(.garden-theme) .sidebar nav a:hover b {
-  transform: translateY(-1px) scale(1.05);
-  box-shadow: inset 0 0 0 1px #9fdcf1, 0 6px 12px rgba(47, 157, 198, 0.22);
+  transform: translateY(-1px) scale(1.06);
 }
 body:not(.garden-theme) .sidebar nav a.active {
   background: linear-gradient(100deg, #0f1e3f 0%, #17406b 52%, #2f9dc6 100%) !important;
   box-shadow: 0 14px 28px rgba(15, 30, 63, 0.30), 0 0 0 4px rgba(89, 191, 223, 0.16) !important;
 }
 body:not(.garden-theme) .sidebar nav a.active b {
-  color: #0f1e3f !important;
-  background: linear-gradient(150deg, #ffffff 0%, #c9ecfa 100%) !important;
-  box-shadow: 0 4px 10px rgba(6, 20, 40, 0.22);
+  color: #ffffff !important;
+  background: none !important;
+  box-shadow: none !important;
 }
 
 /* ---------- ۳) هالهٔ رنگی پشت سرصفحه‌ها ---------- */
