@@ -13,12 +13,12 @@
   else root.NavaRoomCatalog = catalog;
 })(typeof window !== 'undefined' ? window : this, function () {
   const CATEGORIES = [
-    { id: 'clothing', label: 'لباس‌ها', icon: '👕' },
-    { id: 'accessory', label: 'اکسسوری‌ها', icon: '🎧' },
-    { id: 'color', label: 'رنگ‌های ربات', icon: '🎨' },
-    { id: 'furniture', label: 'وسایل اتاق', icon: '🪑' },
-    { id: 'decor', label: 'دکوراسیون', icon: '🖼️' },
-    { id: 'background', label: 'پس‌زمینه‌ها', icon: '🌇' }
+    { id: 'clothing', label: 'لباس‌ها', icon: 'shirt' },
+    { id: 'accessory', label: 'اکسسوری‌ها', icon: 'headphones' },
+    { id: 'color', label: 'رنگ‌های ربات', icon: 'palette' },
+    { id: 'furniture', label: 'وسایل اتاق', icon: 'chair' },
+    { id: 'decor', label: 'دکوراسیون', icon: 'frame' },
+    { id: 'background', label: 'پس‌زمینه‌ها', icon: 'city' }
   ];
 
   // سطح‌ها از روی مجموع امتیازهای عمر حساب محاسبه می‌شوند.

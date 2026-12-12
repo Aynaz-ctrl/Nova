@@ -394,7 +394,7 @@ loginForm.addEventListener('submit', async (event) => {
 
     if (!result.ok) {
       const message = result.reason === 'wrong'
-        ? 'رمز عبور درست نیست. دوباره امتحان کن؛ نمایش رمز (👁) هم می‌تواند کمکت کند.'
+        ? 'رمز عبور درست نیست. دوباره امتحان کن؛ دکمهٔ نمایش رمز هم می‌تواند کمکت کند.'
         : result.message || 'ورود انجام نشد. دوباره تلاش کن.';
       showError(loginError, message);
       loginPassword.select();

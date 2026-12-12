@@ -1005,7 +1005,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'fresh-item';
-      button.innerHTML = `<span aria-hidden="true">${itemEmoji(item)}</span>${escapeHtml(item.name)}<small>${escapeHtml(statusLabel(item))}</small>`;
+      button.innerHTML = `<span class="nv-ic" aria-hidden="true" data-ico="${itemIcon(item)}"></span>${escapeHtml(item.name)}<small>${escapeHtml(statusLabel(item))}</small>`;
       button.addEventListener('click', () => openPreview(item));
       list.append(button);
     });
@@ -1016,9 +1016,9 @@
     }
   }
 
-  function itemEmoji(item) {
-    const map = { clothing: '👕', accessory: '🎧', color: '🎨', furniture: '🪑', decor: '🖼️', background: '🌇' };
-    return map[item.cat] || '✦';
+  function itemIcon(item) {
+    const map = { clothing: 'shirt', accessory: 'headphones', color: 'palette', furniture: 'chair', decor: 'frame', background: 'city' };
+    return map[item.cat] || 'sparkle';
   }
 
   /* ---------------- پنجرهٔ ظاهر / تزئین / فروشگاه ---------------- */

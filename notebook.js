@@ -45,7 +45,36 @@
   const PATTERNS = ['lined', 'dotted', 'grid', 'plain'];
   const TEXT_PALETTE = ['#0f1e3f', '#2c6f8c', '#1f7a4d', '#b23a3a', '#8a5a06', '#6b3fa0', '#c2417a', '#ffffff'];
   const HIGHLIGHT_PALETTE = ['#fff2a8', '#c9f2df', '#cfeaff', '#ffd9e6', '#e6dcff', '#ffe0c2', 'transparent'];
-  const STICKERS = ['⭐', '✨', '🌟', '🎈', '🌈', '🦋', '🌸', '🍀', '💡', '📌', '✅', '❤️', '😀', '🚀', '🎉', '🐱', '🌙', '☀️', '🍎', '✏️', '🎨', '🏆', '🌻', '🐳'];
+  // استیکرها از پک آیکون سایت می‌آیند (icons.css) تا همه‌جا یک‌دست باشند.
+  const STICKERS = [
+    { id: 'star', label: 'ستاره' }, { id: 'sparkle', label: 'جرقه' }, { id: 'heart', label: 'قلب' },
+    { id: 'check', label: 'تیک' }, { id: 'bulb', label: 'ایده' }, { id: 'pin', label: 'سنجاق' },
+    { id: 'moon', label: 'ماه' }, { id: 'sun', label: 'خورشید' }, { id: 'flower', label: 'گل' },
+    { id: 'leaf', label: 'برگ' }, { id: 'rocket', label: 'موشک' }, { id: 'trophy', label: 'جام' },
+    { id: 'pencil', label: 'مداد' }, { id: 'palette', label: 'رنگ' }, { id: 'smile', label: 'لبخند' },
+    { id: 'balloon', label: 'بادکنک' }, { id: 'butterfly', label: 'پروانه' }, { id: 'rainbow', label: 'رنگین‌کمان' },
+    { id: 'party', label: 'جشن' }, { id: 'cat', label: 'گربه' }, { id: 'apple', label: 'سیب' },
+    { id: 'whale', label: 'نهنگ' }, { id: 'medal', label: 'مدال' }, { id: 'book', label: 'کتاب' }
+  ];
+  // یادداشت‌های قدیمی ایموجی داشتند؛ موقع باز شدن به آیکون هم‌خانواده‌اش تبدیل می‌شوند.
+  const LEGACY_STICKERS = {
+    '⭐': 'star', '✨': 'sparkle', '🌟': 'star', '🎈': 'balloon', '🌈': 'rainbow', '🦋': 'butterfly',
+    '🌸': 'flower', '🍀': 'leaf', '💡': 'bulb', '📌': 'pin', '✅': 'check', '❤️': 'heart', '❤': 'heart',
+    '😀': 'smile', '🚀': 'rocket', '🎉': 'party', '🐱': 'cat', '🌙': 'moon', '☀️': 'sun', '☀': 'sun',
+    '🍎': 'apple', '✏️': 'pencil', '✏': 'pencil', '🎨': 'palette', '🏆': 'trophy', '🌻': 'flower', '🐳': 'whale'
+  };
+
+  function stickerMarkup(id) {
+    return `<span class="sticker nv-ic" data-ico="${id}" aria-hidden="true"></span>`;
+  }
+
+  function migrateStickers(html) {
+    if (!html) return '';
+    return html.replace(/<span class="sticker">([^<]*)<\/span>/g, (whole, glyph) => {
+      const id = LEGACY_STICKERS[glyph] || LEGACY_STICKERS[glyph.replace(/\uFE0F/g, '')];
+      return id ? stickerMarkup(id) : whole;
+    });
+  }
 
   let notes = [];
   let current = null;
@@ -300,13 +329,14 @@
     STICKERS.forEach((sticker) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = sticker;
-      button.setAttribute('aria-label', `افزودن ${sticker}`);
+      button.innerHTML = `<b class="nv-ic" data-ico="${sticker.id}" aria-hidden="true"></b>`;
+      button.title = sticker.label;
+      button.setAttribute('aria-label', `افزودن ${sticker.label}`);
       button.addEventListener('mousedown', (event) => event.preventDefault());
       button.addEventListener('click', () => {
         contentEl.focus();
         try {
-          document.execCommand('insertHTML', false, `<span class="sticker">${sticker}</span>&nbsp;`);
+          document.execCommand('insertHTML', false, `${stickerMarkup(sticker.id)}&nbsp;`);
         } catch {}
         scheduleSave();
         stickerPanel.hidden = true;
@@ -322,7 +352,7 @@
     if (!note) return;
     current = note;
     titleEl.value = note.title || '';
-    contentEl.innerHTML = note.html || '';
+    contentEl.innerHTML = migrateStickers(note.html || '');
     applyPaper(note);
     editorEl.hidden = false;
     placeholderEl.hidden = true;

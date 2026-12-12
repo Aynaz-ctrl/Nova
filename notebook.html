@@ -9,19 +9,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="notebook.css?v=7" />
     <link rel="stylesheet" href="mobile-nav.css?v=5" />
-    <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="theme.css?v=9" /><link rel="stylesheet" href="playful.css?v=5" /><link rel="stylesheet" href="principles.css?v=2" />
+    <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="theme.css?v=9" /><link rel="stylesheet" href="playful.css?v=5" /><link rel="stylesheet" href="principles.css?v=2" /><link rel="stylesheet" href="icons.css?v=1" />
     <script src="api.js?v=2" defer></script>
     <script src="errors.js?v=2" defer></script>
-    <script src="scores.js?v=3" defer></script>
+    <script src="scores.js?v=4" defer></script>
     <script src="session.js?v=3" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
-    <script src="notebook.js?v=1" defer></script>
+    <script src="notebook.js?v=2" defer></script>
   </head>
   <body>
     <aside class="sidebar">
       <a class="brand" href="dashboard.html"><span>✦</span> Aynova <em>AI</em></a>
       <nav aria-label="منوی اصلی">
-        <a href="dashboard.html"><b>⌂</b>خانه</a><a href="courses.html?v=13"><b>📖</b>دوره‌ها</a><a href="challenges.html?v=2"><b>★</b>چالش‌ها</a><a href="quizzes.html?v=2"><b>☑︎</b>آزمون‌ها</a><a href="progress.html?v=3"><b>📈</b>پیشرفت</a><a href="certificate.html"><b>🎓</b>مدرک</a><a href="profile.html?v=1"><b>◉</b>پروفایل</a>
+        <a href="dashboard.html"><b class="nv-ic" data-ico="home" aria-hidden="true"></b>خانه</a><a href="courses.html?v=13"><b class="nv-ic" data-ico="book" aria-hidden="true"></b>دوره‌ها</a><a href="challenges.html?v=2"><b class="nv-ic" data-ico="star" aria-hidden="true"></b>چالش‌ها</a><a href="quizzes.html?v=2"><b class="nv-ic" data-ico="checklist" aria-hidden="true"></b>آزمون‌ها</a><a href="progress.html?v=3"><b class="nv-ic" data-ico="chart" aria-hidden="true"></b>پیشرفت</a><a href="certificate.html"><b class="nv-ic" data-ico="cap" aria-hidden="true"></b>مدرک</a><a href="profile.html?v=1"><b class="nv-ic" data-ico="user" aria-hidden="true"></b>پروفایل</a>
       </nav>
     </aside>
 
@@ -53,7 +53,7 @@
           <div class="editor-head">
             <label class="sr-only" for="note-title">عنوان یادداشت</label>
             <input class="note-title-input" id="note-title" type="text" placeholder="عنوان یادداشت…" maxlength="80" autocomplete="off" />
-            <button class="note-delete" id="note-delete" type="button" aria-label="حذف این یادداشت">🗑</button>
+            <button class="note-delete" id="note-delete" type="button" aria-label="حذف این یادداشت"><b class="nv-ic" data-ico="trash" aria-hidden="true"></b></button>
           </div>
 
           <div class="editor-toolbar" role="toolbar" aria-label="قالب‌بندی یادداشت">
@@ -86,11 +86,11 @@
               <div class="pattern-picks" id="pattern-picks"></div>
             </div>
             <div class="tool-group" aria-label="تصویر">
-              <label class="image-button" for="image-input" title="افزودن عکس">🖼 عکس</label>
+              <label class="image-button" for="image-input" title="افزودن عکس"><b class="nv-ic" data-ico="image" aria-hidden="true"></b> عکس</label>
               <input class="sr-only" id="image-input" type="file" accept="image/*" multiple />
             </div>
             <div class="tool-group" aria-label="برچسب تزئینی">
-              <button class="sticker-button" id="sticker-toggle" type="button" aria-expanded="false" title="برچسب تزئینی">✨ تزئین</button>
+              <button class="sticker-button" id="sticker-toggle" type="button" aria-expanded="false" title="برچسب تزئینی"><b class="nv-ic" data-ico="sparkle" aria-hidden="true"></b> تزئین</button>
               <div class="sticker-panel" id="sticker-panel" hidden></div>
             </div>
           </div>
@@ -104,7 +104,7 @@
         </section>
 
         <section class="note-placeholder" id="note-placeholder">
-          <span aria-hidden="true">📖</span>
+          <span class="nv-ic" data-ico="book" aria-hidden="true"></span>
           <h2>یک یادداشت انتخاب کن</h2>
           <p>از فهرست کنار، یکی را باز کن یا یادداشت تازه بساز.</p>
         </section>
@@ -119,9 +119,9 @@
         <h2 id="welcome-title">اینجا می‌تونی همهٔ نکته‌ها رو یادداشت کنی و داشته باشی</h2>
         <p class="welcome-text">هر چیزی که در درس‌ها یاد می‌گیری، هر ایده‌ای که به ذهنت می‌رسد یا هر سؤالی که داری را همین‌جا بنویس. می‌تونی عکس بگذاری، رنگ عوض کنی و یادداشتت را تزئین کنی.</p>
         <ul class="welcome-list">
-          <li><b>📝</b> نوشتن و نگه‌داشتن نکته‌ها</li>
-          <li><b>🖼</b> گذاشتن عکس در یادداشت</li>
-          <li><b>🎨</b> تغییر رنگ و کاغذ و تزئین</li>
+          <li><b class="nv-ic" data-ico="doc" aria-hidden="true"></b> نوشتن و نگه‌داشتن نکته‌ها</li>
+          <li><b class="nv-ic" data-ico="image" aria-hidden="true"></b> گذاشتن عکس در یادداشت</li>
+          <li><b class="nv-ic" data-ico="palette" aria-hidden="true"></b> تغییر رنگ و کاغذ و تزئین</li>
         </ul>
         <button class="welcome-start" id="welcome-start" type="button">شروع می‌کنم!</button>
       </section>

@@ -218,7 +218,7 @@
     toastEl.className = 'score-toast';
     toastEl.setAttribute('role', 'status');
     toastEl.setAttribute('aria-live', 'polite');
-    toastEl.innerHTML = `<span class="score-toast-gem" aria-hidden="true">💎</span><p><b id="ayn-score-toast-points">+۱۰</b> به امتیازت اضافه شد<span>پر قدرت ادامه بده!</span></p>`;
+    toastEl.innerHTML = `<span class="score-toast-gem nv-ic" data-ico="gem" aria-hidden="true"></span><p><b id="ayn-score-toast-points">+۱۰</b> به امتیازت اضافه شد<span>پر قدرت ادامه بده!</span></p>`;
     document.body.append(toastEl);
     toastPointsEl = toastEl.querySelector('#ayn-score-toast-points');
 
@@ -251,9 +251,9 @@
     if (!rowsEl) return;
     const { parts } = data;
     rowsEl.innerHTML = `
-      <div class="score-row"><em>📖 درس‌های دیده‌شده</em><b>${fa(parts.lessons.points)}</b><small>${fa(parts.lessons.count)} درس</small></div>
-      <div class="score-row"><em>☑︎ آزمون‌ها</em><b>${fa(parts.quizzes.points)}</b><small>${fa(parts.quizzes.count)} آزمون</small></div>
-      <div class="score-row"><em>★ چالش‌ها</em><b>${fa(parts.challenges.points)}</b><small>${fa(parts.challenges.count)} چالش</small></div>
+      <div class="score-row"><em><b class="nv-ic" data-ico="book" aria-hidden="true"></b>درس‌های دیده‌شده</em><b>${fa(parts.lessons.points)}</b><small>${fa(parts.lessons.count)} درس</small></div>
+      <div class="score-row"><em><b class="nv-ic" data-ico="checklist" aria-hidden="true"></b>آزمون‌ها</em><b>${fa(parts.quizzes.points)}</b><small>${fa(parts.quizzes.count)} آزمون</small></div>
+      <div class="score-row"><em><b class="nv-ic" data-ico="star" aria-hidden="true"></b>چالش‌ها</em><b>${fa(parts.challenges.points)}</b><small>${fa(parts.challenges.count)} چالش</small></div>
       <div class="score-row score-total-row"><em>مجموع امتیازها</em><b>${fa(data.total)}</b></div>
     `;
   }
