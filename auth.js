@@ -384,6 +384,20 @@
     } catch {}
   }
 
+  // خروج کامل از حساب: حسابِ همین دستگاه پاک می‌شود، پس بار بعد صفحهٔ ثبت‌نام
+  // از صفر باز می‌شود و ورود با رمز قبلی ممکن نیست.
+  function signOut() {
+    remove(last());
+    forget();
+    try {
+      for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+        const key = localStorage.key(index);
+        if (key && key.startsWith('aynova')) localStorage.removeItem(key);
+      }
+      sessionStorage.removeItem('aynovaSessionStarted');
+    } catch {}
+  }
+
   window.aynAuth = {
     keyFor,
     list,
@@ -396,6 +410,7 @@
     login,
     remove,
     logout,
+    signOut,
     updateFromProfile,
     saveSnapshot,
     restoreSnapshot,

@@ -106,19 +106,51 @@ document.querySelector('.gender-choice').classList.add('active');
 const editableFields = Object.values(fields);
 const accountName = document.querySelector('#account-name');
 const logoutButton = document.querySelector('#logout-account');
+const logoutDialog = document.querySelector('#logout-dialog');
+const logoutConfirm = document.querySelector('#logout-confirm');
+const logoutCancel = document.querySelector('#logout-cancel');
 const signedInAccount = window.aynAuth?.last?.();
 
 if (accountName && signedInAccount) {
   accountName.textContent = `${signedInAccount.firstName || ''} ${signedInAccount.lastName || ''}`.trim() || 'دوست من';
 }
 
-logoutButton?.addEventListener('click', async () => {
-  logoutButton.disabled = true;
-  logoutButton.textContent = 'در حال خروج…';
+// خروج بی‌برگشت است؛ قبلش یک‌بار مطمئن می‌شویم که خودش می‌خواهد.
+function openLogoutDialog() {
+  if (!logoutDialog) return;
+  logoutDialog.hidden = false;
+  document.body.classList.add('logout-open');
+  logoutCancel?.focus();
+}
+
+function closeLogoutDialog() {
+  if (!logoutDialog) return;
+  logoutDialog.hidden = true;
+  document.body.classList.remove('logout-open');
+  logoutButton?.focus();
+}
+
+logoutButton?.addEventListener('click', openLogoutDialog);
+
+logoutCancel?.addEventListener('click', closeLogoutDialog);
+
+logoutDialog?.addEventListener('click', (event) => {
+  if (event.target === logoutDialog) closeLogoutDialog();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && logoutDialog && !logoutDialog.hidden) closeLogoutDialog();
+});
+
+logoutConfirm?.addEventListener('click', async () => {
+  logoutConfirm.disabled = true;
+  logoutCancel.disabled = true;
+  logoutConfirm.textContent = 'در حال خروج…';
   try {
     await window.aynovaSync?.save();
   } catch {}
-  window.aynAuth?.logout?.();
+  // حساب همین دستگاه پاک می‌شود؛ بار بعد باید دوباره از نو ثبت‌نام کند.
+  window.aynAuth?.signOut?.();
   window.location.href = 'index.html';
 });
 document.querySelector('#start-edit').addEventListener('click', () => {
