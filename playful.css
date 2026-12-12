@@ -175,16 +175,19 @@ body:not(.garden-theme) .chapter {
      (که با !important می‌آید) بتواند روی این پیش‌فرض بنشیند. */
   border-color: #d6eef8;
   border-radius: 24px;
-  background-image: linear-gradient(168deg, #ffffff 0%, var(--nv-tint) 100%);
+  background-color: #ffffff;
+  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 38%, #ffffff) 100%);
   box-shadow: inset 0 5px 0 var(--nv-accent), 0 16px 34px rgba(15, 30, 63, 0.08);
 }
 body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):hover {
   transform: translateY(-4px);
   border-color: var(--nv-accent) !important;
+  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 88%, #ffffff) 100%) !important;
   box-shadow: inset 0 5px 0 var(--nv-accent), 0 24px 48px rgba(15, 30, 63, 0.14), 0 0 0 4px rgba(89, 191, 223, 0.14) !important;
 }
 body:not(.garden-theme) .chapter:hover {
   border-color: var(--nv-accent) !important;
+  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 88%, #ffffff) 100%) !important;
   box-shadow: inset 0 5px 0 var(--nv-accent), 0 22px 44px rgba(15, 30, 63, 0.13), 0 0 0 4px rgba(89, 191, 223, 0.12) !important;
 }
 body:not(.garden-theme) .character-card,
@@ -675,8 +678,11 @@ body:not(.garden-theme) .feature-card:nth-child(3) { --nv-accent: #0f1e3f !impor
 body:not(.garden-theme) .feature-card {
   border-color: #d6eef8 !important;
   border-radius: 26px !important;
-  background-image: linear-gradient(168deg, #ffffff 0%, var(--nv-tint, #f5fcff) 100%) !important;
+  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint, #f5fcff) 38%, #ffffff) 100%) !important;
   box-shadow: inset 0 6px 0 var(--nv-accent, #59bfdf), 0 16px 34px rgba(15, 30, 63, 0.08) !important;
+}
+body:not(.garden-theme) .feature-card:hover {
+  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint, #f5fcff) 88%, #ffffff) 100%) !important;
 }
 body:not(.garden-theme) .feature-card .feature-icon {
   color: #ffffff;
