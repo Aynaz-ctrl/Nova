@@ -486,6 +486,14 @@ button { font: inherit; }
 /* پردهٔ رنگی برای حالت‌های روز/غروب/شب/جنگل */
 .room-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--bg-tint, transparent); transition: background-color .5s ease; }
 
+/* صحنهٔ عکسی اتاق با پالت برند هم‌خوان می‌شود: روشنایی و عمق تصویر می‌ماند،
+   فقط رنگ به آبی برند می‌رود. وسایل و نوا بالای این لایه‌اند و دست نمی‌خورند. */
+.room-stage[data-render="1"] .room-tint {
+  background: #59bfdf;
+  mix-blend-mode: color;
+  opacity: .85;
+}
+
 .room-stage[data-bg="sunset"] { --bg-tint: rgb(88 177 241 / 10%); }
 .room-stage[data-bg="space"] { --bg-tint: rgb(8 17 38 / 16%); }
 .room-stage[data-bg="forest"] { --bg-tint: rgb(96 138 176 / 7%); }
