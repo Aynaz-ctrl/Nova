@@ -165,28 +165,36 @@ body:not(.garden-theme) .form-title-row > span {
   white-space: nowrap;
 }
 
-/* ---------- ۴) کارت‌ها: نوار رنگی بالا و ته‌رنگ ملایم ---------- */
+/* ---------- ۴) کارت‌ها: سفیدِ ساده در حالت عادی، رنگی با آمدن موس ---------- */
 body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best),
 body:not(.garden-theme) .chapter {
   --nv-accent: #59bfdf;
   --nv-tint: #f5fcff;
   /* این چهار خط عمداً !important ندارند تا رنگ/سایهٔ اختصاصی هر کارت
      (که با !important می‌آید) بتواند روی این پیش‌فرض بنشیند. */
-  border-color: #d6eef8;
+  border-color: #e1edf4;
   border-radius: 24px;
   background-color: #ffffff;
-  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 38%, #ffffff) 100%);
-  box-shadow: inset 0 5px 0 var(--nv-accent), 0 16px 34px rgba(15, 30, 63, 0.08);
+  /* حالت عادی ساده است؛ آبی/سورمه‌ایِ هر کارت فقط وقتی موس رویش می‌رود می‌آید. */
+  background-image: none;
+  box-shadow: inset 0 5px 0 #e6f1f7, 0 16px 34px rgba(15, 30, 63, 0.08);
 }
 body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best):hover {
   transform: translateY(-4px);
   border-color: var(--nv-accent) !important;
-  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 88%, #ffffff) 100%) !important;
+  background-image:
+    radial-gradient(320px 180px at 100% 0%, color-mix(in srgb, var(--nv-accent) 20%, transparent), transparent 72%),
+    linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-accent) 14%, var(--nv-tint)) 100%) !important;
   box-shadow: inset 0 5px 0 var(--nv-accent), 0 24px 48px rgba(15, 30, 63, 0.14), 0 0 0 4px rgba(89, 191, 223, 0.14) !important;
 }
-body:not(.garden-theme) .chapter:hover {
+body:not(.garden-theme) .chapter:hover,
+body:not(.garden-theme) .chapter:focus-within,
+body:not(.garden-theme) .challenge-card:focus-visible,
+body:not(.garden-theme) .quiz-card:focus-visible {
   border-color: var(--nv-accent) !important;
-  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint) 88%, #ffffff) 100%) !important;
+  background-image:
+    radial-gradient(320px 180px at 100% 0%, color-mix(in srgb, var(--nv-accent) 20%, transparent), transparent 72%),
+    linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-accent) 14%, var(--nv-tint)) 100%) !important;
   box-shadow: inset 0 5px 0 var(--nv-accent), 0 22px 44px rgba(15, 30, 63, 0.13), 0 0 0 4px rgba(89, 191, 223, 0.12) !important;
 }
 body:not(.garden-theme) .character-card,
@@ -202,11 +210,17 @@ body:not(.garden-theme) .stat-card:nth-child(1) { --nv-accent: #2f9dc6 !importan
 body:not(.garden-theme) .stat-card:nth-child(2) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
 body:not(.garden-theme) .stat-card:nth-child(3) { --nv-accent: #59bfdf !important; --nv-tint: #f4fcff !important; }
 body:not(.garden-theme) .stat-card .stat-icon {
+  color: #2f9dc6 !important;
+  background: #eaf7fd !important;
+  box-shadow: none;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+body:not(.garden-theme) .stat-card:hover .stat-icon {
   box-shadow: 0 8px 16px rgba(15, 30, 63, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
-body:not(.garden-theme) .stat-card:nth-child(1) .stat-icon { background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important; }
-body:not(.garden-theme) .stat-card:nth-child(2) .stat-icon { color: #ffffff !important; background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important; }
-body:not(.garden-theme) .stat-card:nth-child(3) .stat-icon { color: #0f1e3f !important; background: linear-gradient(150deg, #9fdcf1, #59bfdf) !important; }
+body:not(.garden-theme) .stat-card:nth-child(1):hover .stat-icon { color: #ffffff !important; background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important; }
+body:not(.garden-theme) .stat-card:nth-child(2):hover .stat-icon { color: #ffffff !important; background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important; }
+body:not(.garden-theme) .stat-card:nth-child(3):hover .stat-icon { color: #0f1e3f !important; background: linear-gradient(150deg, #9fdcf1, #59bfdf) !important; }
 
 /* کارت «ادامهٔ آموزش»: روشن مثل بقیهٔ کارت‌ها */
 body:not(.garden-theme) .continue-card {
@@ -247,20 +261,27 @@ body:not(.garden-theme) .chapter-icon {
   width: 32px !important;
   height: 32px !important;
   border-radius: 11px !important;
+  color: #2f9dc6 !important;
+  background: #eaf7fd !important;
+  box-shadow: none;
+  font-size: 0.9rem !important;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+body:not(.garden-theme) .chapter:hover .chapter-icon,
+body:not(.garden-theme) .chapter:focus-within .chapter-icon {
   color: #ffffff !important;
   background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 7px 14px rgba(47, 157, 198, 0.28);
-  font-size: 0.9rem !important;
 }
 body:not(.garden-theme) .lesson-row {
-  border: 1px solid #dceef7 !important;
+  border: 1px solid #e1eaf0 !important;
   border-radius: 15px !important;
-  background: linear-gradient(96deg, #f4fbff 0%, #eaf8fe 100%) !important;
+  background: #ffffff !important;
   box-shadow: none !important;
 }
 body:not(.garden-theme) .lesson-row:hover {
   border-color: #9fdcf1 !important;
-  background: linear-gradient(96deg, #e6f6fd 0%, #d8f1fb 100%) !important;
+  background: linear-gradient(96deg, #eaf8fe 0%, #d8f1fb 100%) !important;
   box-shadow: 0 8px 18px rgba(15, 30, 63, 0.08) !important;
 }
 body:not(.garden-theme) .check {
@@ -285,16 +306,25 @@ body:not(.garden-theme) .challenge-card:nth-child(1) { --nv-accent: #2f9dc6 !imp
 body:not(.garden-theme) .challenge-card:nth-child(2) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
 body:not(.garden-theme) .challenge-card:nth-child(3) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .challenge-card .challenge-number {
+  color: #2f9dc6 !important;
+  background: #eaf7fd !important;
+  box-shadow: none;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+body:not(.garden-theme) .challenge-card:hover .challenge-number,
+body:not(.garden-theme) .challenge-card:focus-visible .challenge-number {
   color: #ffffff !important;
   background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.28);
 }
-body:not(.garden-theme) .challenge-card:nth-child(2) .challenge-number {
+body:not(.garden-theme) .challenge-card:nth-child(2):hover .challenge-number,
+body:not(.garden-theme) .challenge-card:nth-child(2):focus-visible .challenge-number {
   color: #ffffff !important;
   background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
   box-shadow: 0 8px 16px rgba(15, 30, 63, 0.30);
 }
-body:not(.garden-theme) .challenge-card:nth-child(3) .challenge-number {
+body:not(.garden-theme) .challenge-card:nth-child(3):hover .challenge-number,
+body:not(.garden-theme) .challenge-card:nth-child(3):focus-visible .challenge-number {
   color: #ffffff !important;
   background: linear-gradient(150deg, #1d5a86, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.28);
@@ -356,15 +386,24 @@ body:not(.garden-theme) .quiz-card:nth-child(3n + 1) { --nv-accent: #2f9dc6 !imp
 body:not(.garden-theme) .quiz-card:nth-child(3n + 2) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
 body:not(.garden-theme) .quiz-card:nth-child(3n + 3) { --nv-accent: #1d5a86 !important; --nv-tint: #eef5fb !important; }
 body:not(.garden-theme) .quiz-icon {
+  color: #2f9dc6 !important;
+  background: #eaf7fd !important;
+  box-shadow: none;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+body:not(.garden-theme) .quiz-card:hover .quiz-icon,
+body:not(.garden-theme) .quiz-card:focus-visible .quiz-icon {
   color: #ffffff !important;
   background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.26);
 }
-body:not(.garden-theme) .quiz-card:nth-child(3n + 2) .quiz-icon {
+body:not(.garden-theme) .quiz-card:nth-child(3n + 2):hover .quiz-icon,
+body:not(.garden-theme) .quiz-card:nth-child(3n + 2):focus-visible .quiz-icon {
   color: #ffffff !important;
   background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
 }
-body:not(.garden-theme) .quiz-card:nth-child(3n + 3) .quiz-icon {
+body:not(.garden-theme) .quiz-card:nth-child(3n + 3):hover .quiz-icon,
+body:not(.garden-theme) .quiz-card:nth-child(3n + 3):focus-visible .quiz-icon {
   color: #ffffff !important;
   background: linear-gradient(150deg, #1d5a86, #2f9dc6) !important;
 }
@@ -699,20 +738,31 @@ body:not(.garden-theme) .feature-card:nth-child(1) { --nv-accent: #2f9dc6 !impor
 body:not(.garden-theme) .feature-card:nth-child(2) { --nv-accent: #59bfdf !important; --nv-tint: #eef9ff !important; }
 body:not(.garden-theme) .feature-card:nth-child(3) { --nv-accent: #0f1e3f !important; --nv-tint: #edf2f9 !important; }
 body:not(.garden-theme) .feature-card {
-  border-color: #d6eef8 !important;
+  border-color: #e1edf4 !important;
   border-radius: 26px !important;
-  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint, #f5fcff) 38%, #ffffff) 100%) !important;
-  box-shadow: inset 0 6px 0 var(--nv-accent, #59bfdf), 0 16px 34px rgba(15, 30, 63, 0.08) !important;
+  background-image: none !important;
+  background-color: #ffffff !important;
+  box-shadow: inset 0 6px 0 #e6f1f7, 0 16px 34px rgba(15, 30, 63, 0.08) !important;
 }
 body:not(.garden-theme) .feature-card:hover {
-  background-image: linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-tint, #f5fcff) 88%, #ffffff) 100%) !important;
+  border-color: var(--nv-accent) !important;
+  background-image:
+    radial-gradient(300px 180px at 100% 0%, color-mix(in srgb, var(--nv-accent, #59bfdf) 20%, transparent), transparent 72%),
+    linear-gradient(168deg, #ffffff 0%, color-mix(in srgb, var(--nv-accent, #59bfdf) 14%, var(--nv-tint, #f5fcff)) 100%) !important;
+  box-shadow: inset 0 6px 0 var(--nv-accent, #59bfdf), 0 22px 44px rgba(15, 30, 63, 0.13), 0 0 0 4px rgba(89, 191, 223, 0.12) !important;
 }
 body:not(.garden-theme) .feature-card .feature-icon {
+  color: #2f9dc6;
+  background: #eaf7fd !important;
+  box-shadow: none;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+body:not(.garden-theme) .feature-card:hover .feature-icon {
   color: #ffffff;
   background: linear-gradient(150deg, #59bfdf, #2f9dc6) !important;
   box-shadow: 0 8px 16px rgba(47, 157, 198, 0.30);
 }
-body:not(.garden-theme) .feature-card:nth-child(3) .feature-icon {
+body:not(.garden-theme) .feature-card:nth-child(3):hover .feature-icon {
   color: #ffffff;
   background: linear-gradient(150deg, #1d5a86, #0f1e3f) !important;
 }
