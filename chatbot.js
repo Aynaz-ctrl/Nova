@@ -101,7 +101,7 @@ function stopSpeaking() {
   } catch {
     /* پشتیبانی نمی‌شود */
   }
-  voiceMode.classList.remove('is-speaking');
+  voiceMode?.classList.remove('is-speaking');
   speakingMessage?.classList.remove('is-speaking');
   speakingMessage?.setAttribute('aria-pressed', 'false');
   speakingMessage = undefined;
@@ -152,7 +152,7 @@ function speakMessage(button, text) {
     stopSpeaking();
     if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
     if (withError) {
-      window.aynShowError?.('خواندن پیام با صدا شروع نشد. صفحه را یک‌بار تازه کن یا با مرورگر دیگری (کروم یا اج) امتحان کن.');
+      window.aynShowError?.('خواندن پیام با صدا شروع نشد. یا مرورگرت (کروم/اج) صدای فارسی ندارد یا صفحه را باید یک‌بار تازه کنی. در تنظیمات گوشی، زبان «فارسی» را برای تبدیل متن به گفتار نصب کن.');
     }
   };
 
@@ -212,7 +212,13 @@ function speakMessage(button, text) {
       if (synth.paused) synth.resume();
       startTimer = window.setTimeout(() => {
         if (run !== speechRun || attemptStarted) return;
-        // صدا در زمان معقول شروع نشد؛ با صدای بعدی دوباره امتحان می‌کنیم.
+        // صدا در زمان معقول شروع نشد؛ فهرست صداها را تازه می‌کنیم و با صدای بعدی دوباره امتحان می‌کنیم.
+        const fresh = speechVoiceCandidates();
+        if (fresh.length && fresh.length !== voices.length) {
+          voices = fresh;
+          maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+          voiceIndex = -1; // تا این تکه با اولین صدای تازه هم امتحان شود
+        }
         try {
           synth.cancel();
         } catch {
@@ -227,27 +233,13 @@ function speakMessage(button, text) {
     }
   };
 
-  const startSpeaking = () => {
-    if (run !== speechRun) return;
-    voices = speechVoiceCandidates();
-    maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
-    if (previousActive) window.setTimeout(speakNext, 90);
-    else speakNext();
-  };
-
-  if (!voices.length) {
-    // برخی مرورگرها (مثل کروم) فهرست صداها را کمی بعد از بارگذاری می‌دهند؛ کوتاه صبر می‌کنیم تا صدای فارسی از دست نرود.
-    let started = false;
-    const kick = () => {
-      if (started) return;
-      started = true;
-      startSpeaking();
-    };
-    synth.addEventListener?.('voiceschanged', kick, { once: true });
-    window.setTimeout(kick, 400);
-  } else {
-    startSpeaking();
-  }
+  // مهم (مخصوصاً iOS): speak باید همان لحظهٔ لمس صدا زده شود، وگرنه مرورگر اجازهٔ پخش صدا نمی‌دهد.
+  // پس اگر فهرست صداها هنوز نرسیده باشد منتظر نمی‌مانیم؛ با صدای پیش‌فرض شروع می‌کنیم و اگر صدا درنیامد،
+  // در زمان بررسی (watchdog) فهرست تازه را می‌خوانیم و با صدای درست دوباره امتحان می‌کنیم.
+  voices = speechVoiceCandidates();
+  maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+  if (previousActive) window.setTimeout(speakNext, 90);
+  else speakNext();
 }
 
 function addVoiceOutput(message, text) {
