@@ -21,8 +21,68 @@ let voiceInterim = '';
 let voiceFinishing = false;
 let voiceFinishTimer = 0;
 
+let speechRun = 0;
+let speechVoices = [];
+
+function refreshSpeechVoices() {
+  if (!window.speechSynthesis) return [];
+  try {
+    speechVoices = window.speechSynthesis.getVoices() || [];
+  } catch {
+    speechVoices = [];
+  }
+  return speechVoices;
+}
+
+if (window.speechSynthesis) {
+  refreshSpeechVoices();
+  window.speechSynthesis.addEventListener?.('voiceschanged', refreshSpeechVoices);
+}
+
+function pickSpeechVoice() {
+  const voices = speechVoices.length ? speechVoices : refreshSpeechVoices();
+  const byLang = (pattern) => voices.find((voice) => pattern.test(voice.lang || '') || pattern.test(voice.name || ''));
+  // اول صدای فارسی؛ اگر نبود عربی (تلفظ نزدیک‌تر است)؛ در نهایت صدای پیش‌فرض مرورگر
+  return byLang(/^fa([-_]|$)/i) || byLang(/persian|farsi|فارسی/i) || byLang(/^ar([-_]|$)/i) || voices.find((voice) => voice.default) || voices[0] || null;
+}
+
+// جمله‌های بلند را تکه‌تکه می‌کنیم؛ بعضی مرورگرها جمله‌های طولانی را نصفه می‌خوانند یا قطع می‌کنند.
+function splitForSpeech(text) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const parts = clean.match(/[^.!?؟…\n]+[.!?؟…]*/g) || [clean];
+  const chunks = [];
+  let current = '';
+  for (const rawPart of parts) {
+    let part = rawPart.trim();
+    if (!part) continue;
+    if (current && (current.length + 1 + part.length) > 190) {
+      chunks.push(current);
+      current = '';
+    }
+    while (part.length > 190) {
+      const cut = part.lastIndexOf(' ', 190);
+      const index = cut > 40 ? cut : 190;
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      chunks.push(part.slice(0, index).trim());
+      part = part.slice(index).trim();
+    }
+    current = current ? `${current} ${part}` : part;
+  }
+  if (current) chunks.push(current);
+  return chunks.filter(Boolean);
+}
+
 function stopSpeaking() {
-  window.speechSynthesis?.cancel();
+  speechRun += 1;
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* پشتیبانی نمی‌شود */
+  }
   voiceMode.classList.remove('is-speaking');
   speakingMessage?.classList.remove('is-speaking');
   speakingMessage?.setAttribute('aria-pressed', 'false');
@@ -30,32 +90,75 @@ function stopSpeaking() {
 }
 
 function speakMessage(button, text) {
-  if (!window.speechSynthesis) return;
-  if (speakingMessage === button) {
+  const synth = window.speechSynthesis;
+  const Utterance = window.SpeechSynthesisUtterance;
+  if (!synth || !Utterance) {
+    window.aynShowError?.('این مرورگر خواندن پیام با صدا را پشتیبانی نمی‌کند. با کروم یا فایرفاکس امتحان کن.');
+    return;
+  }
+
+  const active = synth.speaking || synth.pending || Boolean(speakingMessage);
+  if (speakingMessage === button && active) {
     stopSpeaking();
     return;
   }
 
-  stopSpeaking();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'fa-IR';
-  utterance.rate = 0.92;
+  const previousActive = active;
+  // مهم: وقتی چیزی در حال پخش نیست cancel صدا نزن؛ در کروم cancel و speak پشت‌سرهم باعث می‌شود جملهٔ تازه بی‌صدا نادیده گرفته شود.
+  if (previousActive) stopSpeaking();
+  speechRun += 1;
+  const run = speechRun;
+
+  const chunks = splitForSpeech(text);
+  if (!chunks.length) return;
+
+  const voice = pickSpeechVoice();
+  const finish = () => {
+    if (run !== speechRun) return;
+    stopSpeaking();
+    if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
+  };
+
   speakingMessage = button;
   if (voiceModeEnabled && !voiceMode.hidden) voiceMode.classList.add('is-speaking');
   button.classList.add('is-speaking');
   button.setAttribute('aria-pressed', 'true');
-  utterance.onend = utterance.onerror = () => {
-    if (speakingMessage === button) {
-      stopSpeaking();
-      if (voiceModeEnabled) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
+
+  let index = 0;
+  const speakNext = () => {
+    if (run !== speechRun) return;
+    if (index >= chunks.length) {
+      finish();
+      return;
+    }
+    const utterance = new Utterance(chunks[index]);
+    index += 1;
+    utterance.lang = 'fa-IR';
+    if (voice) {
+      try {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || 'fa-IR';
+      } catch {
+        /* با صدای پیش‌فرض خوانده می‌شود */
+      }
+    }
+    utterance.rate = 0.92;
+    utterance.onend = () => speakNext();
+    utterance.onerror = () => finish();
+    try {
+      if (synth.paused) synth.resume();
+      synth.speak(utterance);
+    } catch {
+      finish();
     }
   };
-  window.speechSynthesis.speak(utterance);
+
+  if (previousActive) window.setTimeout(speakNext, 90);
+  else speakNext();
 }
 
 function addVoiceOutput(message, text) {
   message.textContent = text;
-  if (!window.speechSynthesis) return;
 
   message.classList.add('message-with-voice');
   const body = document.createElement('span');
