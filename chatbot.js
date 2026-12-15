@@ -39,29 +39,15 @@ if (window.speechSynthesis) {
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshSpeechVoices);
 }
 
+const NO_PERSIAN_VOICE_MESSAGE = 'صدای فارسی روی این دستگاه نصب نیست، برای همین نوا با صدای انگلیسی نمی‌خواند. در تنظیمات گوشی یا مرورگر، زبان «فارسی» را برای تبدیل متن به گفتار نصب کن.';
+
 function speechVoiceCandidates() {
   const voices = speechVoices.length ? speechVoices : refreshSpeechVoices();
   const isFa = (voice) => /^fa([-_]|$)/i.test(voice.lang || '') || /persian|farsi|فارسی/i.test(voice.name || '');
-  const isAr = (voice) => /^ar([-_]|$)/i.test(voice.lang || '') || /arabic|عربی/i.test(voice.name || '');
   const isLocal = (voice) => voice.localService !== false;
+  // فقط صدای فارسی؛ صدای انگلیسی متن فارسی را نامفهوم می‌خواند، پس هرگز به آن برنمی‌گردیم.
   // صدای آفلاینِ خود دستگاه اول است؛ صدای آنلاین (مثل Google فارسی) در ایران ممکن است بی‌صدا شکست بخورد، پس آخر می‌آید.
-  const groups = [
-    voices.filter((voice) => isFa(voice) && isLocal(voice)),
-    voices.filter((voice) => isFa(voice)),
-    voices.filter((voice) => isAr(voice) && isLocal(voice)),
-    voices.filter((voice) => isAr(voice)),
-    voices.filter((voice) => isLocal(voice) && voice.default),
-    voices.filter((voice) => isLocal(voice)),
-    voices.filter((voice) => voice.default),
-    voices
-  ];
-  const result = [];
-  for (const group of groups) {
-    for (const voice of group) {
-      if (!result.includes(voice)) result.push(voice);
-    }
-  }
-  return result;
+  return [...voices.filter((voice) => isFa(voice) && isLocal(voice)), ...voices.filter((voice) => isFa(voice) && !isLocal(voice))];
 }
 
 // جمله‌های بلند را تکه‌تکه می‌کنیم؛ بعضی مرورگرها جمله‌های طولانی را نصفه می‌خوانند یا قطع می‌کنند.
@@ -152,7 +138,7 @@ function speakMessage(button, text) {
     stopSpeaking();
     if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
     if (withError) {
-      window.aynShowError?.('خواندن پیام با صدا شروع نشد. یا مرورگرت (کروم/اج) صدای فارسی ندارد یا صفحه را باید یک‌بار تازه کنی. در تنظیمات گوشی، زبان «فارسی» را برای تبدیل متن به گفتار نصب کن.');
+      window.aynShowError?.(NO_PERSIAN_VOICE_MESSAGE);
     }
   };
 
@@ -160,6 +146,11 @@ function speakMessage(button, text) {
     if (run !== speechRun) return;
     if (index >= chunks.length) {
       finish();
+      return;
+    }
+    // بدون صدای فارسی هرگز speak نمی‌کنیم؛ وگرنه مرورگر متن فارسی را با صدای انگلیسیِ پیش‌فرض نامفهوم می‌خواند.
+    if (!voices.length) {
+      finish(true);
       return;
     }
 
@@ -234,12 +225,44 @@ function speakMessage(button, text) {
   };
 
   // مهم (مخصوصاً iOS): speak باید همان لحظهٔ لمس صدا زده شود، وگرنه مرورگر اجازهٔ پخش صدا نمی‌دهد.
-  // پس اگر فهرست صداها هنوز نرسیده باشد منتظر نمی‌مانیم؛ با صدای پیش‌فرض شروع می‌کنیم و اگر صدا درنیامد،
-  // در زمان بررسی (watchdog) فهرست تازه را می‌خوانیم و با صدای درست دوباره امتحان می‌کنیم.
-  voices = speechVoiceCandidates();
-  maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
-  if (previousActive) window.setTimeout(speakNext, 90);
-  else speakNext();
+  // پس اگر صدای فارسی از قبل در فهرست هست بی‌درنگ شروع می‌کنیم.
+  const start = () => {
+    if (run !== speechRun) return;
+    voices = speechVoiceCandidates();
+    maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+    if (previousActive) window.setTimeout(speakNext, 90);
+    else speakNext();
+  };
+
+  if (voices.length) {
+    start();
+    return;
+  }
+  // فقط اگر فهرست صداها هنوز خالی است (کروم دسکتاپ در لحظهٔ اول) کوتاه صبر می‌کنیم تا voiceschanged برسد.
+  let waitTimer = 0;
+  const onVoices = () => {
+    window.clearTimeout(waitTimer);
+    try {
+      synth.removeEventListener?.('voiceschanged', onVoices);
+    } catch {
+      /* پشتیبانی نمی‌شود */
+    }
+    refreshSpeechVoices();
+    start();
+  };
+  try {
+    synth.addEventListener?.('voiceschanged', onVoices);
+  } catch {
+    /* پشتیبانی نمی‌شود */
+  }
+  waitTimer = window.setTimeout(() => {
+    try {
+      synth.removeEventListener?.('voiceschanged', onVoices);
+    } catch {
+      /* پشتیبانی نمی‌شود */
+    }
+    start();
+  }, 1200);
 }
 
 function addVoiceOutput(message, text) {
