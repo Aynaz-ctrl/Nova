@@ -135,8 +135,8 @@ function speakMessage(button, text) {
   button.classList.add('is-speaking');
   button.setAttribute('aria-pressed', 'true');
 
-  const voices = speechVoiceCandidates();
-  const maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+  let voices = speechVoiceCandidates();
+  let maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
   let voiceIndex = 0;
   let index = 0;
   let startTimer = 0;
@@ -219,7 +219,7 @@ function speakMessage(button, text) {
           /* پشتیبانی نمی‌شود */
         }
         retryWithNextVoice();
-      }, 1800);
+      }, 3000);
       synth.speak(utterance);
     } catch {
       clearStartTimer();
@@ -227,8 +227,27 @@ function speakMessage(button, text) {
     }
   };
 
-  if (previousActive) window.setTimeout(speakNext, 90);
-  else speakNext();
+  const startSpeaking = () => {
+    if (run !== speechRun) return;
+    voices = speechVoiceCandidates();
+    maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+    if (previousActive) window.setTimeout(speakNext, 90);
+    else speakNext();
+  };
+
+  if (!voices.length) {
+    // برخی مرورگرها (مثل کروم) فهرست صداها را کمی بعد از بارگذاری می‌دهند؛ کوتاه صبر می‌کنیم تا صدای فارسی از دست نرود.
+    let started = false;
+    const kick = () => {
+      if (started) return;
+      started = true;
+      startSpeaking();
+    };
+    synth.addEventListener?.('voiceschanged', kick, { once: true });
+    window.setTimeout(kick, 400);
+  } else {
+    startSpeaking();
+  }
 }
 
 function addVoiceOutput(message, text) {
