@@ -4,6 +4,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, purchaseRoomItem, roomConfig, roomFor, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
+const NavaBrain = require('./nava-brain.js');
 
 const port = Number(process.env.PORT) || 3000;
 const publicDirectory = __dirname;
@@ -30,17 +31,8 @@ function applyCors(request, response) {
 }
 
 function replyFor(message, name) {
-  const text = message.trim().toLowerCase();
-  const learner = name || 'دوست من';
-
-  if (/سلام|درود|خوبی/.test(text)) return `سلام ${learner}! آماده‌ام دربارهٔ هوش مصنوعی و درس‌ها با هم یاد بگیریم. سوالت چیست؟`;
-  if (/هوش مصنوعی|ai چیست|یعنی چه/.test(text)) return 'هوش مصنوعی فناوری‌ای است که با بررسی داده‌ها الگوها را یاد می‌گیرد و برای انجام کارهایی مثل پاسخ‌دادن، ساخت تصویر یا پیشنهاد دادن از آن الگوها استفاده می‌کند.';
-  if (/پرامپت|prompt/.test(text)) return 'پرامپت همان دستور یا توضیحی است که به ابزار هوش مصنوعی می‌دهی. یک پرامپت خوب هدف روشن، جزئیات لازم و نتیجهٔ موردانتظار را بیان می‌کند.';
-  if (/تصویر|عکس/.test(text)) return 'برای ساخت تصویر با AI، ایده‌ات را با یک پرامپت دقیق توضیح بده: موضوع، سبک، رنگ‌ها و جزئیات مهم. سپس نتیجه را بررسی کن و در صورت نیاز پرامپت را بهتر کن.';
-  if (/درس|فصل|دوره/.test(text)) return 'دوره از چهار فصل تشکیل شده است: دنیای هوش مصنوعی، ابزارهای هوش مصنوعی، هنر پرامپت‌نویسی و ساختن با AI. هر فصل را قدم‌به‌قدم تمام کن تا آزمون آن باز شود.';
-  if (/آزمون|کوئیز|quiz/.test(text)) return 'بعد از کامل‌کردن تمام درس‌های هر فصل، آزمون همان فصل باز می‌شود. پاسخ درست ۱۰ امتیاز و پاسخ نادرست ۵ امتیاز دارد؛ پس نگران اشتباه‌کردن نباش.';
-  if (/چالش|تمرین/.test(text)) return 'چالش‌ها برای تمرین‌کردن هستند. اول هدف چالش را بخوان، یک پاسخ ساده بنویس و بعد آن را با جزئیات بیشتر بهتر کن.';
-  return `سوال خوبی پرسیدی ${learner}. من فعلاً دربارهٔ درس‌های هوش مصنوعی، ابزارها، پرامپت‌نویسی، آزمون‌ها و چالش‌ها راهنمایی می‌کنم. می‌توانی سوالت را کمی دقیق‌تر و مرتبط با یکی از این موضوع‌ها بپرسی؟`;
+  // نوا از دانش‌نامهٔ کامل دوره جواب می‌دهد؛ حتی بدون مدل زبانی یا اینترنت.
+  return NavaBrain.answer(message, name).reply;
 }
 
 function sendJson(response, status, body) {

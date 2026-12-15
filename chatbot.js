@@ -428,25 +428,47 @@ form.addEventListener('submit', async (event) => {
   const pendingReply = appendMessage('نوا در حال فکرکردن است…', 'assistant pending');
 
   try {
-    const response = await fetch(aynApi('/api/chat'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, name, learnerId: localStorage.getItem(learnerKey) })
-    });
-    let data = null;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
+    const brain = window.NavaBrain;
+    const local = brain ? brain.answer(text, name) : null;
+    let reply = local && local.confident ? local.reply : '';
+
+    if (!reply) {
+      // سؤال خارج از دانش‌نامه است: اول از سرور (مدل زبانی) می‌پرسیم و اگر در دسترس نبود،
+      // نوا با دانش خودش جواب می‌دهد تا چت هرگز بی‌جواب نماند.
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(aynApi('/api/chat'), {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, name, learnerId: localStorage.getItem(learnerKey) })
+        });
+        let data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+        if (response.ok && data && typeof data.reply === 'string' && data.reply.trim()) {
+          reply = data.reply.trim();
+          if (data.learnerId) localStorage.setItem(learnerKey, data.learnerId);
+        }
+      } catch {
+        /* سرور یا اینترنت در دسترس نیست؛ جواب محلی را می‌دهیم */
+      } finally {
+        window.clearTimeout(timer);
+      }
     }
-    if (!response.ok || !data || typeof data.reply !== 'string') {
-      throw new Error(data?.error || 'نوا الان نتوانست جواب بدهد. یک‌بار دیگر بپرس.');
+
+    if (!reply) {
+      reply = local ? local.reply : 'الان نتوانستم جواب بدهم؛ یک‌بار دیگر بپرس.';
     }
-    localStorage.setItem(learnerKey, data.learnerId);
-    const replyVoiceButton = addVoiceOutput(pendingReply, data.reply);
+
+    const replyVoiceButton = addVoiceOutput(pendingReply, reply);
     if (voiceModeEnabled) {
       voiceModeStatus.textContent = 'نوا در حال صحبت است…';
-      speakMessage(replyVoiceButton, data.reply);
+      speakMessage(replyVoiceButton, reply);
     }
   } catch (error) {
     const network = /Failed to fetch|NetworkError|Load failed|fetch/i.test(String(error?.message || ''));
