@@ -39,11 +39,29 @@ if (window.speechSynthesis) {
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshSpeechVoices);
 }
 
-function pickSpeechVoice() {
+function speechVoiceCandidates() {
   const voices = speechVoices.length ? speechVoices : refreshSpeechVoices();
-  const byLang = (pattern) => voices.find((voice) => pattern.test(voice.lang || '') || pattern.test(voice.name || ''));
-  // اول صدای فارسی؛ اگر نبود عربی (تلفظ نزدیک‌تر است)؛ در نهایت صدای پیش‌فرض مرورگر
-  return byLang(/^fa([-_]|$)/i) || byLang(/persian|farsi|فارسی/i) || byLang(/^ar([-_]|$)/i) || voices.find((voice) => voice.default) || voices[0] || null;
+  const isFa = (voice) => /^fa([-_]|$)/i.test(voice.lang || '') || /persian|farsi|فارسی/i.test(voice.name || '');
+  const isAr = (voice) => /^ar([-_]|$)/i.test(voice.lang || '') || /arabic|عربی/i.test(voice.name || '');
+  const isLocal = (voice) => voice.localService !== false;
+  // صدای آفلاینِ خود دستگاه اول است؛ صدای آنلاین (مثل Google فارسی) در ایران ممکن است بی‌صدا شکست بخورد، پس آخر می‌آید.
+  const groups = [
+    voices.filter((voice) => isFa(voice) && isLocal(voice)),
+    voices.filter((voice) => isFa(voice)),
+    voices.filter((voice) => isAr(voice) && isLocal(voice)),
+    voices.filter((voice) => isAr(voice)),
+    voices.filter((voice) => isLocal(voice) && voice.default),
+    voices.filter((voice) => isLocal(voice)),
+    voices.filter((voice) => voice.default),
+    voices
+  ];
+  const result = [];
+  for (const group of groups) {
+    for (const voice of group) {
+      if (!result.includes(voice)) result.push(voice);
+    }
+  }
+  return result;
 }
 
 // جمله‌های بلند را تکه‌تکه می‌کنیم؛ بعضی مرورگرها جمله‌های طولانی را نصفه می‌خوانند یا قطع می‌کنند.
@@ -112,27 +130,41 @@ function speakMessage(button, text) {
   const chunks = splitForSpeech(text);
   if (!chunks.length) return;
 
-  const voice = pickSpeechVoice();
-  const finish = () => {
-    if (run !== speechRun) return;
-    stopSpeaking();
-    if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
-  };
-
   speakingMessage = button;
   if (voiceModeEnabled && !voiceMode.hidden) voiceMode.classList.add('is-speaking');
   button.classList.add('is-speaking');
   button.setAttribute('aria-pressed', 'true');
 
+  const voices = speechVoiceCandidates();
+  const maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+  let voiceIndex = 0;
   let index = 0;
+  let startTimer = 0;
+
+  const clearStartTimer = () => {
+    window.clearTimeout(startTimer);
+    startTimer = 0;
+  };
+
+  const finish = (withError = false) => {
+    if (run !== speechRun) return;
+    clearStartTimer();
+    stopSpeaking();
+    if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
+    if (withError) {
+      window.aynShowError?.('خواندن پیام با صدا شروع نشد. صفحه را یک‌بار تازه کن یا با مرورگر دیگری (کروم یا اج) امتحان کن.');
+    }
+  };
+
   const speakNext = () => {
     if (run !== speechRun) return;
     if (index >= chunks.length) {
       finish();
       return;
     }
+
+    const voice = voices[voiceIndex] || null;
     const utterance = new Utterance(chunks[index]);
-    index += 1;
     utterance.lang = 'fa-IR';
     if (voice) {
       try {
@@ -143,13 +175,55 @@ function speakMessage(button, text) {
       }
     }
     utterance.rate = 0.92;
-    utterance.onend = () => speakNext();
-    utterance.onerror = () => finish();
+
+    let attemptStarted = false;
+
+    const retryWithNextVoice = () => {
+      if (run !== speechRun) return;
+      clearStartTimer();
+      // همین تکه را با صدای بعدی امتحان می‌کنیم؛ صدای آنلاین یا ناسازگار ممکن است بی‌صدا شکست بخورد.
+      if (voiceIndex + 1 < maxVoiceTries) {
+        voiceIndex += 1;
+        window.setTimeout(speakNext, 150);
+      } else {
+        finish(true);
+      }
+    };
+
+    utterance.onstart = () => {
+      if (run !== speechRun) return;
+      attemptStarted = true;
+      clearStartTimer();
+    };
+    utterance.onend = () => {
+      if (run !== speechRun) return;
+      clearStartTimer();
+      index += 1;
+      speakNext();
+    };
+    utterance.onerror = (event) => {
+      if (run !== speechRun) return;
+      const reason = event?.error || '';
+      if (reason === 'canceled' || reason === 'interrupted') return;
+      retryWithNextVoice();
+    };
+
     try {
       if (synth.paused) synth.resume();
+      startTimer = window.setTimeout(() => {
+        if (run !== speechRun || attemptStarted) return;
+        // صدا در زمان معقول شروع نشد؛ با صدای بعدی دوباره امتحان می‌کنیم.
+        try {
+          synth.cancel();
+        } catch {
+          /* پشتیبانی نمی‌شود */
+        }
+        retryWithNextVoice();
+      }, 1800);
       synth.speak(utterance);
     } catch {
-      finish();
+      clearStartTimer();
+      retryWithNextVoice();
     }
   };
 
