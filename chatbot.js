@@ -24,6 +24,21 @@ let voiceFinishTimer = 0;
 let speechRun = 0;
 let speechVoices = [];
 
+// خوانندهٔ فارسیِ داخلی (آفلاین): وقتی دستگاه صدای فارسی ندارد یا صدای دستگاه کار نمی‌کند،
+// نوا با این موتور فارسی می‌خواند تا هرگز مجبور نشود متن فارسی را با صدای انگلیسی بخواند.
+const TTS_CACHE_NAME = 'ayn-nava-tts-v1';
+const TTS_SCRIPT_URL = 'tts/espeak-ng.js';
+const TTS_WASM_URL = 'tts/espeak-ng.wasm.gz';
+const TTS_FIRST_LOAD_MESSAGE = 'برای بار اول، صدای فارسیِ نوا دارد آماده می‌شود؛ به اینترنت نیاز دارد و کمی طول می‌کشد.';
+const SPEECH_FAILED_MESSAGE = 'خواندن پیام با صدا ممکن نشد. یک‌بار دیگر روی دکمهٔ صدا بزن.';
+
+let offlineTtsFactory = null;
+let offlineTtsFactoryPromise = null;
+let offlineWasmPromise = null;
+let offlineWasmReady = false;
+let offlineAudioContext = null;
+let offlineSource = null;
+
 function refreshSpeechVoices() {
   if (!window.speechSynthesis) return [];
   try {
@@ -39,10 +54,113 @@ if (window.speechSynthesis) {
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshSpeechVoices);
 }
 
-const NO_PERSIAN_VOICE_MESSAGE = 'صدای فارسی روی این دستگاه نصب نیست، برای همین نوا با صدای انگلیسی نمی‌خواند. در تنظیمات گوشی یا مرورگر، زبان «فارسی» را برای تبدیل متن به گفتار نصب کن.';
+// مهم (مخصوصاً iOS): ساختن و آزادکردن AudioContext باید همان لحظهٔ لمس انجام شود.
+function unlockOfflineAudio() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!offlineAudioContext) {
+    try {
+      offlineAudioContext = new AudioCtx();
+    } catch {
+      return null;
+    }
+  }
+  try {
+    if (offlineAudioContext.state === 'suspended') offlineAudioContext.resume();
+  } catch {
+    /* پشتیبانی نمی‌شود */
+  }
+  return offlineAudioContext;
+}
+
+function stopOfflineSpeech() {
+  if (!offlineSource) return;
+  const source = offlineSource;
+  offlineSource = null;
+  try {
+    source.onended = null;
+    source.stop();
+  } catch {
+    /* قبلاً تمام شده */
+  }
+}
+
+function loadOfflineTtsFactory() {
+  if (offlineTtsFactory) return Promise.resolve(offlineTtsFactory);
+  if (!offlineTtsFactoryPromise) {
+    offlineTtsFactoryPromise = import(`./${TTS_SCRIPT_URL}`)
+      .then((module) => {
+        offlineTtsFactory = module.default || module.ESpeakNG || null;
+        if (!offlineTtsFactory) throw new Error('tts-module');
+        return offlineTtsFactory;
+      })
+      .catch((error) => {
+        offlineTtsFactoryPromise = null;
+        throw error;
+      });
+  }
+  return offlineTtsFactoryPromise;
+}
+
+async function loadOfflineWasm() {
+  if (offlineWasmPromise) return offlineWasmPromise;
+  offlineWasmPromise = (async () => {
+    let bytes = null;
+    if (window.caches) {
+      try {
+        const cache = await window.caches.open(TTS_CACHE_NAME);
+        const hit = await cache.match(TTS_WASM_URL);
+        if (hit) bytes = await hit.arrayBuffer();
+      } catch {
+        bytes = null;
+      }
+    }
+    if (!bytes) {
+      const response = await fetch(TTS_WASM_URL);
+      if (!response.ok) throw new Error('tts-download');
+      bytes = await response.arrayBuffer();
+      // بعد از اولین دانلود در حافظهٔ مرورگر نگه می‌داریم تا دفعه‌های بعد فوری باشد.
+      try {
+        if (window.caches) {
+          const cache = await window.caches.open(TTS_CACHE_NAME);
+          await cache.put(TTS_WASM_URL, new Response(bytes.slice(0), { headers: { 'Content-Type': 'application/gzip' } }));
+        }
+      } catch {
+        /* حافظهٔ مرورگر اجازه نداد */
+      }
+    }
+    const head = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+    const gzipped = head.length === 2 && head[0] === 0x1f && head[1] === 0x8b;
+    if (!gzipped) return bytes;
+    if (!window.DecompressionStream) throw new Error('tts-decompress');
+    const stream = new Blob([bytes]).stream().pipeThrough(new window.DecompressionStream('gzip'));
+    return new Response(stream).arrayBuffer();
+  })()
+    .then((wasm) => {
+      offlineWasmReady = true;
+      return wasm;
+    })
+    .catch((error) => {
+      offlineWasmPromise = null;
+      throw error;
+    });
+  return offlineWasmPromise;
+}
+
+async function synthesizeOfflineSpeech(text) {
+  const [factory, wasmBinary] = await Promise.all([loadOfflineTtsFactory(), loadOfflineWasm()]);
+  const espeak = await factory({
+    wasmBinary,
+    arguments: ['-v', 'fa', '-s', '150', '-w', '/nava.wav', text],
+    print: () => {},
+    printErr: () => {}
+  });
+  return espeak.FS.readFile('/nava.wav');
+}
 
 function speechVoiceCandidates() {
-  const voices = speechVoices.length ? speechVoices : refreshSpeechVoices();
+  // هر بار فهرست را تازه می‌خوانیم تا اگر کاربر بعداً صدای فارسی نصب کرد، همان لحظه دیده شود.
+  const voices = refreshSpeechVoices();
   const isFa = (voice) => /^fa([-_]|$)/i.test(voice.lang || '') || /persian|farsi|فارسی/i.test(voice.name || '');
   const isLocal = (voice) => voice.localService !== false;
   // فقط صدای فارسی؛ صدای انگلیسی متن فارسی را نامفهوم می‌خواند، پس هرگز به آن برنمی‌گردیم.
@@ -87,6 +205,7 @@ function stopSpeaking() {
   } catch {
     /* پشتیبانی نمی‌شود */
   }
+  stopOfflineSpeech();
   voiceMode?.classList.remove('is-speaking');
   speakingMessage?.classList.remove('is-speaking');
   speakingMessage?.setAttribute('aria-pressed', 'false');
@@ -110,6 +229,8 @@ function speakMessage(button, text) {
   const previousActive = active;
   // مهم: وقتی چیزی در حال پخش نیست cancel صدا نزن؛ در کروم cancel و speak پشت‌سرهم باعث می‌شود جملهٔ تازه بی‌صدا نادیده گرفته شود.
   if (previousActive) stopSpeaking();
+  // صدای داخلی فارسی هم ممکن است لازم شود؛ پس زمینهٔ صدای مرورگر را همین لحظهٔ لمس آزاد می‌کنیم.
+  unlockOfflineAudio();
   speechRun += 1;
   const run = speechRun;
 
@@ -138,8 +259,50 @@ function speakMessage(button, text) {
     stopSpeaking();
     if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'برای پیام بعدی، دایرهٔ آبی را لمس کن.';
     if (withError) {
-      window.aynShowError?.(NO_PERSIAN_VOICE_MESSAGE);
+      window.aynShowError?.(SPEECH_FAILED_MESSAGE);
     }
+  };
+
+  // با موتور فارسیِ داخلی می‌خوانیم؛ نه با صدای انگلیسی.
+  const startOffline = () => {
+    if (run !== speechRun) return;
+    // اگر بار اول است و دانلود کمی طول می‌کشد، به کاربر خبر می‌دهیم که چیزی خراب نشده.
+    let noticeTimer = 0;
+    if (!offlineWasmReady) {
+      noticeTimer = window.setTimeout(() => {
+        if (run !== speechRun || offlineWasmReady) return;
+        window.aynShowError?.(TTS_FIRST_LOAD_MESSAGE);
+      }, 900);
+    }
+    if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'نوا در حال آماده‌سازی صدا…';
+    synthesizeOfflineSpeech(chunks.join(' '))
+      .then((wav) => {
+        window.clearTimeout(noticeTimer);
+        if (run !== speechRun) return;
+        const context = offlineAudioContext;
+        if (!context) throw new Error('audio-context');
+        const data = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
+        return context.decodeAudioData(data).then((buffer) => {
+          if (run !== speechRun) return;
+          stopOfflineSpeech();
+          const source = context.createBufferSource();
+          source.buffer = buffer;
+          source.connect(context.destination);
+          offlineSource = source;
+          source.onended = () => {
+            if (offlineSource === source) offlineSource = null;
+            if (run !== speechRun) return;
+            finish();
+          };
+          if (context.state === 'suspended') context.resume();
+          source.start();
+        });
+      })
+      .catch(() => {
+        window.clearTimeout(noticeTimer);
+        if (run !== speechRun) return;
+        finish(true);
+      });
   };
 
   const speakNext = () => {
@@ -150,7 +313,7 @@ function speakMessage(button, text) {
     }
     // بدون صدای فارسی هرگز speak نمی‌کنیم؛ وگرنه مرورگر متن فارسی را با صدای انگلیسیِ پیش‌فرض نامفهوم می‌خواند.
     if (!voices.length) {
-      finish(true);
+      startOffline();
       return;
     }
 
@@ -177,7 +340,8 @@ function speakMessage(button, text) {
         voiceIndex += 1;
         window.setTimeout(speakNext, 150);
       } else {
-        finish(true);
+        // هیچ صدای دستگاه جواب نداد؛ با موتور فارسیِ داخلی می‌خوانیم.
+        startOffline();
       }
     };
 
@@ -189,6 +353,11 @@ function speakMessage(button, text) {
     utterance.onend = () => {
       if (run !== speechRun) return;
       clearStartTimer();
+      // بعضی مرورگرها وقتی صدا واقعاً پخش نمی‌شود، بی‌هیچ صدایی «پایان» را اعلام می‌کنند.
+      if (!attemptStarted && Date.now() - spokenAt < 250 && chunks[index].length > 12) {
+        retryWithNextVoice();
+        return;
+      }
       index += 1;
       speakNext();
     };
@@ -199,6 +368,7 @@ function speakMessage(button, text) {
       retryWithNextVoice();
     };
 
+    const spokenAt = Date.now();
     try {
       if (synth.paused) synth.resume();
       startTimer = window.setTimeout(() => {
@@ -230,6 +400,11 @@ function speakMessage(button, text) {
     if (run !== speechRun) return;
     voices = speechVoiceCandidates();
     maxVoiceTries = Math.max(1, Math.min(voices.length, 4));
+    // صدای فارسی روی این دستگاه نیست؛ مستقیم با موتور فارسیِ داخلی می‌خوانیم.
+    if (!voices.length) {
+      startOffline();
+      return;
+    }
     if (previousActive) window.setTimeout(speakNext, 90);
     else speakNext();
   };
