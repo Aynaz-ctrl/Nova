@@ -12,7 +12,7 @@ const maxMessageLength = 600;
 
 // دامنه‌هایی که اجازه دارند از مرورگر به این API وصل شوند.
 // پیش‌فرض: سایت گیت‌هاب. دامنهٔ دیگر را با ALLOWED_ORIGINS و جدا‌شده با کاما اضافه کنید.
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://aynaz-ctrl.github.io,http://localhost:3000,http://127.0.0.1:3000')
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://www.novalearnai.ir,https://novalearnai.ir,https://aynaz-ctrl.github.io,http://localhost:3000,http://127.0.0.1:3000')
   .split(',')
   .map((item) => item.trim().replace(/\/+$/, ''))
   .filter(Boolean);
@@ -97,7 +97,7 @@ function serveStatic(request, response) {
       return;
     }
 
-    const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+    const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon' };
     const stream = fs.createReadStream(filePath);
     // هدرها را تا بازشدن واقعی فایل نمی‌فرستیم تا خطای خواندن قابل جبران باشد.
     stream.once('open', () => {

@@ -70,3 +70,22 @@ OPENAI_SYSTEM_PROMPT=...
 ## نکتهٔ امنیتی
 
 `GET /api/admin/overview` هنوز احراز هویت ندارد. اگر سایت عمومی شد، قبل از آن باید رمز یا توکن بگیرد.
+
+## دامنهٔ اختصاصی `www.novalearnai.ir`
+
+1. در پنل ثبت‌کنندهٔ دامنه (نیک / آروان / ایران‌سرور / ...) این رکوردهای DNS را بسازید:
+   - `A` برای `@` (novalearnai.ir) → `89.42.199.90`
+   - `A` برای `www` (www.novalearnai.ir) → `89.42.199.90`
+   - (اختیاری، برای ایمیل) رکوردهای MX فعلی خودتان را دست نزنید.
+2. بعد از انتشار DNS (چند دقیقه تا چند ساعت) روی سرور اجرا کنید:
+   ```sh
+   ssh root@89.42.199.90
+   bash /opt/nova/deploy/setup-domain.sh
+   ```
+   این اسکریپت کانفیگ `deploy/nginx-novalearnai.conf` را نصب می‌کند، گواهی HTTPS برای `www.novalearnai.ir` و `novalearnai.ir` می‌گیرد، HTTP را به HTTPS هدایت می‌کند و `ALLOWED_ORIGINS` را به‌روز می‌کند.
+3. بررسی:
+   ```sh
+   curl -I https://www.novalearnai.ir/
+   curl -s https://www.novalearnai.ir/health
+   ```
+4. برای دیده‌شدن در گوگل، آدرس `https://www.novalearnai.ir/sitemap.xml` را در Google Search Console ثبت کنید. `robots.txt` و `sitemap.xml` در ریشهٔ پروژه آماده‌اند.

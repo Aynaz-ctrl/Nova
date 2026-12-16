@@ -23,6 +23,8 @@ window.AYNOVA_API_BASE = window.AYNOVA_API_BASE || '';
   // روی همین سرور، لوکال‌هاست یا فایل محلی، آدرس نسبی درست است.
   const sameOrigin =
     host === SERVER_HOST ||
+    host === 'www.novalearnai.ir' ||
+    host === 'novalearnai.ir' ||
     host === 'localhost' ||
     host === '127.0.0.1' ||
     host === '';
