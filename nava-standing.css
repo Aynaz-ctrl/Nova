@@ -19,6 +19,8 @@
 @keyframes nava-standing-smile { 0%, 30%, 100% { opacity: .45; transform: scale(.9); } 45%, 75% { opacity: 1; transform: scale(1); } }
 @keyframes nava-heart-float { 0%, 100% { opacity: 0; transform: translate(0, 8px) scale(.7); } 20%, 70% { opacity: 1; } 80% { opacity: 0; transform: translate(12px, -48px) scale(1.15); } }
 .sofa-state .nava-state { width: var(--nava-rail); max-width: var(--nava-rail); }.sofa-state .nava-state img { width: auto; height: auto; max-width: 100%; max-height: clamp(280px, 43vh, 430px); object-fit: contain; animation: nava-sofa-breathe 4.2s ease-in-out infinite; }
+.painting-state .nava-state img { animation: nava-sofa-breathe 4.6s ease-in-out infinite; }
+.standing-state .nava-state img { animation: nava-sofa-breathe 4.8s ease-in-out infinite; }
 @keyframes nava-sofa-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .nava-menu .nava-pick { padding: 8px 7px; margin: 0; border: 0; border-radius: 9px; color: #42627d; background: transparent; font: inherit; font-size: .79rem; font-weight: 700; text-align: right; cursor: pointer; }.nava-menu .nava-pick:hover, .nava-menu .nava-pick:focus-visible { color: #0f1e3f; background: #eaf8fc; outline: none; }
 .personality-state .nava-state { width: var(--nava-rail); max-width: var(--nava-rail); }.personality-state .nava-state img { width: auto; height: auto; max-width: 100%; max-height: clamp(270px, 42vh, 420px); object-fit: contain; border-radius: 20px; box-shadow: 0 14px 32px rgb(15 30 63 / 16%); animation: nava-sofa-breathe 3.6s ease-in-out infinite; }

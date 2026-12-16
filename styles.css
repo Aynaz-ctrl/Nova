@@ -212,6 +212,10 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 .spotlight-list { position: relative; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.about-nava { display: flex; justify-content: center; margin: 0 0 16px; }
+.about-nava img { display: block; width: min(72%, 230px); height: auto; filter: drop-shadow(0 16px 22px rgba(15, 30, 63, .12)); animation: nava-about-float 5s ease-in-out infinite; }
+@keyframes nava-about-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .about-nava img { animation: none; } }
 .spotlight-list li {
   display: flex;
   gap: 14px;

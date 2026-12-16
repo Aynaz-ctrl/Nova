@@ -1,15 +1,33 @@
-// همهٔ حالت‌ها ویدیو هستند تا نوا در هیچ صفحه‌ای بی‌حرکت نماند.
+// همهٔ حالت‌ها تصویر بدون پس‌زمینه هستند تا دور نوا هیچ کادر یا زمینهٔ رنگی دیده نشود.
 const navaStates = [
   {
-    key: 'tea',
-    type: 'video',
-    src: 'assets/nava-sofa-tea-motion.webm?v=2',
-    fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
-    label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای'
+    key: 'sofa',
+    type: 'image',
+    src: 'assets/nava-sofa-tea-transparent.png?v=1',
+    label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای',
+    className: 'sofa-state'
   },
-  { key: 'desk', type: 'video', src: 'assets/nava-desk-laptop-motion.mp4?v=1', label: 'ربات نوا در حال کار با لپ‌تاپ' },
-  { key: 'painting', type: 'video', src: 'assets/nava-painting-reference-exact.mp4?v=2', label: 'ربات نوا در حال نقاشی' },
-  { key: 'garden', type: 'video', src: 'assets/nava-watering-flower.mp4?v=1', label: 'ربات نوا در حال آب دادن به گل‌ها', theme: 'garden' }
+  {
+    key: 'painting',
+    type: 'image',
+    src: 'assets/nava-painting.png?v=2',
+    label: 'ربات نوا در حال نقاشی',
+    className: 'painting-state'
+  },
+  {
+    key: 'sitting',
+    type: 'image',
+    src: 'assets/nava-sitting-home.png?v=1',
+    label: 'ربات نوا در حال نشستن',
+    className: 'sitting-state'
+  },
+  {
+    key: 'standing',
+    type: 'image',
+    src: 'assets/nava-standing.png?v=12',
+    label: 'ربات نوا در حال ایستادن',
+    className: 'standing-state'
+  }
 ];
 
 // کلیدهای ویدیوی شخصیت‌محور که ساخته شده‌اند: assets/nava-motion-<id>-<state>.webm
@@ -149,7 +167,7 @@ function initNavaCompanion() {
   let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
 
   const pickButton = () => document.querySelector('.nava-pick');
-  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'personality-state'];
+  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'painting-state', 'personality-state'];
 
   // در نسخهٔ موبایل حالت‌های نشسته و ایستاده کلاً کنار گذاشته می‌شوند.
   const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
@@ -217,12 +235,7 @@ function initNavaCompanion() {
         showImage(personality.src, `ربات نوا در شخصیت ${personality.name}`, 'personality-state');
         return;
       }
-      const classMap = {
-        'nava-sitting-home': 'sitting-state',
-        'nava-standing': 'standing-state'
-      };
-      const extra = Object.entries(classMap).find(([key]) => state.src.includes(key))?.[1];
-      showImage(state.src, state.label, extra);
+      showImage(state.src, state.label, state.className);
       return;
     }
 
