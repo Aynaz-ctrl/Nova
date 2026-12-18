@@ -98,11 +98,48 @@ function serveStatic(request, response) {
       return;
     }
 
-    const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon' };
+    const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.webm': 'video/webm', '.mp4': 'video/mp4', '.ogg': 'video/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon' };
+    const type = types[path.extname(filePath)] || 'application/octet-stream';
+    const isMedia = /^(video|audio)\//.test(type);
+    const contentType = isMedia ? type : `${type}; charset=utf-8`;
+    const media = isMedia ? path.extname(filePath) : '';
+    const size = fs.statSync(filePath).size;
+    const range = media && request.headers.range ? /^bytes=(\d*)-(\d*)$/.exec(request.headers.range) : null;
+
+    if (media) {
+      let start = 0;
+      let end = size - 1;
+      if (range) {
+        start = range[1] ? Number(range[1]) : 0;
+        end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+        if (!range[1] && range[2]) {
+          start = Math.max(0, size - Number(range[2]));
+          end = size - 1;
+        }
+      }
+      if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= size) {
+        response.writeHead(416, { 'Content-Range': `bytes */${size}` });
+        response.end();
+        return;
+      }
+      const headers = {
+        'Content-Type': contentType,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Cache-Control': 'no-store',
+      };
+      if (range) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+      response.writeHead(range ? 206 : 200, headers);
+      if (request.method === 'HEAD') { response.end(); return; }
+      fs.createReadStream(filePath, { start, end }).pipe(response);
+      return;
+    }
+
     const stream = fs.createReadStream(filePath);
     // هدرها را تا بازشدن واقعی فایل نمی‌فرستیم تا خطای خواندن قابل جبران باشد.
     stream.once('open', () => {
-      response.writeHead(200, { 'Content-Type': `${types[path.extname(filePath)] || 'application/octet-stream'}; charset=utf-8`, 'Cache-Control': 'no-store' });
+      response.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-store' });
+      if (request.method === 'HEAD') { stream.destroy(); response.end(); return; }
       stream.pipe(response);
     });
     // اگر خواندن فایل وسط کار خطا داد، به‌جای کرش‌کردن سرور، خطا را ببند.

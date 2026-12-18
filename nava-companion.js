@@ -1,30 +1,35 @@
-// همهٔ حالت‌ها تصویر بدون پس‌زمینه هستند تا دور نوا هیچ کادر یا زمینهٔ رنگی دیده نشود.
+// همهٔ حالت‌ها ویدیوی شفاف (بدون پس‌زمینه) هستند تا نوا همیشه در حال حرکت باشد
+// و دور او هیچ کادر یا زمینهٔ رنگی دیده نشود. اگر مرورگری ویدیو را نپذیرفت، تصویر شفاف جایگزین می‌شود.
 const navaStates = [
   {
     key: 'sofa',
-    type: 'image',
-    src: 'assets/nava-sofa-tea-transparent.png?v=1',
+    type: 'video',
+    src: 'assets/nava-sofa-tea-motion.webm?v=3',
+    fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
     label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای',
     className: 'sofa-state'
   },
   {
     key: 'painting',
-    type: 'image',
-    src: 'assets/nava-painting.png?v=2',
+    type: 'video',
+    src: 'assets/nava-painting-motion.webm?v=2',
+    fallback: 'assets/nava-painting.png?v=2',
     label: 'ربات نوا در حال نقاشی',
     className: 'painting-state'
   },
   {
     key: 'sitting',
-    type: 'image',
-    src: 'assets/nava-sitting-home.png?v=1',
+    type: 'video',
+    src: 'assets/nava-sitting-motion.webm?v=2',
+    fallback: 'assets/nava-sitting-home.png?v=1',
     label: 'ربات نوا در حال نشستن',
     className: 'sitting-state'
   },
   {
     key: 'standing',
-    type: 'image',
-    src: 'assets/nava-standing.png?v=12',
+    type: 'video',
+    src: 'assets/nava-standing-motion.webm?v=2',
+    fallback: 'assets/nava-standing.png?v=12',
     label: 'ربات نوا در حال ایستادن',
     className: 'standing-state'
   }
@@ -173,7 +178,7 @@ function initNavaCompanion() {
   const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
   const isMobile = () => Boolean(mobileQuery && mobileQuery.matches);
   const availableStates = () => (isMobile()
-    ? navaStates.filter((item) => !/nava-(sitting-home|standing)\.png/.test(item.src || ''))
+    ? navaStates.filter((item) => !['sitting', 'standing'].includes(item.key))
     : navaStates);
   if (mobileQuery && mobileQuery.addEventListener) {
     mobileQuery.addEventListener('change', () => render());
@@ -242,23 +247,69 @@ function initNavaCompanion() {
     image.hidden = true;
 
     const variantReady = personality && state.key && (navaVariantKeys[personality.id] || []).includes(state.key);
-    if (variantReady) {
-      video.src = `assets/nava-motion-${personality.id}-${state.key}.webm?v=1`;
-      video.setAttribute('aria-label', `ربات نوا در شخصیت ${personality.name}، ${state.label}`);
-    } else {
-      video.src = state.src;
-      video.setAttribute('aria-label', state.label);
-    }
+    const playerSrc = variantReady
+      ? `assets/nava-motion-${personality.id}-${state.key}.webm?v=1`
+      : state.src;
+    const videoLabel = variantReady
+      ? `ربات نوا در شخصیت ${personality.name}، ${state.label}`
+      : state.label;
 
-    video.hidden = false;
+    video.src = playerSrc;
+    video.setAttribute('aria-label', videoLabel);
+    video.muted = true;
+    video.defaultMuted = true;
     video.loop = true;
-    video.play().catch(() => {});
+    video.autoplay = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.hidden = false;
+
+    const playVideo = () => {
+      const started = video.play();
+      if (started && started.catch) {
+        started.catch(() => {
+          // اگر مرورگر پخش خودکار را تا اولین لمس/کلیک عقب انداخت، همان لحظه شروع می‌کنیم.
+          const kick = () => {
+            video.play().catch(() => {});
+            window.removeEventListener('pointerdown', kick);
+            window.removeEventListener('touchstart', kick);
+            window.removeEventListener('keydown', kick);
+            window.removeEventListener('scroll', kick);
+          };
+          window.addEventListener('pointerdown', kick, { once: true, passive: true });
+          window.addEventListener('touchstart', kick, { once: true, passive: true });
+          window.addEventListener('keydown', kick, { once: true });
+          window.addEventListener('scroll', kick, { once: true, passive: true });
+        });
+      }
+    };
+    playVideo();
 
     if (variantReady || !state.fallback) return;
 
-    videoSupportsAlpha(video, (supported) => {
-      if (!supported) showImage(state.fallback, state.label, 'sofa-state');
-    });
+    const fallback = () => {
+      if (video.hidden) return;
+      showImage(state.fallback, state.label, state.className);
+    };
+    video.addEventListener('error', fallback, { once: true });
+
+    // اگر مرورگر کانال شفاف ویدیو را پشتیبانی نکند، همان تصویر شفاف نمایش داده می‌شود
+    // تا هرگز زمینهٔ مشکی یا کادر رنگی دور نوا دیده نشود.
+    const checkAlpha = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 4;
+        canvas.height = 4;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(video, 0, 0, 4, 4);
+        if (context.getImageData(0, 0, 1, 1).data[3] >= 32) fallback();
+      } catch {
+        fallback();
+      }
+    };
+    if (video.readyState >= 2) checkAlpha();
+    else video.addEventListener('loadeddata', checkAlpha, { once: true });
   };
 
   const picker = buildPersonalityPicker(
