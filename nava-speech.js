@@ -193,6 +193,9 @@
     if (/[\u0650\u0654\u064f\u0670]$/.test(word)) return word;
     if (/(^|\u200c)ها$/.test(word) && word.length > 3) return `${word.slice(0, -2)}هایِ`;
     if (/تنها$/.test(word)) return word + 'ِ';
+    // «راه، ماه، همراه، نگاه»: ه در این واژه‌ها خوانده می‌شود و اضافه با کسره می‌آید (راهِ، همراهِ)،
+    // نه با همزهٔ «هٔ» که مخصوص هِ غیرملفوظ است (خانهٔ).
+    if (/[اآ]ه$/.test(word)) return `${word}ِ`;
     if (/ه$/.test(word)) return `${word}ٔ`;
     if (/[اآو]$/.test(word)) return `${word}یِ`;
     return `${word}ِ`;

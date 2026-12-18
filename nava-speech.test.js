@@ -33,6 +33,10 @@ test('کسرهٔ اضافه و «و»ِ عطف و واژه‌های با آغا�
   assert.equal(NavaSpeech.text('سلام دوست من!'), 'سلام دوستِ من!');
   assert.equal(NavaSpeech.text('بخش ۲'), 'بخشِ ۲');
   assert.equal(NavaSpeech.text('هوش مصنوعی و عکس'), 'هوشِ مصنوعیُ عَکس');
+  // هِ ملفوظ در پایان «ـاه» کسره می‌گیرد، نه همزهٔ هِ غیرملفوظ.
+  assert.equal(NavaSpeech.text('ربات همراه تو'), 'رباتِ همراهِ تو');
+  assert.equal(NavaSpeech.text('نگاه من'), 'نگاهِ من');
+  assert.equal(NavaSpeech.text('خانه من'), 'خانهٔ من');
 });
 
 test('متن نهایی پایدار است و اجرای دوباره روی آن تغییری نمی‌دهد', () => {
