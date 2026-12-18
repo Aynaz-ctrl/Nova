@@ -158,6 +158,36 @@ async function synthesizeOfflineSpeech(text) {
   return espeak.FS.readFile('/nava.wav');
 }
 
+// شروع دانلود موتور فارسیِ داخلی در همان لحظهٔ لمس/هاور دکمهٔ صدا تا اگر صدای دستگاه جواب نداد،
+// آماده‌بودنش طول نکشد. خودِ پخش فقط وقتی صدای دستگاه شکست خورد شروع می‌شود.
+function prefetchOfflineTts() {
+  loadOfflineTtsFactory().catch(() => {});
+  loadOfflineWasm().catch(() => {});
+}
+
+// بعضی مرورگرها (مخصوصاً سافاری قدیمی‌تر) decodeAudioData را فقط با callback قبول می‌کنند.
+function decodeWavBuffer(context, data) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const ok = (buffer) => {
+      if (settled) return;
+      settled = true;
+      resolve(buffer);
+    };
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    };
+    try {
+      const result = context.decodeAudioData(data, ok, fail);
+      if (result && typeof result.then === 'function') result.then(ok, fail);
+    } catch (error) {
+      fail(error);
+    }
+  });
+}
+
 function speechVoiceCandidates() {
   // هر بار فهرست را تازه می‌خوانیم تا اگر کاربر بعداً صدای فارسی نصب کرد، همان لحظه دیده شود.
   const voices = refreshSpeechVoices();
@@ -282,7 +312,7 @@ function speakMessage(button, text) {
         const context = offlineAudioContext;
         if (!context) throw new Error('audio-context');
         const data = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
-        return context.decodeAudioData(data).then((buffer) => {
+        return decodeWavBuffer(context, data).then((buffer) => {
           if (run !== speechRun) return;
           stopOfflineSpeech();
           const source = context.createBufferSource();
@@ -294,8 +324,20 @@ function speakMessage(button, text) {
             if (run !== speechRun) return;
             finish();
           };
-          if (context.state === 'suspended') context.resume();
-          source.start();
+          const startSource = () => {
+            if (run !== speechRun || offlineSource !== source) return;
+            try {
+              source.start(0);
+            } catch {
+              /* نمی‌توان پخش را شروع کرد */
+            }
+          };
+          // در بعضی مرورگرها تا وقتی AudioContext دوباره فعال نشود، شروع پخش بی‌صدا می‌ماند.
+          if (context.state === 'suspended') {
+            Promise.resolve(context.resume()).then(startSource, startSource);
+          } else {
+            startSource();
+          }
         });
       })
       .catch(() => {
@@ -331,6 +373,7 @@ function speakMessage(button, text) {
     utterance.rate = 0.92;
 
     let attemptStarted = false;
+    let startedAt = 0;
 
     const retryWithNextVoice = () => {
       if (run !== speechRun) return;
@@ -348,13 +391,17 @@ function speakMessage(button, text) {
     utterance.onstart = () => {
       if (run !== speechRun) return;
       attemptStarted = true;
+      startedAt = Date.now();
       clearStartTimer();
     };
     utterance.onend = () => {
       if (run !== speechRun) return;
       clearStartTimer();
-      // بعضی مرورگرها وقتی صدا واقعاً پخش نمی‌شود، بی‌هیچ صدایی «پایان» را اعلام می‌کنند.
-      if (!attemptStarted && Date.now() - spokenAt < 250 && chunks[index].length > 12) {
+      // بعضی مرورگرها وقتی صدا واقعاً پخش نمی‌شود، بی‌صدا و فوری «پایان» را اعلام می‌کنند؛
+      // حتی اگر onstart هم داده باشند (مثلاً موتور صوتی سیستم خراب باشد). این را شکست حساب می‌کنیم
+      // تا نوا با صدای بعدی یا موتور فارسیِ داخلی بخواند، نه اینکه ساکت بماند.
+      const elapsed = Date.now() - (attemptStarted ? startedAt : spokenAt);
+      if (chunks[index].length > 12 && elapsed < 200) {
         retryWithNextVoice();
         return;
       }
@@ -455,6 +502,16 @@ function addVoiceOutput(message, text) {
   button.setAttribute('aria-pressed', 'false');
   button.title = 'شنیدن پاسخ نوا';
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  // همین که کاربر نشانگر را روی دکمه می‌آورد یا انگشتش را می‌گذارد، موتور فارسیِ داخلی را در پس‌زمینه آماده می‌کنیم.
+  let primed = false;
+  const prime = () => {
+    if (primed) return;
+    primed = true;
+    prefetchOfflineTts();
+  };
+  button.addEventListener('pointerenter', prime, { once: true });
+  button.addEventListener('pointerdown', prime, { once: true });
+  button.addEventListener('focus', prime, { once: true });
   button.addEventListener('click', () => speakMessage(button, text));
   message.append(body, button);
   return button;
