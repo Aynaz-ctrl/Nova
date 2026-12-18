@@ -52,6 +52,11 @@ let offlineAudioUnlocked = false;
 let offlineSpeechCache = new Map();
 
 function normalizeSpeechText(text) {
+  // همان آماده‌سازیِ سمت سرور (نشانه‌گذاری، خوانش «نَوا» و حذف ویرگول‌های اضافه) اینجا هم انجام می‌شود
+  // تا صدای اصلی و صدای پشتیبان یکسان و درست بخوانند.
+  if (window.NavaSpeech && typeof window.NavaSpeech.text === 'function') {
+    return window.NavaSpeech.text(text);
+  }
   return String(text || '').replace(/\s+/g, ' ').trim();
 }
 
