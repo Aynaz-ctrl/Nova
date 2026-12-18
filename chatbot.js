@@ -31,13 +31,13 @@ const TTS_WASM_URL = 'tts/espeak-ng.wasm.gz';
 const TTS_FIRST_LOAD_MESSAGE = 'برای بار اول، صدای فارسیِ نوا دارد آماده می‌شود؛ به اینترنت نیاز دارد و کمی طول می‌کشد.';
 const TTS_PREPARING_MESSAGE = 'نوا دارد صدا را آماده می‌کند…';
 const SPEECH_FAILED_MESSAGE = 'خواندن پیام با صدا ممکن نشد. یک‌بار دیگر روی دکمهٔ صدا بزن.';
-// صدای اصلی نوا از سرور می‌آید (گفتار عصبی فارسی) و در مرورگر با نرخ کمی بالاتر
-// پخش می‌شود تا لحن بچگانه‌تر و متناسب با ظاهر ربات داشته باشد.
-const TTS_SERVER_RATE = 1.18;
+// صدای اصلی نوا از سرور می‌آید (گفتار عصبی فارسی) و در مرورگر با نرخ بالاتر پخش
+// می‌شود تا تُن صدای باریک‌تر و متناسب با ظاهر ربات داشته باشد.
+const TTS_SERVER_RATE = 1.26;
 // صدای پشتیبانِ داخلی برای وقتی سرور در دسترس نیست (واریانت +f3 موتور فارسی espeak-ng).
 const TTS_VOICE = 'fa+f3';
 const TTS_SPEED = '150';
-const TTS_PITCH = '58';
+const TTS_PITCH = '62';
 // یک WAV ساکت و کوتاه برای بازکردن قفل پخش صدا در همان لحظهٔ لمس کاربر (مخصوصاً iOS).
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 
@@ -47,6 +47,7 @@ let offlineWasmPromise = null;
 let offlineWasmReady = false;
 let offlineAudioContext = null;
 let offlineSource = null;
+let offlineExtras = [];
 let offlineAudioEl = null;
 let offlineAudioUnlocked = false;
 let offlineSpeechCache = new Map();
@@ -107,6 +108,65 @@ function unlockOfflineAudio() {
   return offlineAudioContext;
 }
 
+function stopRobotExtras() {
+  if (!offlineExtras.length) return;
+  const extras = offlineExtras;
+  offlineExtras = [];
+  for (const node of extras) {
+    try {
+      if (typeof node.stop === 'function') node.stop();
+      if (typeof node.disconnect === 'function') node.disconnect();
+    } catch {
+      /* قبلاً متوقف شده */
+    }
+  }
+}
+
+// جلوهٔ سبکِ رباتیک برای صدای نوا: بم‌ها کم می‌شوند، میانه‌ها کمی برجسته می‌شوند،
+// یک لرزش فلزیِ بسیار خفیف (مدولاسیون حلقه‌ای) و اکوی کوتاه به صدا اضافه می‌شود
+// تا صدا به قیافهٔ رباتیک نوا نزدیک‌تر باشد، بدون آنکه واژه‌ها ناواضح شوند.
+function connectRobotVoice(context, source) {
+  const highpass = context.createBiquadFilter();
+  highpass.type = 'highpass';
+  highpass.frequency.value = 170;
+  const lowpass = context.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = 5200;
+  const presence = context.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 2600;
+  presence.Q.value = 1.1;
+  presence.gain.value = 3.5;
+
+  const ringGain = context.createGain();
+  ringGain.gain.value = 1;
+  const ringDepth = context.createGain();
+  ringDepth.gain.value = 0.1;
+  const ringOsc = context.createOscillator();
+  ringOsc.type = 'sine';
+  ringOsc.frequency.value = 46;
+  ringOsc.connect(ringDepth);
+  ringDepth.connect(ringGain.gain);
+  ringOsc.start();
+
+  const delay = context.createDelay(0.06);
+  delay.delayTime.value = 0.018;
+  const echo = context.createGain();
+  echo.gain.value = 0.11;
+
+  source.connect(highpass);
+  highpass.connect(lowpass);
+  lowpass.connect(presence);
+  presence.connect(ringGain);
+  ringGain.connect(context.destination);
+  ringGain.connect(delay);
+  delay.connect(echo);
+  echo.connect(context.destination);
+
+  offlineExtras.push(ringOsc, ringDepth, ringGain, delay, echo, highpass, lowpass, presence);
+  return ringGain;
+}
+
 function stopOfflineSpeech() {
   if (offlineAudioEl) {
     try {
@@ -119,6 +179,7 @@ function stopOfflineSpeech() {
       /* پشتیبانی نمی‌شود */
     }
   }
+  stopRobotExtras();
   if (!offlineSource) return;
   const source = offlineSource;
   offlineSource = null;
@@ -372,9 +433,14 @@ function speakMessage(button, text) {
           /* نرخ پیش‌فرض */
         }
       }
-      source.connect(context.destination);
+      try {
+        connectRobotVoice(context, source);
+      } catch {
+        source.connect(context.destination);
+      }
       offlineSource = source;
       source.onended = () => {
+        stopRobotExtras();
         if (offlineSource === source) offlineSource = null;
         if (run !== speechRun) return;
         finish();
