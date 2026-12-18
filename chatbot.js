@@ -30,7 +30,14 @@ const TTS_CACHE_NAME = 'ayn-nava-tts-v1';
 const TTS_SCRIPT_URL = 'tts/espeak-ng.js';
 const TTS_WASM_URL = 'tts/espeak-ng.wasm.gz';
 const TTS_FIRST_LOAD_MESSAGE = 'برای بار اول، صدای فارسیِ نوا دارد آماده می‌شود؛ به اینترنت نیاز دارد و کمی طول می‌کشد.';
+const TTS_PREPARING_MESSAGE = 'نوا دارد صدا را آماده می‌کند…';
 const SPEECH_FAILED_MESSAGE = 'خواندن پیام با صدا ممکن نشد. یک‌بار دیگر روی دکمهٔ صدا بزن.';
+// صدای زنانهٔ گرم‌تر برای نوا (واریانت +f3 موتور فارسی espeak-ng).
+const TTS_VOICE = 'fa+f3';
+const TTS_SPEED = '150';
+const TTS_PITCH = '58';
+// یک WAV ساکت و کوتاه برای بازکردن قفل پخش صدا در همان لحظهٔ لمس کاربر (مخصوصاً iOS).
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 
 let offlineTtsFactory = null;
 let offlineTtsFactoryPromise = null;
@@ -38,6 +45,27 @@ let offlineWasmPromise = null;
 let offlineWasmReady = false;
 let offlineAudioContext = null;
 let offlineSource = null;
+let offlineAudioEl = null;
+let offlineAudioUnlocked = false;
+let offlineSpeechCache = new Map();
+
+function normalizeSpeechText(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim();
+}
+
+function getOfflineAudioEl() {
+  if (!offlineAudioEl) {
+    try {
+      offlineAudioEl = new Audio();
+      offlineAudioEl.preload = 'auto';
+      offlineAudioEl.playsInline = true;
+      offlineAudioEl.setAttribute('playsinline', '');
+    } catch {
+      offlineAudioEl = null;
+    }
+  }
+  return offlineAudioEl;
+}
 
 function refreshSpeechVoices() {
   if (!window.speechSynthesis) return [];
@@ -57,23 +85,45 @@ if (window.speechSynthesis) {
 // مهم (مخصوصاً iOS): ساختن و آزادکردن AudioContext باید همان لحظهٔ لمس انجام شود.
 function unlockOfflineAudio() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return null;
-  if (!offlineAudioContext) {
+  if (AudioCtx && !offlineAudioContext) {
     try {
       offlineAudioContext = new AudioCtx();
     } catch {
-      return null;
+      offlineAudioContext = null;
     }
   }
   try {
-    if (offlineAudioContext.state === 'suspended') offlineAudioContext.resume();
+    if (offlineAudioContext && offlineAudioContext.state === 'suspended') offlineAudioContext.resume();
   } catch {
     /* پشتیبانی نمی‌شود */
+  }
+  // عنصر Audio را هم با یک فایل ساکت در همان لمس باز می‌کنیم تا پخش بعدی (بعد از آماده‌شدن صدا) مسدود نشود.
+  const el = getOfflineAudioEl();
+  if (el && !offlineAudioUnlocked) {
+    offlineAudioUnlocked = true;
+    try {
+      el.src = SILENT_WAV;
+      const played = el.play();
+      if (played && played.catch) played.catch(() => {});
+    } catch {
+      /* بعداً دوباره تلاش می‌شود */
+    }
   }
   return offlineAudioContext;
 }
 
 function stopOfflineSpeech() {
+  if (offlineAudioEl) {
+    try {
+      offlineAudioEl.onended = null;
+      offlineAudioEl.onerror = null;
+      offlineAudioEl.pause();
+      offlineAudioEl.removeAttribute('src');
+      offlineAudioEl.load();
+    } catch {
+      /* پشتیبانی نمی‌شود */
+    }
+  }
   if (!offlineSource) return;
   const source = offlineSource;
   offlineSource = null;
@@ -149,13 +199,31 @@ async function loadOfflineWasm() {
 
 async function synthesizeOfflineSpeech(text) {
   const [factory, wasmBinary] = await Promise.all([loadOfflineTtsFactory(), loadOfflineWasm()]);
+  const spoken = normalizeSpeechText(text);
   const espeak = await factory({
     wasmBinary,
-    arguments: ['-v', 'fa', '-s', '150', '-w', '/nava.wav', text],
+    arguments: ['-v', TTS_VOICE, '-s', TTS_SPEED, '-p', TTS_PITCH, '-w', '/nava.wav', spoken],
     print: () => {},
     printErr: () => {}
   });
   return espeak.FS.readFile('/nava.wav');
+}
+
+// هر پاسخ یک‌بار ساخته و در حافظه نگه داشته می‌شود؛ بار دوم پخش فوری است.
+function prepareOfflineSpeech(text) {
+  const key = normalizeSpeechText(text);
+  if (!key) return Promise.reject(new Error('empty-text'));
+  if (offlineSpeechCache.has(key)) return offlineSpeechCache.get(key);
+  const promise = synthesizeOfflineSpeech(key).catch((error) => {
+    offlineSpeechCache.delete(key);
+    throw error;
+  });
+  offlineSpeechCache.set(key, promise);
+  // فقط چند پاسخ آخر در حافظه بماند.
+  while (offlineSpeechCache.size > 12) {
+    offlineSpeechCache.delete(offlineSpeechCache.keys().next().value);
+  }
+  return promise;
 }
 
 // شروع دانلود موتور فارسیِ داخلی در همان لحظهٔ لمس/هاور دکمهٔ صدا تا اگر صدای دستگاه جواب نداد،
@@ -193,9 +261,13 @@ function speechVoiceCandidates() {
   const voices = refreshSpeechVoices();
   const isFa = (voice) => /^fa([-_]|$)/i.test(voice.lang || '') || /persian|farsi|فارسی/i.test(voice.name || '');
   const isLocal = (voice) => voice.localService !== false;
+  const isWarm = (voice) => /dilara|hoda|maryam|mahsa|female|natural|زن|دختر/i.test(voice.name || '');
+  const local = voices.filter((voice) => isFa(voice) && isLocal(voice));
+  const remote = voices.filter((voice) => isFa(voice) && !isLocal(voice));
   // فقط صدای فارسی؛ صدای انگلیسی متن فارسی را نامفهوم می‌خواند، پس هرگز به آن برنمی‌گردیم.
   // صدای آفلاینِ خود دستگاه اول است؛ صدای آنلاین (مثل Google فارسی) در ایران ممکن است بی‌صدا شکست بخورد، پس آخر می‌آید.
-  return [...voices.filter((voice) => isFa(voice) && isLocal(voice)), ...voices.filter((voice) => isFa(voice) && !isLocal(voice))];
+  // در هر گروه، صداهای زنانه/طبیعی‌تر اول امتحان می‌شوند.
+  return [...local.filter(isWarm), ...local.filter((voice) => !isWarm(voice)), ...remote.filter(isWarm), ...remote.filter((voice) => !isWarm(voice))];
 }
 
 // جمله‌های بلند را تکه‌تکه می‌کنیم؛ بعضی مرورگرها جمله‌های طولانی را نصفه می‌خوانند یا قطع می‌کنند.
@@ -237,7 +309,8 @@ function stopSpeaking() {
   }
   stopOfflineSpeech();
   voiceMode?.classList.remove('is-speaking');
-  speakingMessage?.classList.remove('is-speaking');
+  speakingMessage?.classList.remove('is-speaking', 'is-loading');
+  if (speakingMessage) speakingMessage.title = 'شنیدن پاسخ نوا';
   speakingMessage?.setAttribute('aria-pressed', 'false');
   speakingMessage = undefined;
 }
@@ -297,52 +370,105 @@ function speakMessage(button, text) {
   const startOffline = () => {
     if (run !== speechRun) return;
     // اگر بار اول است و دانلود کمی طول می‌کشد، به کاربر خبر می‌دهیم که چیزی خراب نشده.
-    let noticeTimer = 0;
-    if (!offlineWasmReady) {
-      noticeTimer = window.setTimeout(() => {
-        if (run !== speechRun || offlineWasmReady) return;
-        window.aynShowError?.(TTS_FIRST_LOAD_MESSAGE);
-      }, 900);
-    }
+    const cached = offlineSpeechCache.get(normalizeSpeechText(chunks.join(' ')));
+    if (!cached || !offlineWasmReady) button.classList.add('is-loading');
+    button.title = 'در حال آماده‌سازی صدا…';
+    const noticeTimer = window.setTimeout(() => {
+      if (run !== speechRun) return;
+      window.aynShowError?.(offlineWasmReady ? TTS_PREPARING_MESSAGE : TTS_FIRST_LOAD_MESSAGE);
+    }, 350);
     if (voiceModeEnabled && !voiceMode.hidden) voiceModeStatus.textContent = 'نوا در حال آماده‌سازی صدا…';
-    synthesizeOfflineSpeech(chunks.join(' '))
+
+    // اول با عنصر Audio پخش می‌کنیم (پایدارتر روی موبایل و iOS)؛ اگر مسدود شد، با WebAudio.
+    const playWithWebAudio = (wav) => {
+      if (run !== speechRun) return;
+      unlockOfflineAudio();
+      const context = offlineAudioContext;
+      if (!context) throw new Error('audio-context');
+      const data = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
+      return decodeWavBuffer(context, data).then((buffer) => {
+        if (run !== speechRun) return;
+        stopOfflineSpeech();
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        offlineSource = source;
+        source.onended = () => {
+          if (offlineSource === source) offlineSource = null;
+          if (run !== speechRun) return;
+          finish();
+        };
+        const startSource = () => {
+          if (run !== speechRun || offlineSource !== source) return;
+          try {
+            source.start(0);
+          } catch {
+            finish(true);
+          }
+        };
+        if (context.state === 'suspended') {
+          Promise.resolve(context.resume()).then(startSource, startSource);
+        } else {
+          startSource();
+        }
+      });
+    };
+
+    const playWav = (wav) => {
+      if (run !== speechRun) return;
+      button.classList.remove('is-loading');
+      button.title = 'شنیدن پاسخ نوا';
+      const el = getOfflineAudioEl();
+      if (!el) return playWithWebAudio(wav);
+      let url = '';
+      try {
+        url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+      } catch {
+        return playWithWebAudio(wav);
+      }
+      const cleanup = () => {
+        if (url) {
+          try { URL.revokeObjectURL(url); } catch { /* ok */ }
+          url = '';
+        }
+      };
+      el.onended = () => {
+        cleanup();
+        if (run !== speechRun) return;
+        finish();
+      };
+      el.onerror = () => {
+        cleanup();
+        if (run !== speechRun) return;
+        playWithWebAudio(wav)?.catch?.(() => finish(true));
+      };
+      try {
+        el.src = url;
+        const played = el.play();
+        if (played && played.catch) {
+          played.catch(() => {
+            cleanup();
+            if (run !== speechRun) return;
+            playWithWebAudio(wav)?.catch?.(() => finish(true));
+          });
+        }
+      } catch {
+        cleanup();
+        playWithWebAudio(wav)?.catch?.(() => finish(true));
+      }
+    };
+
+    prepareOfflineSpeech(chunks.join(' '))
       .then((wav) => {
         window.clearTimeout(noticeTimer);
         if (run !== speechRun) return;
-        const context = offlineAudioContext;
-        if (!context) throw new Error('audio-context');
-        const data = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
-        return decodeWavBuffer(context, data).then((buffer) => {
-          if (run !== speechRun) return;
-          stopOfflineSpeech();
-          const source = context.createBufferSource();
-          source.buffer = buffer;
-          source.connect(context.destination);
-          offlineSource = source;
-          source.onended = () => {
-            if (offlineSource === source) offlineSource = null;
-            if (run !== speechRun) return;
-            finish();
-          };
-          const startSource = () => {
-            if (run !== speechRun || offlineSource !== source) return;
-            try {
-              source.start(0);
-            } catch {
-              /* نمی‌توان پخش را شروع کرد */
-            }
-          };
-          // در بعضی مرورگرها تا وقتی AudioContext دوباره فعال نشود، شروع پخش بی‌صدا می‌ماند.
-          if (context.state === 'suspended') {
-            Promise.resolve(context.resume()).then(startSource, startSource);
-          } else {
-            startSource();
-          }
-        });
+        playWav(wav);
       })
       .catch(() => {
         window.clearTimeout(noticeTimer);
         if (run !== speechRun) return;
+        button.classList.remove('is-loading');
+        button.title = 'شنیدن پاسخ نوا';
         finish(true);
       });
   };
@@ -370,7 +496,12 @@ function speakMessage(button, text) {
         /* با صدای پیش‌فرض خوانده می‌شود */
       }
     }
-    utterance.rate = 0.92;
+    utterance.rate = 0.95;
+    try {
+      utterance.pitch = 1.05;
+    } catch {
+      /* پشتیبانی نمی‌شود */
+    }
 
     let attemptStarted = false;
     let startedAt = 0;
@@ -487,6 +618,18 @@ function speakMessage(button, text) {
   }, 1200);
 }
 
+// با اولین لمس/کلید کاربر، موتور فارسی را در پس‌زمینه آماده می‌کنیم تا اولین کلیک روی بلندگو معطل نماند.
+let offlinePrimed = false;
+function primeOfflineOnce() {
+  if (offlinePrimed) return;
+  offlinePrimed = true;
+  unlockOfflineAudio();
+  prefetchOfflineTts();
+}
+['pointerdown', 'keydown', 'touchstart'].forEach((type) => {
+  window.addEventListener(type, primeOfflineOnce, { once: true, passive: true });
+});
+
 function addVoiceOutput(message, text) {
   message.textContent = text;
 
@@ -509,6 +652,10 @@ function addVoiceOutput(message, text) {
     primed = true;
     prefetchOfflineTts();
   };
+  // پاسخ را همان لحظه در پس‌زمینه آماده می‌کنیم تا اولین لمس دکمهٔ صدا فوری پخش شود.
+  if (!window.speechSynthesis || !speechVoiceCandidates().length) {
+    prepareOfflineSpeech(text).catch(() => {});
+  }
   button.addEventListener('pointerenter', prime, { once: true });
   button.addEventListener('pointerdown', prime, { once: true });
   button.addEventListener('focus', prime, { once: true });

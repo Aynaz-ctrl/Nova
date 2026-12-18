@@ -40,3 +40,8 @@
 }
 @media (min-width: 761px) { body { padding-right: 235px; } }
 @media (min-width: 761px) { body { padding-right: 235px; } }
+
+/* حالت آماده‌سازی صدا روی دکمهٔ بلندگو */
+.voice-output.is-loading { color: #0f1e3f; background: #9edff4; animation: voice-loading-pulse 1s ease-in-out infinite; }
+@keyframes voice-loading-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .voice-output.is-loading { animation: none; } }
