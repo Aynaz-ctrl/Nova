@@ -5,6 +5,7 @@ const { randomUUID } = require('node:crypto');
 const { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, purchaseRoomItem, roomConfig, roomFor, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 const NavaBrain = require('./nava-brain.js');
+const { synthesizeSpeech, stopSpeechWorker } = require('./tts.js');
 
 const port = Number(process.env.PORT) || 3000;
 const publicDirectory = __dirname;
@@ -135,6 +136,36 @@ const server = http.createServer(async (request, response) => {
   try {
     if (request.method === 'GET' && url.pathname === '/health') {
       sendJson(response, 200, { status: 'ok' });
+      return;
+    }
+
+    // صدای نوا: متن پیام را به گفتار فارسیِ طبیعی تبدیل می‌کند و WAV برمی‌گرداند.
+    if (request.method === 'GET' && url.pathname === '/api/voice') {
+      const text = (url.searchParams.get('text') || '').trim();
+      if (!text) {
+        sendJson(response, 400, { error: 'متنی برای خواندن فرستاده نشد.' });
+        return;
+      }
+      if (text.length > 600) {
+        sendJson(response, 400, { error: 'متن صدا باید حداکثر ۶۰۰ نویسه باشد.' });
+        return;
+      }
+      try {
+        const wav = await synthesizeSpeech(text);
+        response.writeHead(200, {
+          'Content-Type': 'audio/wav',
+          'Content-Length': wav.length,
+          'Cache-Control': 'public, max-age=86400'
+        });
+        response.end(wav);
+      } catch (error) {
+        if (error && error.code === 'EMPTY_TEXT') {
+          sendJson(response, 400, { error: 'متنی برای خواندن فرستاده نشد.' });
+          return;
+        }
+        console.error('voice failed:', error && error.message);
+        sendJson(response, 503, { error: 'ساخت صدا ممکن نشد.' });
+      }
       return;
     }
 
@@ -327,6 +358,7 @@ server.on('clientError', (error, socket) => {
 });
 
 function shutdown() {
+  stopSpeechWorker();
   server.close(() => process.exit(0));
 }
 

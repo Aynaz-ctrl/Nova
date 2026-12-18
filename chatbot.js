@@ -31,7 +31,10 @@ const TTS_WASM_URL = 'tts/espeak-ng.wasm.gz';
 const TTS_FIRST_LOAD_MESSAGE = 'برای بار اول، صدای فارسیِ نوا دارد آماده می‌شود؛ به اینترنت نیاز دارد و کمی طول می‌کشد.';
 const TTS_PREPARING_MESSAGE = 'نوا دارد صدا را آماده می‌کند…';
 const SPEECH_FAILED_MESSAGE = 'خواندن پیام با صدا ممکن نشد. یک‌بار دیگر روی دکمهٔ صدا بزن.';
-// صدای زنانهٔ گرم‌تر برای نوا (واریانت +f3 موتور فارسی espeak-ng).
+// صدای اصلی نوا از سرور می‌آید (گفتار عصبی فارسی) و در مرورگر با نرخ کمی بالاتر
+// پخش می‌شود تا لحن بچگانه‌تر و متناسب با ظاهر ربات داشته باشد.
+const TTS_SERVER_RATE = 1.18;
+// صدای پشتیبانِ داخلی برای وقتی سرور در دسترس نیست (واریانت +f3 موتور فارسی espeak-ng).
 const TTS_VOICE = 'fa+f3';
 const TTS_SPEED = '150';
 const TTS_PITCH = '58';
@@ -185,15 +188,29 @@ async function loadOfflineWasm() {
 }
 
 async function synthesizeOfflineSpeech(text) {
-  const [factory, wasmBinary] = await Promise.all([loadOfflineTtsFactory(), loadOfflineWasm()]);
   const spoken = normalizeSpeechText(text);
+  // روش اصلی: صدای عصبی فارسی از سرور نوا.
+  try {
+    const response = await fetch(aynApi(`/api/voice?text=${encodeURIComponent(spoken)}`), {
+      headers: { Accept: 'audio/wav' }
+    });
+    const type = response.headers.get('Content-Type') || '';
+    if (response.ok && type.includes('audio')) {
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.byteLength > 44) return { wav: bytes, rate: TTS_SERVER_RATE };
+    }
+  } catch {
+    /* سرور در دسترس نیست؛ نسخهٔ داخلی را امتحان می‌کنیم */
+  }
+  // پشتیبانِ آفلاین: موتور داخلی مرورگر.
+  const [factory, wasmBinary] = await Promise.all([loadOfflineTtsFactory(), loadOfflineWasm()]);
   const espeak = await factory({
     wasmBinary,
     arguments: ['-v', TTS_VOICE, '-s', TTS_SPEED, '-p', TTS_PITCH, '-w', '/nava.wav', spoken],
     print: () => {},
     printErr: () => {}
   });
-  return espeak.FS.readFile('/nava.wav');
+  return { wav: espeak.FS.readFile('/nava.wav'), rate: 1 };
 }
 
 // هر پاسخ یک‌بار ساخته و در حافظه نگه داشته می‌شود؛ بار دوم پخش فوری است.
@@ -216,8 +233,7 @@ function prepareOfflineSpeech(text) {
 // شروع دانلود موتور فارسیِ داخلی در همان لحظهٔ لمس/هاور دکمهٔ صدا تا اگر صدای دستگاه جواب نداد،
 // آماده‌بودنش طول نکشد. خودِ پخش فقط وقتی صدای دستگاه شکست خورد شروع می‌شود.
 function prefetchOfflineTts() {
-  loadOfflineTtsFactory().catch(() => {});
-  loadOfflineWasm().catch(() => {});
+  // صدای اصلی از سرور می‌آید و به فایل سنگین مرورگری نیازی نیست؛ فقط اتصال AudioContext آزاد می‌شود.
 }
 
 // بعضی مرورگرها (مخصوصاً سافاری قدیمی‌تر) decodeAudioData را فقط با callback قبول می‌کنند.
@@ -310,7 +326,7 @@ function speakMessage(button, text) {
   button.classList.add('is-speaking');
   button.setAttribute('aria-pressed', 'true');
 
-  const cached = offlineSpeechCache.has(normalizeSpeechText(spoken)) && offlineWasmReady;
+  const cached = offlineSpeechCache.has(normalizeSpeechText(spoken));
   if (!cached) {
     button.classList.add('is-loading');
     button.title = 'در حال آماده‌سازی صدا…';
@@ -335,7 +351,7 @@ function speakMessage(button, text) {
   };
 
   // روش اصلی: WebAudio؛ AudioContext همان لحظهٔ لمس باز/آزاد شده و بعد از آماده‌شدن صدا بی‌وقفه پخش می‌کند.
-  const playWithWebAudio = (wav) => {
+  const playWithWebAudio = (wav, rate) => {
     const context = unlockOfflineAudio();
     if (!context) return Promise.reject(new Error('audio-context'));
     const data = wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength);
@@ -344,6 +360,13 @@ function speakMessage(button, text) {
       stopOfflineSpeech();
       const source = context.createBufferSource();
       source.buffer = buffer;
+      if (rate && rate !== 1) {
+        try {
+          source.playbackRate.value = rate;
+        } catch {
+          /* نرخ پیش‌فرض */
+        }
+      }
       source.connect(context.destination);
       offlineSource = source;
       source.onended = () => {
@@ -369,7 +392,7 @@ function speakMessage(button, text) {
   };
 
   // روش جایگزین برای مرورگرهای بدون WebAudio: عنصر Audio با فایل WAV ساخته‌شده.
-  const playWithAudioElement = (wav) => {
+  const playWithAudioElement = (wav, rate) => {
     if (run !== speechRun) return;
     const el = getOfflineAudioEl();
     if (!el) {
@@ -401,6 +424,8 @@ function speakMessage(button, text) {
     };
     try {
       el.src = url;
+      el.defaultPlaybackRate = rate || 1;
+      el.playbackRate = rate || 1;
       const played = el.play();
       markPlaying();
       if (played && played.catch) {
@@ -419,23 +444,23 @@ function speakMessage(button, text) {
   if (!cached) {
     noticeTimer = window.setTimeout(() => {
       if (run !== speechRun) return;
-      window.aynShowError?.(offlineWasmReady ? TTS_PREPARING_MESSAGE : TTS_FIRST_LOAD_MESSAGE);
-    }, 450);
+      window.aynShowError?.(TTS_PREPARING_MESSAGE);
+    }, 700);
   }
 
   prepareOfflineSpeech(spoken)
-    .then((wav) => {
+    .then(({ wav, rate }) => {
       if (run !== speechRun) return;
       const context = unlockOfflineAudio();
       if (!context) {
         markPlaying();
-        playWithAudioElement(wav);
+        playWithAudioElement(wav, rate);
         return;
       }
-      playWithWebAudio(wav).catch(() => {
+      playWithWebAudio(wav, rate).catch(() => {
         if (run !== speechRun) return;
         markPlaying();
-        playWithAudioElement(wav);
+        playWithAudioElement(wav, rate);
       });
     })
     .catch(() => {
