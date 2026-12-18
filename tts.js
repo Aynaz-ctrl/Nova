@@ -9,7 +9,9 @@ const NavaSpeech = require('./nava-speech.js');
 const pythonBin = process.env.NAVA_TTS_PYTHON || '/opt/nova-tts/venv/bin/python';
 const workerScript = process.env.NAVA_TTS_WORKER || path.join(__dirname, 'deploy', 'nava-tts-worker.py');
 const modelPath = process.env.NAVA_TTS_MODEL || '/opt/nova-tts/voices/fa_IR-magnoliasis-medium.onnx';
-const lengthScale = Number(process.env.NAVA_TTS_LENGTH_SCALE) || 1.27;
+// نرخ طبیعی گفتار؛ پیش‌تر عمداً کند ساخته می‌شد تا در مرورگر تند شود و صدای باریک‌تر
+// (بچگانه‌تر) بدهد. حالا همان نرخ طبیعی است و در مرورگر اندکی بم‌تر پخش می‌شود.
+const lengthScale = Number(process.env.NAVA_TTS_LENGTH_SCALE) || 1.0;
 const requestTimeoutMs = Number(process.env.NAVA_TTS_TIMEOUT_MS) || 30000;
 const maxCacheEntries = 100;
 

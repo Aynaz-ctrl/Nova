@@ -33,13 +33,13 @@ const TTS_WASM_URL = 'tts/espeak-ng.wasm.gz';
 const TTS_FIRST_LOAD_MESSAGE = 'برای بار اول، صدای فارسیِ نوا دارد آماده می‌شود؛ به اینترنت نیاز دارد و کمی طول می‌کشد.';
 const TTS_PREPARING_MESSAGE = 'نوا دارد صدا را آماده می‌کند…';
 const SPEECH_FAILED_MESSAGE = 'خواندن پیام با صدا ممکن نشد. یک‌بار دیگر روی دکمهٔ صدا بزن.';
-// صدای اصلی نوا از سرور می‌آید (گفتار عصبی فارسی) و در مرورگر با نرخ بالاتر پخش
-// می‌شود تا تُن صدای باریک‌تر و متناسب با ظاهر ربات داشته باشد.
-const TTS_SERVER_RATE = 1.26;
+// صدای اصلی نوا از سرور می‌آید (گفتار عصبی فارسی). کمی آهسته‌تر از نرخ طبیعی پخش می‌شود
+// تا تُن صدا گرم‌تر و کمی بم‌تر باشد و بچگانه به نظر نرسد.
+const TTS_SERVER_RATE = 0.97;
 // صدای پشتیبانِ داخلی برای وقتی سرور در دسترس نیست (واریانت +f3 موتور فارسی espeak-ng).
 const TTS_VOICE = 'fa+f3';
-const TTS_SPEED = '150';
-const TTS_PITCH = '62';
+const TTS_SPEED = '142';
+const TTS_PITCH = '48';
 // یک WAV ساکت و کوتاه برای بازکردن قفل پخش صدا در همان لحظهٔ لمس کاربر (مخصوصاً iOS).
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 
@@ -110,6 +110,29 @@ function unlockOfflineAudio() {
   return offlineAudioContext;
 }
 
+// در لمس دکمه‌های حالت گفت‌وگو، پخش صدا را دوباره برای همان دستگاه آزاد می‌کنیم؛
+// لازمهٔ شنیدن پاسخ صوتی در مرورگرهای موبایل که بعد از ضبط میکروفن صدا را قفل می‌کنند.
+function primeVoiceAudio() {
+  unlockOfflineAudio();
+  try {
+    if (offlineAudioContext && offlineAudioContext.state !== 'running') {
+      const resumed = offlineAudioContext.resume();
+      if (resumed && resumed.catch) resumed.catch(() => {});
+    }
+  } catch {
+    /* پشتیبانی نمی‌شود */
+  }
+  const el = getOfflineAudioEl();
+  if (!el || speakingMessage || offlineSource) return;
+  try {
+    el.src = SILENT_WAV;
+    const played = el.play();
+    if (played && played.catch) played.catch(() => {});
+  } catch {
+    /* بعداً دوباره تلاش می‌شود */
+  }
+}
+
 function stopRobotExtras() {
   if (!offlineExtras.length) return;
   const extras = offlineExtras;
@@ -130,23 +153,23 @@ function stopRobotExtras() {
 function connectRobotVoice(context, source) {
   const highpass = context.createBiquadFilter();
   highpass.type = 'highpass';
-  highpass.frequency.value = 170;
+  highpass.frequency.value = 95;
   const lowpass = context.createBiquadFilter();
   lowpass.type = 'lowpass';
-  lowpass.frequency.value = 5200;
+  lowpass.frequency.value = 5800;
   const presence = context.createBiquadFilter();
   presence.type = 'peaking';
-  presence.frequency.value = 2600;
+  presence.frequency.value = 2400;
   presence.Q.value = 1.1;
-  presence.gain.value = 3.5;
+  presence.gain.value = 2;
 
   const ringGain = context.createGain();
   ringGain.gain.value = 1;
   const ringDepth = context.createGain();
-  ringDepth.gain.value = 0.1;
+  ringDepth.gain.value = 0.05;
   const ringOsc = context.createOscillator();
   ringOsc.type = 'sine';
-  ringOsc.frequency.value = 46;
+  ringOsc.frequency.value = 38;
   ringOsc.connect(ringDepth);
   ringDepth.connect(ringGain.gain);
   ringOsc.start();
@@ -154,7 +177,7 @@ function connectRobotVoice(context, source) {
   const delay = context.createDelay(0.06);
   delay.delayTime.value = 0.018;
   const echo = context.createGain();
-  echo.gain.value = 0.11;
+  echo.gain.value = 0.09;
 
   source.connect(highpass);
   highpass.connect(lowpass);
@@ -414,7 +437,13 @@ function speakMessage(button, text, options = {}) {
     if (withError) {
       window.aynShowError?.(SPEECH_FAILED_MESSAGE);
     }
-    if (typeof options.onDone === 'function') options.onDone(withError);
+    if (typeof options.onDone === 'function') {
+      // گفتن تمام شد؛ حالت «در حال صحبت» را آزاد کن تا گفت‌وگو دوباره گوش بدهد.
+      voiceListening = false;
+      voiceBusy = false;
+      if (voiceModeEnabled && !voiceMode.hidden) setVoiceState('idle');
+      options.onDone(withError);
+    }
   };
 
   const markPlaying = () => {
@@ -473,8 +502,29 @@ function speakMessage(button, text, options = {}) {
           done(false);
         }
       };
-      if (context.state === 'suspended') {
-        Promise.resolve(context.resume()).then(startSource, startSource);
+      if (context.state !== 'running') {
+        // در برخی مرورگرهای موبایل، بعد از ضبط میکروفن، AudioContext معلق می‌شود و
+        // resume بدون لمس کاربر بی‌پاسخ می‌ماند. اگر در زمان کوتاه فعال نشد، پخش با
+        // عنصر Audio (که همان اول در لمس کاربر باز شده) ادامه پیدا می‌کند.
+        let resumeTimer = window.setTimeout(() => {
+          if (settled) return;
+          if (offlineSource === source) offlineSource = null;
+          done(false);
+        }, 900);
+        const settleResume = () => {
+          window.clearTimeout(resumeTimer);
+          if (settled) return;
+          startSource();
+        };
+        try {
+          Promise.resolve(context.resume()).then(settleResume, () => {
+            window.clearTimeout(resumeTimer);
+            done(false);
+          });
+        } catch {
+          window.clearTimeout(resumeTimer);
+          done(false);
+        }
       } else {
         startSource();
       }
@@ -695,6 +745,7 @@ function startVoiceMode({ keepReply = false } = {}) {
     voiceModeStatus.textContent = 'گفت‌وگوی صوتی در این مرورگر پشتیبانی نمی‌شود.';
     return;
   }
+  primeVoiceAudio();
   window.clearTimeout(voiceResultTimer);
   window.clearTimeout(voiceRestartTimer);
   if (!voiceModeEnabled) {
@@ -783,7 +834,10 @@ function stopVoiceConversation() {
   voiceModeStatus.textContent = 'گفت‌وگو متوقف شد؛ برای شروع دوباره، دکمهٔ پایین را بزن.';
 }
 
-voiceModeToggle.addEventListener('click', openVoiceMode);
+voiceModeToggle.addEventListener('click', () => {
+  primeVoiceAudio();
+  openVoiceMode();
+});
 voiceModeClose.addEventListener('click', closeVoiceMode);
 voiceOrbButton.addEventListener('click', () => {
   if (voiceListening || voiceBusy) {
@@ -1078,8 +1132,13 @@ async function sendMessage(text, { fromVoice = false } = {}) {
       voiceMode.classList.add('is-speaking');
       voiceModeStatus.textContent = 'نوا در حال صحبت است…';
       speakMessage(replyVoiceButton, reply, {
-        onDone: () => {
-          if (voiceModeEnabled && !voiceMode.hidden && voiceBusy) resumeVoiceListening();
+        onDone: (withError) => {
+          if (voiceModeEnabled && !voiceMode.hidden) {
+            voiceModeStatus.textContent = withError
+              ? 'خواندن پاسخ با صدا ممکن نشد؛ دوباره حرف بزن.'
+              : 'نوا جواب داد؛ حالا نوبت توست…';
+          }
+          if (voiceModeEnabled && !voiceMode.hidden) resumeVoiceListening();
         }
       });
     } else if (voiceModeEnabled) {

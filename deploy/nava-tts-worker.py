@@ -21,9 +21,8 @@ def main() -> int:
         sys.stderr.write("usage: nava-tts-worker.py <model.onnx> [lengthScale]\n")
         return 2
     model_path = sys.argv[1]
-    # کمی آهسته‌تر می‌سازیم تا وقتی مرورگر با نرخ پخش بالاتر (صدای بچگانه‌تر) پخشش کند،
-    # سرعت گفتار طبیعی بماند.
-    length_scale = float(sys.argv[2]) if len(sys.argv) > 2 else 1.27
+    # نرخ طبیعی گفتار؛ سرعت و تُن نهایی در مرورگر فقط کمی (۳٪) بم‌تر تنظیم می‌شود.
+    length_scale = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
     voice = PiperVoice.load(model_path)
     config = SynthesisConfig(length_scale=length_scale, normalize_audio=True)
     sample_rate = int(voice.config.sample_rate)
