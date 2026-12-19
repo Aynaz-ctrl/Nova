@@ -4,6 +4,8 @@
 
 | بخش | آدرس |
 | --- | --- |
+| دامنهٔ اختصاصی (اصلی) | https://www.novalearnai.ir |
+| دامنهٔ ریشه | https://novalearnai.ir |
 | سایت اصلی (گیت‌هاب پیجز) | https://aynaz-ctrl.github.io/Nova/ |
 | سایت و API روی سرور | https://89.42.199.90.sslip.io |
 | بررسی سلامت | https://89.42.199.90.sslip.io/health |
@@ -104,3 +106,4 @@ OPENAI_SYSTEM_PROMPT=...
   بعد از انتشار رکوردها، `certbot --nginx -d www.novalearnai.ir -d novalearnai.ir --redirect --non-interactive --agree-tos --register-unsafely-without-email` روی سرور اجرا شود تا HTTPS و ریدایرکت کامل شود.
 - بررسی ۱۹ دسامبر: نیم‌سرورها همچنان `ns1.liara.zone`/`ns2.liara.zone` هستند و زون روی Liara فعال است، ولی رکورد `A` برای `@` هنوز ساخته نشده (پاسخ NOERROR بدون ANSWER) و `www` هنوز `NXDOMAIN` است. یعنی DNS دامنه هنوز به سرور نمی‌رسد؛ باید در پنل DNS لیارا رکوردهای `A` برای `@` و `www` → `89.42.199.90` ساخته شوند. گواهی HTTPS هم هنوز صادر نشده (`/etc/letsencrypt/live` فقط `89.42.199.90.sslip.io` را دارد).
 - بررسی دوبارهٔ ۱۹ دسامبر بعد از «فعال شدن» زون در لیارا: پرس‌وجوی مستقیم از هر دو نیم‌سرور (`185.208.182.251` و `45.93.171.227`) همان نتیجه را داد: `novalearnai.ir A` → NOERROR بدون پاسخ، `www.novalearnai.ir A` → NXDOMAIN، NS همان `ns1/ns2.liara.zone`. «فعال» بودن زون در پنل لیارا به معنی ساخته‌شدن رکورد نیست؛ تا وقتی دو رکورد `A` ساخته نشوند دامنه در اینترنت باز نمی‌شود. سمت سرور آماده است: کد با `nova-deploy` روی `main` است، `nova` و `nginx` فعال‌اند، هاست‌های `novalearnai.ir` و `www.novalearnai.ir` روی HTTP پاسخ ۲۰۰ می‌دهند (`/`، `/health`، `/robots.txt`، `/sitemap.xml`) و بعد از انتشار DNS فقط اجرای `setup-domain.sh` برای گرفتن گواهی لازم است.
+- اتصال نهایی ۱۹ دسامبر: رکوردهای `A` برای `@` و `www` به `89.42.199.90` رسیدند (تأیید از نیم‌سرورهای لیارا و ریزالور `1.1.1.1`). روی سرور `nova-deploy` اجرا شد، `deploy/setup-domain.sh` گواهی Let's Encrypt برای `www.novalearnai.ir` و `novalearnai.ir` گرفت (اعتبار تا ۱۹ مارس ۲۰۲۷، تمدید خودکار فعال) و nginx کانفیگ `novalearnai.conf` را با HTTPS مستقر کرد. `ALLOWED_ORIGINS` هر دو دامنه را دارد. بررسی شد: `https://www.novalearnai.ir/` و `https://novalearnai.ir/` هر دو ۲۰۰، HTTP هر دو به HTTPS ریدایرکت ۳۰۱، `/health` → `{"status":"ok"}`، `/robots.txt` و `/sitemap.xml` موجود، `/api/leaderboard` و `/api/room/config` پاسخ ۲۰۰. دامنه آماده است.
