@@ -102,3 +102,4 @@ OPENAI_SYSTEM_PROMPT=...
   - `A` برای `@` → `89.42.199.90`
   - `A` برای `www` → `89.42.199.90` (یا `CNAME` برای `www` → `novalearnai.ir`)
   بعد از انتشار رکوردها، `certbot --nginx -d www.novalearnai.ir -d novalearnai.ir --redirect --non-interactive --agree-tos --register-unsafely-without-email` روی سرور اجرا شود تا HTTPS و ریدایرکت کامل شود.
+- بررسی ۱۹ دسامبر: نیم‌سرورها همچنان `ns1.liara.zone`/`ns2.liara.zone` هستند و زون روی Liara فعال است، ولی رکورد `A` برای `@` هنوز ساخته نشده (پاسخ NOERROR بدون ANSWER) و `www` هنوز `NXDOMAIN` است. یعنی DNS دامنه هنوز به سرور نمی‌رسد؛ باید در پنل DNS لیارا رکوردهای `A` برای `@` و `www` → `89.42.199.90` ساخته شوند. گواهی HTTPS هم هنوز صادر نشده (`/etc/letsencrypt/live` فقط `89.42.199.90.sslip.io` را دارد).
