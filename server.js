@@ -258,7 +258,19 @@ const server = http.createServer(async (request, response) => {
         lastName: url.searchParams.get('lastName') || '',
         phone: url.searchParams.get('phone') || ''
       });
-      sendJson(response, 200, { found: Boolean(found), match: found?.match || '', name: found?.learner?.profile?.firstName || '' });
+      const phoneMatch = Boolean(found?.phoneMatch);
+      sendJson(response, 200, {
+        found: Boolean(found),
+        match: found?.match || '',
+        name: found?.learner?.profile?.firstName || '',
+        phoneMatch,
+        // فقط وقتی شمارهٔ والد با حساب موجود یکی است، شناسه و مشخصات پایه برمی‌گردد
+        // تا همان کاربر بتواند روی دستگاه تازه با رمز عبور وارد شود.
+        learnerId: phoneMatch ? found.learner.id : null,
+        profile: phoneMatch
+          ? { age: found.learner.profile?.age || '', gender: found.learner.profile?.gender || '' }
+          : null
+      });
       return;
     }
 

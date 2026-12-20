@@ -390,11 +390,15 @@ function findLearner({ firstName = '', lastName = '', phone = '' }) {
   const sameName = name && family
     ? learners.find((learner) => normalizeName(learner.profile?.firstName) === name && normalizeName(learner.profile?.lastName) === family)
     : null;
-  if (sameName) return { learner: sameName, match: 'name' };
+  if (sameName) {
+    // اگر شمارهٔ والد هم با همان حساب یکی باشد، هویت برای ورود با رمز تأیید شده است.
+    const phoneMatch = Boolean(digits) && normalizePhone(sameName.profile?.parentPhone) === digits;
+    return { learner: sameName, match: 'name', phoneMatch };
+  }
   const samePhone = digits
     ? learners.find((learner) => normalizePhone(learner.profile?.parentPhone) === digits)
     : null;
-  if (samePhone) return { learner: samePhone, match: 'phone' };
+  if (samePhone) return { learner: samePhone, match: 'phone', phoneMatch: true };
   return null;
 }
 
