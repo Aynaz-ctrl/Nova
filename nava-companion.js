@@ -52,36 +52,6 @@ const navaPersonalities = [
 
 const PERSONALITY_KEY = 'aynovaNavaPersonality';
 
-function videoSupportsAlpha(video, done) {
-  let settled = false;
-  const finish = (supported) => {
-    if (settled) return;
-    settled = true;
-    done(supported);
-  };
-
-  const probe = () => {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 4;
-      canvas.height = 4;
-      const context = canvas.getContext('2d', { willReadFrequently: true });
-      context.drawImage(video, 0, 0, 4, 4);
-      const pixel = context.getImageData(0, 0, 1, 1).data;
-      finish(pixel[3] < 32);
-    } catch {
-      finish(false);
-    }
-  };
-
-  video.addEventListener('error', () => finish(false), { once: true });
-  video.addEventListener('loadeddata', () => {
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => probe());
-    else setTimeout(probe, 250);
-  }, { once: true });
-  setTimeout(() => finish(false), 2500);
-}
-
 function buildPersonalityPicker(onPick, onReset, currentId) {
   const overlay = document.createElement('div');
   overlay.className = 'nava-picker';
@@ -295,21 +265,47 @@ function initNavaCompanion() {
     video.addEventListener('error', fallback, { once: true });
 
     // اگر مرورگر کانال شفاف ویدیو را پشتیبانی نکند، همان تصویر شفاف نمایش داده می‌شود
-    // تا هرگز زمینهٔ مشکی یا کادر رنگی دور نوا دیده نشود.
+    // تا هرگز زمینهٔ مشکی یا کادر رنگی دور نوا دیده نشود. بررسی باید روی فریم کامل
+    // انجام شود چون این ویدیوها تنگ برش خورده‌اند و گوشهٔ تصویر خودِ ربات است.
+    let alphaChecked = false;
     const checkAlpha = () => {
+      if (alphaChecked || video.hidden) return;
+      alphaChecked = true;
       try {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        if (!width || !height) {
+          fallback();
+          return;
+        }
         const canvas = document.createElement('canvas');
-        canvas.width = 4;
-        canvas.height = 4;
+        canvas.width = width;
+        canvas.height = height;
         const context = canvas.getContext('2d', { willReadFrequently: true });
-        context.drawImage(video, 0, 0, 4, 4);
-        if (context.getImageData(0, 0, 1, 1).data[3] >= 32) fallback();
+        context.drawImage(video, 0, 0, width, height);
+        const pixels = context.getImageData(0, 0, width, height).data;
+        let hasTransparency = false;
+        for (let i = 3; i < pixels.length; i += 4 * 3) {
+          if (pixels[i] < 32) {
+            hasTransparency = true;
+            break;
+          }
+        }
+        if (!hasTransparency) fallback();
       } catch {
-        fallback();
+        // اگر خواندن پیکسل ممکن نبود، ویدیو را متوقف نمی‌کنیم تا همان نسخهٔ متحرک پخش شود.
       }
     };
-    if (video.readyState >= 2) checkAlpha();
-    else video.addEventListener('loadeddata', checkAlpha, { once: true });
+    const scheduleAlphaCheck = () => {
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(() => checkAlpha());
+        window.setTimeout(checkAlpha, 1600);
+      } else {
+        window.setTimeout(checkAlpha, 200);
+      }
+    };
+    if (video.readyState >= 2) scheduleAlphaCheck();
+    else video.addEventListener('loadeddata', scheduleAlphaCheck, { once: true });
   };
 
   const picker = buildPersonalityPicker(
