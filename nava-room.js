@@ -214,10 +214,20 @@
     return { ...item.unlock, ...(overrides[item.id] || {}) };
   }
 
+  // فصل دوم یعنی دسترسی کامل خریداری شده؛ آیتم‌های «فصل دوم» آن‌وقت رایگان باز می‌شوند.
+  function hasSeasonTwo() {
+    try {
+      return localStorage.getItem('aynovaFullAccess') === 'true';
+    } catch {
+      return false;
+    }
+  }
+
   function statusOf(item) {
     if (state.owned.includes(item.id)) return 'owned';
     const rule = ruleOf(item);
     if (rule.type === 'free') return 'available';
+    if (rule.type === 'season') return hasSeasonTwo() ? 'available' : 'season';
     if (rule.type === 'points') return lifetime >= Number(rule.value) ? 'available' : 'locked';
     if (rule.type === 'level') return CATALOG.levelFor(lifetime).level >= Number(rule.value) ? 'available' : 'level';
     if (rule.type === 'buy') return available >= Number(rule.price) ? 'buyable' : 'short';
@@ -227,6 +237,7 @@
   function priceLabel(item) {
     const rule = ruleOf(item);
     if (rule.type === 'free') return 'رایگان';
+    if (rule.type === 'season') return hasSeasonTwo() ? 'رایگان' : 'با شروع فصل دوم';
     if (rule.type === 'buy') return `${Number(rule.price).toLocaleString('fa-IR')} امتیاز`;
     if (rule.type === 'points') return `با ${Number(rule.value).toLocaleString('fa-IR')} امتیاز باز می‌شود`;
     if (rule.type === 'level') return `با سطح ${Number(rule.value).toLocaleString('fa-IR')} باز می‌شود`;
@@ -237,15 +248,16 @@
     const status = statusOf(item);
     const rule = ruleOf(item);
     if (status === 'owned') return 'دریافت‌شده';
-    if (status === 'available') return rule.type === 'free' ? 'رایگان' : 'قابل دریافت';
+    if (status === 'available') return rule.type === 'free' || rule.type === 'season' ? 'رایگان' : 'قابل دریافت';
     if (status === 'buyable') return 'قابل دریافت';
     if (status === 'short') return 'نیازمند امتیاز بیشتر';
+    if (status === 'season') return 'فصل دوم';
     return 'قفل‌شده';
   }
 
   function statusClass(item) {
     const status = statusOf(item);
-    return status === 'locked' ? 'locked' : status;
+    return status === 'locked' || status === 'season' ? 'locked' : status;
   }
 
   /* ---------------- تصویر ربات ---------------- */
@@ -1160,7 +1172,7 @@
     const card = document.createElement('article');
     card.className = `item-card is-${statusClass(item)}`;
     if (status === 'owned') card.classList.add('is-owned');
-    if (status === 'locked' || status === 'level' || status === 'short') card.classList.add('is-locked');
+    if (status === 'locked' || status === 'level' || status === 'short' || status === 'season') card.classList.add('is-locked');
 
     const thumb = document.createElement('div');
     thumb.className = 'item-thumb';
@@ -1382,6 +1394,11 @@
       buy.textContent = 'امتیاز کافی نیست';
       buy.disabled = true;
       buy.onclick = null;
+    } else if (status === 'season') {
+      statusNode.textContent = 'این آیتم با شروع فصل دوم باز می‌شود؛ وقتی فصل دوم را شروع کنی، رایگان در اختیارت قرار می‌گیرد.';
+      buy.textContent = 'فصل دوم';
+      buy.disabled = true;
+      buy.onclick = null;
     } else if (status === 'locked' || status === 'level') {
       statusNode.textContent = rule.type === 'level'
         ? `این آیتم با رسیدن به سطح ${rule.value} باز می‌شود؛ الان سطح ${CATALOG.levelFor(lifetime).level} هستی.`
@@ -1556,8 +1573,12 @@
       if (!response.ok) return;
       const data = await response.json();
       if (data?.overrides) overrides = data.overrides;
+      if (data?.fullAccess === true && !hasSeasonTwo()) {
+        try { localStorage.setItem('aynovaFullAccess', 'true'); } catch {}
+      }
       if (data?.room && Array.isArray(data.room.owned)) {
         applyServerRoom(data.room);
+        grantFreeItems();
         saveLocalOnly();
         renderRoom();
         renderFresh();
@@ -1582,7 +1603,8 @@
       const rule = ruleOf(item);
       const milestone = rule.type === 'points' || rule.type === 'level';
       const reached = milestone && statusOf(item) === 'available';
-      if (rule.type === 'free' || reached) {
+      const seasonOpen = rule.type === 'season' && hasSeasonTwo();
+      if (rule.type === 'free' || reached || seasonOpen) {
         state.owned.push(item.id);
         changed = true;
         if (reached && !state.fresh.includes(item.id) && !state.seen.includes(item.id)) {

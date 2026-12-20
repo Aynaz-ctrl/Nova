@@ -4,6 +4,7 @@
      unlock: { type: 'free' }                 از اول باز است
      unlock: { type: 'points', value: 120 }   با رسیدن به ۱۲۰ امتیاز خودکار باز می‌شود
      unlock: { type: 'level', value: 3 }      با رسیدن به سطح ۳ باز می‌شود
+     unlock: { type: 'season' }               با شروع فصل دوم خودکار باز می‌شود
      unlock: { type: 'buy', price: 60 }       باید با ۶۰ امتیاز خریده شود
    این فایل هم در مرورگر و هم در سرور (server.js) استفاده می‌شود.
 */
@@ -34,58 +35,58 @@
     // ---------- لباس‌ها ----------
     { id: 'cloth-everyday', cat: 'clothing', name: 'لباس روزمره', hint: 'همان تی‌شرت آبی همیشگی', unlock: { type: 'free' }, look: { style: 'tee' } },
     { id: 'cloth-sport', cat: 'clothing', name: 'لباس ورزشی', hint: 'برای دویدن و پریدن', unlock: { type: 'free' }, look: { style: 'sport' } },
-    { id: 'cloth-formal', cat: 'clothing', name: 'لباس رسمی', hint: 'کت و کراوات', unlock: { type: 'buy', price: 60 }, look: { style: 'formal' } },
-    { id: 'cloth-space', cat: 'clothing', name: 'لباس فضایی', hint: 'برای سفر به ستاره‌ها', unlock: { type: 'points', value: 140 }, look: { style: 'space' } },
-    { id: 'cloth-fantasy', cat: 'clothing', name: 'لباس فانتزی', hint: 'شنل قهرمان‌ها', unlock: { type: 'buy', price: 80 }, look: { style: 'fantasy' } },
-    { id: 'cloth-festive', cat: 'clothing', name: 'لباس جشن', hint: 'برای روزهای خاص', unlock: { type: 'points', value: 110 }, look: { style: 'festive' } },
+    { id: 'cloth-formal', cat: 'clothing', name: 'لباس رسمی', hint: 'کت و کراوات', unlock: { type: 'season' }, look: { style: 'formal' } },
+    { id: 'cloth-fantasy', cat: 'clothing', name: 'لباس فانتزی', hint: 'شنل قهرمان‌ها', unlock: { type: 'level', value: 4 }, look: { style: 'fantasy' } },
+    { id: 'cloth-festive', cat: 'clothing', name: 'لباس جشن', hint: 'برای روزهای خاص', unlock: { type: 'points', value: 160 }, look: { style: 'festive' } },
+    { id: 'cloth-space', cat: 'clothing', name: 'لباس فضایی', hint: 'برای سفر به ستاره‌ها', unlock: { type: 'points', value: 200 }, look: { style: 'space' } },
 
     // ---------- اکسسوری‌ها ----------
     { id: 'acc-cap', cat: 'accessory', name: 'کلاه کپ', hint: 'کلاه سادهٔ روزمره', unlock: { type: 'free' }, look: { style: 'cap', slot: 'hat' } },
-    { id: 'acc-glasses', cat: 'accessory', name: 'عینک خاص', hint: 'عینک آفتابی آینده‌نگر', unlock: { type: 'buy', price: 100 }, look: { style: 'glasses', slot: 'eyes' } },
+    { id: 'acc-scarf', cat: 'accessory', name: 'شال گردن', hint: 'گرم و رنگارنگ', unlock: { type: 'season' }, look: { style: 'scarf', slot: 'neck' } },
     { id: 'acc-headband', cat: 'accessory', name: 'هدبند ورزشی', hint: 'برای تمرین‌های سخت', unlock: { type: 'points', value: 80 }, look: { style: 'headband', slot: 'hat' } },
-    { id: 'acc-headphones', cat: 'accessory', name: 'هدفون', hint: 'با موسیقی حرکت کن', unlock: { type: 'buy', price: 70 }, look: { style: 'headphones', slot: 'ears' } },
-    { id: 'acc-crown', cat: 'accessory', name: 'تاج', hint: 'برای ستارهٔ نوا', unlock: { type: 'level', value: 4 }, look: { style: 'crown', slot: 'hat' } },
-    { id: 'acc-scarf', cat: 'accessory', name: 'شال گردن', hint: 'گرم و رنگارنگ', unlock: { type: 'buy', price: 45 }, look: { style: 'scarf', slot: 'neck' } },
+    { id: 'acc-headphones', cat: 'accessory', name: 'هدفون', hint: 'با موسیقی حرکت کن', unlock: { type: 'buy', price: 45 }, look: { style: 'headphones', slot: 'ears' } },
+    { id: 'acc-glasses', cat: 'accessory', name: 'عینک خاص', hint: 'عینک آفتابی آینده‌نگر', unlock: { type: 'level', value: 4 }, look: { style: 'glasses', slot: 'eyes' } },
+    { id: 'acc-crown', cat: 'accessory', name: 'تاج', hint: 'برای ستارهٔ نوا', unlock: { type: 'level', value: 5 }, look: { style: 'crown', slot: 'hat' } },
 
     // ---------- رنگ‌های ربات ----------
     { id: 'color-classic', cat: 'color', name: 'سفید نوا', hint: 'ظاهر اصلی و همیشگی', unlock: { type: 'free' }, look: { slot: 'body', body: '#f7fbff', body2: '#dbe9f4', accent: '#2c6f8c', glow: '#7fd6ff' } },
     { id: 'color-sky', cat: 'color', name: 'آبی آسمان', hint: 'رنگ دوم برند', unlock: { type: 'free' }, look: { slot: 'body', body: '#bfe9f7', body2: '#8fd6ee', accent: '#1f6f8f', glow: '#e8fbff' } },
-    { id: 'color-mint', cat: 'color', name: 'نعنایی', hint: 'خنک و تازه', unlock: { type: 'points', value: 70 }, look: { slot: 'body', body: '#c9f3e4', body2: '#9fe3cd', accent: '#1c7a63', glow: '#c9fff0' } },
-    { id: 'color-rose', cat: 'color', name: 'صورتی', hint: 'مهربان و نرم', unlock: { type: 'buy', price: 55 }, look: { slot: 'body', body: '#fbd9e6', body2: '#f0b6cd', accent: '#9c3d63', glow: '#ffe3f1' } },
-    { id: 'color-sunset', cat: 'color', name: 'غروب', hint: 'نارنجی گرم', unlock: { type: 'points', value: 100 }, look: { slot: 'body', body: '#ffe0c2', body2: '#ffc191', accent: '#a65a1d', glow: '#fff0d6' } },
-    { id: 'color-navy', cat: 'color', name: 'سرمه‌ای', hint: 'رنگ اصلی برند', unlock: { type: 'points', value: 130 }, look: { slot: 'body', body: '#3b5480', body2: '#26385c', accent: '#9adcf0', glow: '#bfe9f7' } },
-    { id: 'color-gold', cat: 'color', name: 'جزئیات طلایی', hint: 'خط‌ها و حلقه‌ها طلایی', unlock: { type: 'buy', price: 65 }, look: { slot: 'detail', accent: '#d9a441', detailBody: null } },
-    { id: 'color-green', cat: 'color', name: 'جزئیات سبز', hint: 'خط‌ها و حلقه‌ها سبز', unlock: { type: 'points', value: 90 }, look: { slot: 'detail', accent: '#2f9e6b' } },
+    { id: 'color-mint', cat: 'color', name: 'نعنایی', hint: 'خنک و تازه', unlock: { type: 'points', value: 60 }, look: { slot: 'body', body: '#c9f3e4', body2: '#9fe3cd', accent: '#1c7a63', glow: '#c9fff0' } },
+    { id: 'color-rose', cat: 'color', name: 'صورتی', hint: 'مهربان و نرم', unlock: { type: 'buy', price: 30 }, look: { slot: 'body', body: '#fbd9e6', body2: '#f0b6cd', accent: '#9c3d63', glow: '#ffe3f1' } },
+    { id: 'color-sunset', cat: 'color', name: 'غروب', hint: 'نارنجی گرم', unlock: { type: 'points', value: 180 }, look: { slot: 'body', body: '#ffe0c2', body2: '#ffc191', accent: '#a65a1d', glow: '#fff0d6' } },
+    { id: 'color-navy', cat: 'color', name: 'سرمه‌ای', hint: 'رنگ اصلی برند', unlock: { type: 'level', value: 3 }, look: { slot: 'body', body: '#3b5480', body2: '#26385c', accent: '#9adcf0', glow: '#bfe9f7' } },
+    { id: 'color-gold', cat: 'color', name: 'جزئیات طلایی', hint: 'خط‌ها و حلقه‌ها طلایی', unlock: { type: 'buy', price: 40 }, look: { slot: 'detail', accent: '#d9a441', detailBody: null } },
+    { id: 'color-green', cat: 'color', name: 'جزئیات سبز', hint: 'خط‌ها و حلقه‌ها سبز', unlock: { type: 'points', value: 140 }, look: { slot: 'detail', accent: '#2f9e6b' } },
 
     // ---------- وسایل اتاق ----------
     { id: 'furn-rug', cat: 'furniture', name: 'فرش', hint: 'فرش گرد آبی', unlock: { type: 'free' }, look: { style: 'rug', place: 'floor-center' } },
     { id: 'furn-desk', cat: 'furniture', name: 'میز', hint: 'میز کار نوا', unlock: { type: 'free' }, look: { style: 'desk', place: 'floor-right' } },
     { id: 'furn-chair', cat: 'furniture', name: 'صندلی', hint: 'صندلی راحت', unlock: { type: 'free' }, look: { style: 'chair', place: 'floor-left' } },
-    { id: 'furn-bed', cat: 'furniture', name: 'تخت', hint: 'برای استراحت بعد از درس', unlock: { type: 'points', value: 120 }, look: { style: 'bed', place: 'floor-left' } },
     { id: 'furn-lamp', cat: 'furniture', name: 'چراغ', hint: 'نور ملایم اتاق', unlock: { type: 'free' }, look: { style: 'lamp', place: 'floor-right' } },
-    { id: 'furn-shelf', cat: 'furniture', name: 'کتابخانه', hint: 'قفسهٔ کتاب‌ها', unlock: { type: 'free' }, look: { style: 'shelf', place: 'floor-left' } },
-    { id: 'furn-sofa', cat: 'furniture', name: 'مبل', hint: 'مبل راحت سه‌نفره', unlock: { type: 'free' }, look: { style: 'sofa', place: 'floor-right' } },
-    { id: 'furn-plant', cat: 'furniture', name: 'گلدان', hint: 'یک گیاه سبز', unlock: { type: 'free' }, look: { style: 'plant', place: 'floor-left' } },
-    { id: 'furn-beanbag', cat: 'furniture', name: 'پاف', hint: 'برای نشستن روی زمین', unlock: { type: 'buy', price: 35 }, look: { style: 'beanbag', place: 'floor-center' } },
-    { id: 'furn-laptop', cat: 'furniture', name: 'میز لپ‌تاپ', hint: 'لپ‌تاپ روی میز کوچک', unlock: { type: 'free' }, look: { style: 'laptop', place: 'floor-center' } },
-    { id: 'furn-wardrobe', cat: 'furniture', name: 'کمد لباس', hint: 'کمد چوبی دو در', unlock: { type: 'free' }, look: { style: 'wardrobe', place: 'floor-left' } },
-    { id: 'furn-plant-tall', cat: 'furniture', name: 'گلدان بلند', hint: 'برگ‌های پهن و بلند', unlock: { type: 'free' }, look: { style: 'plant-tall', place: 'floor-left' } },
-    { id: 'furn-plant-cactus', cat: 'furniture', name: 'کاکتوس', hint: 'گلدان کوچک کنار پنجره', unlock: { type: 'free' }, look: { style: 'plant-cactus', place: 'floor-left' } },
+    { id: 'furn-sofa', cat: 'furniture', name: 'مبل', hint: 'مبل راحت سه‌نفره', unlock: { type: 'season' }, look: { style: 'sofa', place: 'floor-right' } },
+    { id: 'furn-shelf', cat: 'furniture', name: 'کتابخانه', hint: 'قفسهٔ کتاب‌ها', unlock: { type: 'season' }, look: { style: 'shelf', place: 'floor-left' } },
+    { id: 'furn-wardrobe', cat: 'furniture', name: 'کمد لباس', hint: 'کمد چوبی دو در', unlock: { type: 'season' }, look: { style: 'wardrobe', place: 'floor-left' } },
+    { id: 'furn-plant', cat: 'furniture', name: 'گلدان', hint: 'یک گیاه سبز', unlock: { type: 'season' }, look: { style: 'plant', place: 'floor-left' } },
+    { id: 'furn-plant-tall', cat: 'furniture', name: 'گلدان بلند', hint: 'برگ‌های پهن و بلند', unlock: { type: 'season' }, look: { style: 'plant-tall', place: 'floor-left' } },
+    { id: 'furn-laptop', cat: 'furniture', name: 'میز لپ‌تاپ', hint: 'لپ‌تاپ روی میز کوچک', unlock: { type: 'season' }, look: { style: 'laptop', place: 'floor-center' } },
+    { id: 'furn-bed', cat: 'furniture', name: 'تخت', hint: 'برای استراحت بعد از درس', unlock: { type: 'season' }, look: { style: 'bed', place: 'floor-left' } },
+    { id: 'furn-beanbag', cat: 'furniture', name: 'پاف', hint: 'برای نشستن روی زمین', unlock: { type: 'buy', price: 20 }, look: { style: 'beanbag', place: 'floor-center' } },
+    { id: 'furn-plant-cactus', cat: 'furniture', name: 'کاکتوس', hint: 'گلدان کوچک کنار پنجره', unlock: { type: 'points', value: 100 }, look: { style: 'plant-cactus', place: 'floor-left' } },
 
     // ---------- دکوراسیون ----------
-    { id: 'decor-painting', cat: 'decor', name: 'تابلو', hint: 'تابلوی انتزاعی آبی', unlock: { type: 'free' }, look: { style: 'painting', place: 'wall-center' } },
-    { id: 'decor-garland', cat: 'decor', name: 'پرچم‌های جشن', hint: 'آویز رنگی دیوار', unlock: { type: 'points', value: 60 }, look: { style: 'garland', place: 'wall-top' } },
-    { id: 'decor-neon', cat: 'decor', name: 'نئون نوا', hint: 'نور نئون روی دیوار', unlock: { type: 'buy', price: 75 }, look: { style: 'neon', place: 'wall-center' } },
+    { id: 'decor-painting', cat: 'decor', name: 'تابلو', hint: 'تابلوی انتزاعی آبی', unlock: { type: 'season' }, look: { style: 'painting', place: 'wall-center' } },
+    { id: 'decor-clock', cat: 'decor', name: 'ساعت دیواری', hint: 'ساعت چوبی روی دیوار', unlock: { type: 'season' }, look: { style: 'clock', place: 'wall-center' } },
+    { id: 'decor-vase', cat: 'decor', name: 'گلدان تزئینی', hint: 'گلدان سرامیکی با گل', unlock: { type: 'season' }, look: { style: 'vase', place: 'floor-center' } },
+    { id: 'decor-books', cat: 'decor', name: 'دستهٔ کتاب', hint: 'چند کتاب روی هم', unlock: { type: 'season' }, look: { style: 'books', place: 'floor-center' } },
+    { id: 'decor-garland', cat: 'decor', name: 'پرچم‌های جشن', hint: 'آویز رنگی دیوار', unlock: { type: 'points', value: 40 }, look: { style: 'garland', place: 'wall-top' } },
+    { id: 'decor-neon', cat: 'decor', name: 'نئون نوا', hint: 'نور نئون روی دیوار', unlock: { type: 'level', value: 4 }, look: { style: 'neon', place: 'wall-center' } },
     { id: 'decor-poster', cat: 'decor', name: 'پوستر ستاره', hint: 'پوستر کهکشان', unlock: { type: 'level', value: 3 }, look: { style: 'poster', place: 'wall-center' } },
-    { id: 'decor-clock', cat: 'decor', name: 'ساعت دیواری', hint: 'ساعت چوبی روی دیوار', unlock: { type: 'free' }, look: { style: 'clock', place: 'wall-center' } },
-    { id: 'decor-vase', cat: 'decor', name: 'گلدان تزئینی', hint: 'گلدان سرامیکی با گل', unlock: { type: 'free' }, look: { style: 'vase', place: 'floor-center' } },
-    { id: 'decor-books', cat: 'decor', name: 'دستهٔ کتاب', hint: 'چند کتاب روی هم', unlock: { type: 'free' }, look: { style: 'books', place: 'floor-center' } },
 
     // ---------- پس‌زمینه‌ها ----------
     { id: 'bg-day', cat: 'background', name: 'روز روشن', hint: 'اتاق همیشگی', unlock: { type: 'free' }, look: { style: 'day' } },
-    { id: 'bg-sunset', cat: 'background', name: 'غروب', hint: 'نور نارنجی غروب', unlock: { type: 'points', value: 70 }, look: { style: 'sunset' } },
-    { id: 'bg-space', cat: 'background', name: 'فضا', hint: 'ستاره‌ها و کهکشان', unlock: { type: 'buy', price: 90 }, look: { style: 'space' } },
-    { id: 'bg-forest', cat: 'background', name: 'جنگل', hint: 'سبزی و آرامش', unlock: { type: 'points', value: 150 }, look: { style: 'forest' } }
+    { id: 'bg-sunset', cat: 'background', name: 'غروب', hint: 'نور نارنجی غروب', unlock: { type: 'points', value: 120 }, look: { style: 'sunset' } },
+    { id: 'bg-space', cat: 'background', name: 'فضا', hint: 'ستاره‌ها و کهکشان', unlock: { type: 'buy', price: 55 }, look: { style: 'space' } },
+    { id: 'bg-forest', cat: 'background', name: 'جنگل', hint: 'سبزی و آرامش', unlock: { type: 'level', value: 5 }, look: { style: 'forest' } }
   ];
 
   const byId = {};
@@ -111,13 +112,16 @@
     return LEVELS.find((entry) => entry.level === current.level + 1) || null;
   }
 
-  // وضعیت یک آیتم را از روی امتیاز/سطح و فهرست آیتم‌های خریده‌شده می‌گوید.
-  function statusOf(item, { points = 0, owned = [], overrides = {} }) {
+  // وضعیت یک آیتم را از روی امتیاز/سطح، دسترسی فصل دوم و فهرست آیتم‌های خریده‌شده می‌گوید.
+  function statusOf(item, { points = 0, owned = [], overrides = {}, fullAccess = false }) {
     const rule = { ...item.unlock, ...(overrides[item.id] || {}) };
     const isOwned = owned.includes(item.id);
     if (isOwned) return { status: 'owned', rule };
 
     if (rule.type === 'free') return { status: 'available', rule };
+    if (rule.type === 'season') {
+      return fullAccess ? { status: 'available', rule } : { status: 'season', rule };
+    }
     if (rule.type === 'points') {
       return points >= rule.value ? { status: 'available', rule } : { status: 'locked', missing: rule.value - points, rule };
     }
@@ -136,13 +140,14 @@
     available: 'قابل دریافت',
     locked: 'قفل‌شده',
     level: 'قفل‌شده',
+    season: 'فصل دوم',
     short: 'نیازمند امتیاز بیشتر',
     buyable: 'قابل دریافت',
     owned: 'دریافت‌شده'
   };
 
   return {
-    version: 1,
+    version: 2,
     categories: CATEGORIES,
     levels: LEVELS,
     items: ITEMS,

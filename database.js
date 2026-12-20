@@ -204,6 +204,7 @@ function saveRoomConfig(overrides) {
   Object.entries(overrides && typeof overrides === 'object' ? overrides : {}).forEach(([id, rule]) => {
     if (!roomCatalog.byId[id] || !rule || typeof rule !== 'object') return;
     if (rule.type === 'free') clean[id] = { type: 'free' };
+    else if (rule.type === 'season') clean[id] = { type: 'season' };
     else if (rule.type === 'buy' && Number.isFinite(Number(rule.price))) clean[id] = { type: 'buy', price: Math.max(0, Math.round(Number(rule.price))) };
     else if (rule.type === 'points' && Number.isFinite(Number(rule.value))) clean[id] = { type: 'points', value: Math.max(0, Math.round(Number(rule.value))) };
     else if (rule.type === 'level' && Number.isFinite(Number(rule.value))) clean[id] = { type: 'level', value: Math.min(10, Math.max(1, Math.round(Number(rule.value)))) };
@@ -289,7 +290,7 @@ function roomFor(id) {
   const room = normalizeRoom(learner.room);
   // خرج هرگز بیشتر از امتیاز کسب‌شده ثبت نمی‌شود.
   if (room.spent > points) room.spent = points;
-  return { room, points, available: Math.max(0, points - room.spent) };
+  return { room, points, available: Math.max(0, points - room.spent), fullAccess: Boolean(learner.fullAccess) };
 }
 
 function saveRoom(id, raw) {
@@ -297,6 +298,7 @@ function saveRoom(id, raw) {
   const learner = database.learners[id];
   if (!learner) return null;
   const points = earnedPoints(learner);
+  const fullAccess = Boolean(learner.fullAccess);
   const current = normalizeRoom(learner.room);
   const incoming = normalizeRoom(raw);
   const { overrides } = roomConfig();
@@ -307,7 +309,7 @@ function saveRoom(id, raw) {
   incoming.owned.forEach((itemId) => {
     if (owned.includes(itemId)) return;
     const item = roomCatalog.byId[itemId];
-    const status = roomCatalog.statusOf(item, { points, owned, overrides }).status;
+    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess }).status;
     if (status === 'available') owned.push(itemId);
   });
 
@@ -315,7 +317,7 @@ function saveRoom(id, raw) {
   const placed = incoming.placed.filter((entry) => {
     if (owned.includes(entry.id)) return true;
     const item = roomCatalog.byId[entry.id];
-    const status = roomCatalog.statusOf(item, { points, owned, overrides }).status;
+    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess }).status;
     if (status === 'available') {
       owned.push(entry.id);
       return true;
@@ -329,7 +331,7 @@ function saveRoom(id, raw) {
   learner.room = room;
   learner.updatedAt = new Date().toISOString();
   write(database);
-  return { room, points, available: Math.max(0, points - room.spent) };
+  return { room, points, available: Math.max(0, points - room.spent), fullAccess };
 }
 
 function ruleFor(item, overrides) {
@@ -351,7 +353,8 @@ function purchaseRoomItem(id, itemId) {
 
   const points = earnedPoints(learner);
   const available = Math.max(0, points - room.spent);
-  const status = roomCatalog.statusOf(item, { points, owned: room.owned, overrides: overrides }).status;
+  const fullAccess = Boolean(learner.fullAccess);
+  const status = roomCatalog.statusOf(item, { points, owned: room.owned, overrides, fullAccess }).status;
   if (status === 'short') return { status: 402, error: 'امتیاز کافی نیست.', short: true };
   if (status !== 'available' && status !== 'buyable') {
     return { status: 403, error: 'این آیتم هنوز باز نشده است.', locked: true };
