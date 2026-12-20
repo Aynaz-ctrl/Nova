@@ -283,6 +283,34 @@ function normalizeRoom(raw) {
   return room;
 }
 
+// «شروع فصل دوم»: دسترسی کامل خریده شده و دست‌کم یک درس از فصل‌های دوم به بعد تکمیل شده است.
+function hasStartedSeason(learner) {
+  if (!learner || learner.fullAccess !== true) return false;
+  const lessons = learner.lessons || {};
+  return Object.keys(lessons).some((key) => lessons[key] && !key.startsWith('1-'));
+}
+
+// آیتم‌های غیرقابل‌استفاده (مثل آیتم‌های فصل دوم قبل از شروع فصل دوم) را از
+// چیدمان، لباس و پس‌زمینهٔ ذخیره‌شده بیرون می‌کشد.
+function sanitizeRoomAccess(room, { points, owned, overrides, fullAccess }) {
+  const usable = (id) => {
+    const item = roomCatalog.byId[id];
+    if (!item) return false;
+    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess }).status;
+    return status === 'owned' || status === 'available';
+  };
+  room.placed = (room.placed || []).filter((entry) => usable(entry.id));
+  if (!usable(room.equipped.clothing)) room.equipped.clothing = 'cloth-everyday';
+  if (!usable(room.equipped.color)) room.equipped.color = 'color-classic';
+  if (room.equipped.detail && !usable(room.equipped.detail)) room.equipped.detail = '';
+  ACCESSORY_SLOTS.forEach((slot) => {
+    const id = room.equipped.accessories[slot];
+    if (id && !usable(id)) room.equipped.accessories[slot] = '';
+  });
+  if (!usable(room.bg)) room.bg = 'bg-day';
+  return room;
+}
+
 function roomFor(id) {
   const learner = getLearner(id);
   if (!learner) return null;
@@ -290,6 +318,8 @@ function roomFor(id) {
   const room = normalizeRoom(learner.room);
   // خرج هرگز بیشتر از امتیاز کسب‌شده ثبت نمی‌شود.
   if (room.spent > points) room.spent = points;
+  const { overrides } = roomConfig();
+  sanitizeRoomAccess(room, { points, owned: room.owned, overrides, fullAccess: hasStartedSeason(learner) });
   return { room, points, available: Math.max(0, points - room.spent), fullAccess: Boolean(learner.fullAccess) };
 }
 
@@ -299,6 +329,7 @@ function saveRoom(id, raw) {
   if (!learner) return null;
   const points = earnedPoints(learner);
   const fullAccess = Boolean(learner.fullAccess);
+  const seasonAccess = hasStartedSeason(learner);
   const current = normalizeRoom(learner.room);
   const incoming = normalizeRoom(raw);
   const { overrides } = roomConfig();
@@ -309,7 +340,7 @@ function saveRoom(id, raw) {
   incoming.owned.forEach((itemId) => {
     if (owned.includes(itemId)) return;
     const item = roomCatalog.byId[itemId];
-    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess }).status;
+    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess: seasonAccess }).status;
     if (status === 'available') owned.push(itemId);
   });
 
@@ -317,7 +348,7 @@ function saveRoom(id, raw) {
   const placed = incoming.placed.filter((entry) => {
     if (owned.includes(entry.id)) return true;
     const item = roomCatalog.byId[entry.id];
-    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess }).status;
+    const status = roomCatalog.statusOf(item, { points, owned, overrides, fullAccess: seasonAccess }).status;
     if (status === 'available') {
       owned.push(entry.id);
       return true;
@@ -326,6 +357,7 @@ function saveRoom(id, raw) {
   });
 
   const room = { ...incoming, owned, placed };
+  sanitizeRoomAccess(room, { points, owned, overrides, fullAccess: seasonAccess });
   // خرج فقط بالا می‌رود و هرگز از امتیاز کسب‌شده بیشتر نمی‌شود.
   room.spent = Math.min(points, Math.max(current.spent, incoming.spent));
   learner.room = room;
@@ -353,8 +385,8 @@ function purchaseRoomItem(id, itemId) {
 
   const points = earnedPoints(learner);
   const available = Math.max(0, points - room.spent);
-  const fullAccess = Boolean(learner.fullAccess);
-  const status = roomCatalog.statusOf(item, { points, owned: room.owned, overrides, fullAccess }).status;
+  const seasonAccess = hasStartedSeason(learner);
+  const status = roomCatalog.statusOf(item, { points, owned: room.owned, overrides, fullAccess: seasonAccess }).status;
   if (status === 'short') return { status: 402, error: 'امتیاز کافی نیست.', short: true };
   if (status !== 'available' && status !== 'buyable') {
     return { status: 403, error: 'این آیتم هنوز باز نشده است.', locked: true };

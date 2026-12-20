@@ -84,9 +84,9 @@
 
     // ---------- پس‌زمینه‌ها ----------
     { id: 'bg-day', cat: 'background', name: 'روز روشن', hint: 'اتاق همیشگی', unlock: { type: 'free' }, look: { style: 'day' } },
-    { id: 'bg-sunset', cat: 'background', name: 'غروب', hint: 'نور نارنجی غروب', unlock: { type: 'points', value: 120 }, look: { style: 'sunset' } },
-    { id: 'bg-space', cat: 'background', name: 'فضا', hint: 'ستاره‌ها و کهکشان', unlock: { type: 'buy', price: 55 }, look: { style: 'space' } },
-    { id: 'bg-forest', cat: 'background', name: 'جنگل', hint: 'سبزی و آرامش', unlock: { type: 'level', value: 5 }, look: { style: 'forest' } }
+    { id: 'bg-sunset', cat: 'background', name: 'غروب', hint: 'نور نارنجی غروب', unlock: { type: 'season' }, look: { style: 'sunset' } },
+    { id: 'bg-space', cat: 'background', name: 'فضا', hint: 'ستاره‌ها و کهکشان', unlock: { type: 'season' }, look: { style: 'space' } },
+    { id: 'bg-forest', cat: 'background', name: 'جنگل', hint: 'سبزی و آرامش', unlock: { type: 'season' }, look: { style: 'forest' } }
   ];
 
   const byId = {};
@@ -116,12 +116,16 @@
   function statusOf(item, { points = 0, owned = [], overrides = {}, fullAccess = false }) {
     const rule = { ...item.unlock, ...(overrides[item.id] || {}) };
     const isOwned = owned.includes(item.id);
+
+    // قفل «فصل دوم» بر دریافت‌های قدیمی اولویت دارد: آیتمی که قبلاً رایگان بوده
+    // نباید برای کسی که فصل دوم را شروع نکرده باز بماند.
+    if (rule.type === 'season') {
+      if (!fullAccess) return { status: 'season', rule };
+      return { status: isOwned ? 'owned' : 'available', rule };
+    }
     if (isOwned) return { status: 'owned', rule };
 
     if (rule.type === 'free') return { status: 'available', rule };
-    if (rule.type === 'season') {
-      return fullAccess ? { status: 'available', rule } : { status: 'season', rule };
-    }
     if (rule.type === 'points') {
       return points >= rule.value ? { status: 'available', rule } : { status: 'locked', missing: rule.value - points, rule };
     }
@@ -147,7 +151,7 @@
   };
 
   return {
-    version: 2,
+    version: 3,
     categories: CATEGORIES,
     levels: LEVELS,
     items: ITEMS,

@@ -71,20 +71,9 @@
     equipped: { clothing: 'cloth-everyday', clothColor: '', color: 'color-classic', detail: '', accessories: { hat: '', eyes: '', ears: '', neck: '' } },
     placed: [
       { id: 'furn-rug', x: 50, y: 93, s: 1.05, f: 0 },
-      { id: 'furn-shelf', x: 11, y: 81, s: 1, f: 0 },
-      { id: 'furn-wardrobe', x: 27, y: 79, s: 1, f: 0 },
-      { id: 'furn-sofa', x: 58, y: 80, s: 1, f: 0 },
       { id: 'furn-desk', x: 82, y: 81, s: 1, f: 0 },
       { id: 'furn-chair', x: 74, y: 87, s: 1, f: 0 },
-      { id: 'furn-lamp', x: 37, y: 78, s: 1, f: 0 },
-      { id: 'furn-laptop', x: 33, y: 91, s: 1, f: 0 },
-      { id: 'furn-plant', x: 7, y: 94, s: 1, f: 0 },
-      { id: 'furn-plant-tall', x: 94, y: 88, s: 1, f: 0 },
-      { id: 'furn-plant-cactus', x: 19, y: 92, s: 1, f: 0 },
-      { id: 'decor-vase', x: 66, y: 95, s: 1, f: 0 },
-      { id: 'decor-books', x: 46, y: 96, s: 1, f: 0 },
-      { id: 'decor-painting', x: 44, y: 42, s: 1, f: 0 },
-      { id: 'decor-clock', x: 64, y: 34, s: 1, f: 0 }
+      { id: 'furn-lamp', x: 37, y: 78, s: 1, f: 0 }
     ],
     wall: 'wall-default',
     floor: 'floor-wood',
@@ -214,20 +203,31 @@
     return { ...item.unlock, ...(overrides[item.id] || {}) };
   }
 
-  // فصل دوم یعنی دسترسی کامل خریداری شده؛ آیتم‌های «فصل دوم» آن‌وقت رایگان باز می‌شوند.
-  function hasSeasonTwo() {
+  // «شروع فصل دوم» یعنی دسترسی کامل خریده شده و دست‌کم یک درس از فصل‌های پولی
+  // (فصل ۲ به بعد) تکمیل شده باشد؛ خرید به‌تنهایی کافی نیست.
+  function seasonStarted() {
     try {
-      return localStorage.getItem('aynovaFullAccess') === 'true';
+      if (localStorage.getItem('aynovaFullAccess') !== 'true') return false;
+      const lessons = JSON.parse(localStorage.getItem('aynovaLessons') || '{}') || {};
+      return Object.keys(lessons).some((key) => lessons[key] && !key.startsWith('1-'));
     } catch {
       return false;
     }
   }
 
+  function hasSeasonTwo() {
+    return seasonStarted();
+  }
+
   function statusOf(item) {
-    if (state.owned.includes(item.id)) return 'owned';
     const rule = ruleOf(item);
+    // قفل فصل دوم بر دریافت‌های قدیمی اولویت دارد.
+    if (rule.type === 'season') {
+      if (!hasSeasonTwo()) return 'season';
+      return state.owned.includes(item.id) ? 'owned' : 'available';
+    }
+    if (state.owned.includes(item.id)) return 'owned';
     if (rule.type === 'free') return 'available';
-    if (rule.type === 'season') return hasSeasonTwo() ? 'available' : 'season';
     if (rule.type === 'points') return lifetime >= Number(rule.value) ? 'available' : 'locked';
     if (rule.type === 'level') return CATALOG.levelFor(lifetime).level >= Number(rule.value) ? 'available' : 'level';
     if (rule.type === 'buy') return available >= Number(rule.price) ? 'buyable' : 'short';
@@ -258,6 +258,50 @@
   function statusClass(item) {
     const status = statusOf(item);
     return status === 'locked' || status === 'season' ? 'locked' : status;
+  }
+
+  // آیا اجازهٔ استفاده/گذاشتن این آیتم در اتاق را دارد؟
+  function isUsable(item) {
+    if (!item) return false;
+    const status = statusOf(item);
+    return status === 'owned' || status === 'available';
+  }
+
+  // آیتم‌هایی که دیگر قابل استفاده نیستند (مثلاً فصل دوم قبل از شروع فصل دوم)
+  // از چیدمان، لباس و پس‌زمینه برداشته می‌شوند تا در اتاق دیده نشوند.
+  function enforceAccess() {
+    let changed = false;
+    const placed = state.placed.filter((entry) => isUsable(CATALOG.byId[entry.id]));
+    if (placed.length !== state.placed.length) {
+      state.placed = placed;
+      changed = true;
+    }
+    const equipped = state.equipped;
+    if (equipped.clothing && !isUsable(CATALOG.byId[equipped.clothing])) {
+      equipped.clothing = 'cloth-everyday';
+      changed = true;
+    }
+    if (equipped.color && !isUsable(CATALOG.byId[equipped.color])) {
+      equipped.color = 'color-classic';
+      changed = true;
+    }
+    if (equipped.detail && !isUsable(CATALOG.byId[equipped.detail])) {
+      equipped.detail = '';
+      changed = true;
+    }
+    ACCESSORY_SLOTS.forEach((slot) => {
+      const id = equipped.accessories[slot];
+      if (id && !isUsable(CATALOG.byId[id])) {
+        equipped.accessories[slot] = '';
+        changed = true;
+      }
+    });
+    if (!isUsable(CATALOG.byId[state.bg])) {
+      state.bg = 'bg-day';
+      changed = true;
+    }
+    if (changed) saveLocalOnly();
+    return changed;
   }
 
   /* ---------------- تصویر ربات ---------------- */
@@ -723,6 +767,7 @@
   function renderRoom() {
     const stage = $('#room-stage');
     if (!stage) return;
+    enforceAccess();
     stage.dataset.bg = CATALOG.byId[state.bg]?.look?.style || 'day';
     stage.dataset.wall = state.wall;
     stage.dataset.floor = state.floor;
@@ -751,7 +796,7 @@
     host.innerHTML = '';
     state.placed.forEach((entry) => {
       const item = CATALOG.byId[entry.id];
-      if (!item) return;
+      if (!item || !isUsable(item)) return;
       const node = document.createElement('div');
       node.className = 'placed';
       node.dataset.item = entry.id;
@@ -1242,7 +1287,7 @@
   /* ---------------- اعمال روی نوا ---------------- */
 
   function equip(item) {
-    if (!state.owned.includes(item.id) && statusOf(item) !== 'available') return;
+    if (!isUsable(item)) return;
     if (item.cat === 'furniture' || item.cat === 'decor') {
       placeItem(item);
       return;
@@ -1346,7 +1391,7 @@
     }
     state.placed.forEach((entry) => {
       const item = CATALOG.byId[entry.id];
-      if (!item) return;
+      if (!item || !isUsable(item)) return;
       const row = document.createElement('div');
       row.className = 'slot-row';
       row.innerHTML = `<div><b>${escapeHtml(item.name)}</b> <span>قابل جابه‌جایی با کشیدن</span></div>`;
@@ -1424,12 +1469,16 @@
 
   async function acquire(item) {
     if (!item) return;
-    if (state.owned.includes(item.id)) {
+    const status = statusOf(item);
+    if (status === 'season') {
+      showToast('این آیتم با شروع فصل دوم باز می‌شود.');
+      return;
+    }
+    if (status === 'owned') {
       showToast('این آیتم قبلاً دریافت شده است.');
       closePreview();
       return;
     }
-    const status = statusOf(item);
     if (status !== 'available' && status !== 'buyable') {
       showToast('این آیتم هنوز باز نشده است.');
       return;
@@ -1573,7 +1622,7 @@
       if (!response.ok) return;
       const data = await response.json();
       if (data?.overrides) overrides = data.overrides;
-      if (data?.fullAccess === true && !hasSeasonTwo()) {
+      if (data?.fullAccess === true) {
         try { localStorage.setItem('aynovaFullAccess', 'true'); } catch {}
       }
       if (data?.room && Array.isArray(data.room.owned)) {
