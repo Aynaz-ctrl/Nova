@@ -123,6 +123,16 @@ function navaLine() {
 
 const navaSay = document.querySelector('#nava-say');
 if (navaSay) {
-  navaSay.textContent = navaLine();
+  const pendingWelcome = localStorage.getItem('aynovaNavaWelcomePending') === '1'
+    && localStorage.getItem('aynovaFullAccess') === 'true';
+  if (pendingWelcome) {
+    // بعد از خرید فصل دوم، همان ربات انتخاب‌شده پیام خوش‌آمد را می‌دهد.
+    localStorage.removeItem('aynovaNavaWelcomePending');
+    navaSay.textContent = window.NavaIdentity
+      ? window.NavaIdentity.CHAT_WELCOME_MESSAGE
+      : 'سلام به فصل دوم خوش اومدی بخش صحبت با نوا فعال شده هر وقت خواستی می تونیم باهم گپ بزنیم';
+  } else {
+    navaSay.textContent = navaLine();
+  }
   navaSay.hidden = false;
 }

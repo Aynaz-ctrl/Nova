@@ -13,6 +13,48 @@ const voiceOrbButton = document.querySelector('#voice-orb-button');
 const voiceModeStatus = document.querySelector('#voice-mode-status');
 const voiceModeTranscript = document.querySelector('#voice-mode-transcript');
 const voiceModeTitle = document.querySelector('#voice-mode-title');
+
+// چت با نوا فقط برای کسی باز است که حداقل فصل دوم را خریده باشد.
+const navaIdentity = window.NavaIdentity;
+const selectedRobot = navaIdentity
+  ? navaIdentity.selected()
+  : { id: 'nava', name: 'نوا', src: 'assets/nava-standing.png?v=12' };
+const CHAT_LOCKED_MESSAGE = navaIdentity
+  ? navaIdentity.CHAT_LOCKED_MESSAGE
+  : 'وقتی که فصل دوم رو شروع کردی میتونی با هم گپ بزنیم';
+let chatUnlocked = navaIdentity
+  ? navaIdentity.hasFullAccess()
+  : localStorage.getItem('aynovaFullAccess') === 'true';
+
+const lockedCard = document.querySelector('#chat-locked');
+const lockedImage = document.querySelector('#chat-locked-image');
+const lockedName = document.querySelector('#chat-locked-name');
+const lockedText = document.querySelector('#chat-locked-text');
+const welcomeCard = document.querySelector('.welcome-message');
+
+function lockChat() {
+  chatUnlocked = false;
+  if (lockedCard) {
+    if (lockedImage) {
+      lockedImage.src = selectedRobot.src;
+      lockedImage.alt = selectedRobot.id === 'nava' ? 'ربات نوا' : `ربات نوا در شخصیت ${selectedRobot.name}`;
+    }
+    if (lockedName) lockedName.textContent = selectedRobot.id === 'nava' ? 'نوا' : `نوا · ${selectedRobot.name}`;
+    if (lockedText) lockedText.textContent = CHAT_LOCKED_MESSAGE;
+    lockedCard.hidden = false;
+  }
+  if (welcomeCard) welcomeCard.hidden = true;
+  if (messages) messages.hidden = true;
+  if (form) form.hidden = true;
+  if (voiceModeToggle) { voiceModeToggle.disabled = true; voiceModeToggle.hidden = true; }
+  if (voiceInput) voiceInput.disabled = true;
+  if (submitButton) submitButton.disabled = true;
+  if (input) input.disabled = true;
+  if (voiceMode) voiceMode.hidden = true;
+}
+
+if (!chatUnlocked) lockChat();
+
 let voiceModeEnabled = false;
 let recognition;
 let speakingMessage;
@@ -710,6 +752,7 @@ function resetVoiceTranscript(keepVisible = false) {
 }
 
 function openVoiceMode() {
+  if (!chatUnlocked) return;
   voiceModeEnabled = true;
   window.clearTimeout(voiceResultTimer);
   window.clearTimeout(voiceRestartTimer);
@@ -1078,7 +1121,7 @@ async function getNavaReply(text) {
     // نوا با دانش خودش جواب می‌دهد تا چت هرگز بی‌جواب نماند.
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 15000);
-    try {
+    const askServer = async () => {
       const response = await fetch(aynApi('/api/chat'), {
         method: 'POST',
         signal: controller.signal,
@@ -1090,6 +1133,19 @@ async function getNavaReply(text) {
         data = await response.json();
       } catch {
         data = null;
+      }
+      return { response, data };
+    };
+    try {
+      let { response, data } = await askServer();
+      // اگر خرید در این مرورگر ثبت شده ولی هنوز به سرور نرسیده، یک‌بار همگام‌سازی و دوباره تلاش می‌کنیم.
+      if (response.status === 403 && localStorage.getItem('aynovaFullAccess') === 'true') {
+        try { await window.aynovaSync?.save?.(); } catch { /* ادامه با تلاش دوباره */ }
+        ({ response, data } = await askServer());
+      }
+      if (response.status === 403) {
+        lockChat();
+        return (data && typeof data.error === 'string' && data.error.trim()) || CHAT_LOCKED_MESSAGE;
       }
       if (response.ok && data && typeof data.reply === 'string' && data.reply.trim()) {
         reply = data.reply.trim();
@@ -1109,6 +1165,10 @@ async function getNavaReply(text) {
 }
 
 async function sendMessage(text, { fromVoice = false } = {}) {
+  if (!chatUnlocked) {
+    lockChat();
+    return;
+  }
   stopSpeaking();
   appendMessage(text, 'user');
   if (!fromVoice) {
@@ -1160,7 +1220,7 @@ async function sendMessage(text, { fromVoice = false } = {}) {
       if (voiceBusy) resumeVoiceListening();
     }
   } finally {
-    if (!fromVoice) {
+    if (!fromVoice && chatUnlocked) {
       input.disabled = false;
       voiceInput.disabled = !SpeechRecognition;
       submitButton.disabled = false;
@@ -1171,6 +1231,7 @@ async function sendMessage(text, { fromVoice = false } = {}) {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
+  if (!chatUnlocked) return;
   const text = input.value.trim();
   if (!text) return;
   sendMessage(text);

@@ -45,3 +45,18 @@
 .voice-output.is-loading { color: #0f1e3f; background: #9edff4; animation: voice-loading-pulse 1s ease-in-out infinite; }
 @keyframes voice-loading-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .voice-output.is-loading { animation: none; } }
+
+/* وقتی چت قفل است، بلوک‌های چت با ویژگی hidden کامل پنهان می‌شوند
+   (چون display این عناصر در استایل بالا مقدار دارد و بر hidden مرورگر غلبه می‌کند). */
+.welcome-message[hidden], .chat-messages[hidden], .chat-form[hidden], .voice-mode-toggle[hidden] { display: none; }
+
+/* ---------- پیام ربات انتخاب‌شده وقتی فصل دوم هنوز شروع نشده ---------- */
+.chat-locked { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid #cfeaf5; border-radius: 20px; background: #f2fbfe; }
+.chat-locked[hidden] { display: none; }
+.chat-locked-image { flex: 0 0 auto; width: 104px; height: 132px; object-fit: contain; object-position: 50% 100%; border-radius: 16px; background: radial-gradient(100% 90% at 50% 15%, #ffffff, #dff2fa 78%); }
+.chat-locked-copy { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.chat-locked-copy strong { color: #0f1e3f; font-size: 1rem; }
+.chat-locked-copy p { margin: 0; color: #14586f; font-size: .9rem; font-weight: 600; line-height: 2; }
+.chat-locked-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 999px; color: #fff !important; background: linear-gradient(100deg, #0f1e3f 0%, #1b3157 100%); box-shadow: 0 12px 24px rgb(15 30 63 / 22%); font-size: .84rem; font-weight: 800; }
+.chat-locked-link:hover { background: #172b55; }
+@media (max-width: 760px) { .chat-locked { flex-direction: column; align-items: center; text-align: center; }.chat-locked-copy { justify-items: center; }.chat-locked-image { width: 88px; height: 112px; } }

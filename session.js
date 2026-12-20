@@ -41,6 +41,8 @@ function applyServerLearner(learner) {
   if (profile.parentPhone) localStorage.setItem('aynovaParentPhone', profile.parentPhone);
   if (profile.gender) localStorage.setItem('aynovaGender', profile.gender);
   if (learner.character?.gender) localStorage.setItem('aynovaCharacter', learner.character.gender);
+  // دسترسی خریداری‌شده از سرور برمی‌گردد تا با پاک‌شدن حافظهٔ مرورگر از دست نرود.
+  if (learner.fullAccess === true) localStorage.setItem('aynovaFullAccess', 'true');
   localStorage.setItem('aynovaLessons', JSON.stringify(learner.lessons || {}));
   Object.entries(learner.quizzes || {}).forEach(([id, result]) => localStorage.setItem(`aynovaQuiz${id}`, JSON.stringify(result)));
   Object.entries(learner.challenges || {}).forEach(([id, result]) => localStorage.setItem(`aynovaChallenge${id}`, JSON.stringify(result)));
@@ -65,7 +67,12 @@ async function saveLearnerData() {
     await fetch(aynApi(`/api/learners/${data.learner.id}/progress`), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...progress, profile, character })
+      body: JSON.stringify({
+        ...progress,
+        profile,
+        character,
+        fullAccess: localStorage.getItem('aynovaFullAccess') === 'true'
+      })
     });
   } catch {
     return;
@@ -80,6 +87,10 @@ async function startLearnerSync() {
       if (response.ok) {
         const data = await response.json();
         applyServerLearner(data.learner);
+        // اگر خرید در این مرورگر ثبت شده ولی سرور هنوز خبر ندارد، همان‌جا به سرور فرستاده می‌شود.
+        if (localStorage.getItem('aynovaFullAccess') === 'true' && data.learner?.fullAccess !== true) {
+          await saveLearnerData();
+        }
         return;
       }
     }
@@ -93,6 +104,7 @@ async function startLearnerSync() {
     if (!response.ok) return;
     const data = await response.json();
     localStorage.setItem('aynovaLearnerId', data.learner.id);
+    window.aynAuth?.updateFromProfile?.({ learnerId: data.learner.id });
     await saveLearnerData();
   } catch {
     return;

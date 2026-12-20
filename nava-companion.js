@@ -57,7 +57,7 @@ const navaStates = [
 // کلیدهای ویدیوی شخصیت‌محور که ساخته شده‌اند: assets/nava-motion-<id>-<state>.webm
 const navaVariantKeys = {};
 
-const navaPersonalities = [
+const navaPersonalities = (window.NavaIdentity && window.NavaIdentity.personalities) || [
   { id: 'scientist', name: 'عاشق علم', hint: 'کنجکاو و اهل آزمایش', src: 'assets/nava-personality-scientist.jpg?v=1' },
   { id: 'thinker', name: 'متفکر', hint: 'دنبال جواب‌های عمیق', src: 'assets/nava-personality-thinker.jpg?v=1' },
   { id: 'dark', name: 'دارک', hint: 'مرموز و متفاوت', src: 'assets/nava-personality-dark.jpg?v=1' },
@@ -69,7 +69,7 @@ const navaPersonalities = [
   { id: 'explorer', name: 'ماجراجو', hint: 'عاشق کشف مسیر تازه', src: 'assets/nava-personality-explorer.jpg?v=1' }
 ];
 
-const PERSONALITY_KEY = 'aynovaNavaPersonality';
+const PERSONALITY_KEY = (window.NavaIdentity && window.NavaIdentity.PERSONALITY_KEY) || 'aynovaNavaPersonality';
 
 function buildPersonalityPicker(onPick, onReset, currentId) {
   const overlay = document.createElement('div');
@@ -354,6 +354,32 @@ function initNavaCompanion() {
       picker.open(button);
     });
   });
+
+  // «صحبت با نوا» فقط وقتی باز می‌شود که فصل دوم خریده شده باشد؛ در غیر این صورت
+  // همان ربات انتخاب‌شده همین‌جا پیام می‌دهد و کاربر به صفحهٔ چت نمی‌رود.
+  const chatLink = document.querySelector('.nava-menu a[href^="chatbot.html"]');
+  if (chatLink) {
+    chatLink.addEventListener('click', (event) => {
+      const identity = window.NavaIdentity;
+      const unlocked = identity ? identity.hasFullAccess() : localStorage.getItem('aynovaFullAccess') === 'true';
+      if (unlocked) return;
+      event.preventDefault();
+      setMenuOpen(false);
+      stateClasses.forEach((name) => document.body.classList.remove(name));
+      // همان ربات انتخاب‌شده پیام را می‌دهد: تصویرش هم روی صحنه می‌آید تا مشخص باشد از طرف اوست.
+      if (personality) {
+        showImage(personality.src, `ربات نوا در شخصیت ${personality.name}`, 'personality-state');
+      } else {
+        showImage('assets/nava-standing.png?v=12', 'ربات نوا', 'standing-state');
+      }
+      const say = document.querySelector('#nava-say');
+      if (!say) return;
+      say.textContent = identity
+        ? identity.CHAT_LOCKED_MESSAGE
+        : 'وقتی که فصل دوم رو شروع کردی میتونی با هم گپ بزنیم';
+      say.hidden = false;
+    }, true);
+  }
 
   render();
 }

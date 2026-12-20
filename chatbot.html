@@ -7,18 +7,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="chatbot.css?v=21" />
+    <link rel="stylesheet" href="chatbot.css?v=22" />
     <link rel="stylesheet" href="mobile-nav.css?v=5" />
     <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="theme.css?v=10" /><link rel="stylesheet" href="playful.css?v=7" /><link rel="stylesheet" href="principles.css?v=2" /><link rel="stylesheet" href="icons.css?v=1" />
     <script src="api.js?v=2" defer></script>
     <script src="errors.js?v=2" defer></script>
     <script src="scores.js?v=4" defer></script>
-    <script src="session.js?v=3" defer></script>
+    <script src="session.js?v=4" defer></script>
     <script src="mobile-nav.js?v=3" defer></script>
     <script src="nava-knowledge.js?v=1" defer></script>
     <script src="nava-brain.js?v=1" defer></script>
     <script src="nava-speech.js?v=2" defer></script>
-    <script src="chatbot.js?v=21" defer></script>
+    <script src="nava-identity.js?v=1" defer></script>
+    <script src="chatbot.js?v=23" defer></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -30,6 +31,14 @@
     <main class="chat-page">
       <section class="chat-title"><p>مربی یادگیری تو</p><h1>از نوا بپرس</h1><span>هر سوالی دربارهٔ درس‌ها داری، اینجا بنویس.</span></section>
       <section class="chat-card" aria-label="گفت‌وگو با نوا">
+        <section class="chat-locked" id="chat-locked" role="status" aria-live="polite" hidden>
+          <img class="chat-locked-image" id="chat-locked-image" alt="ربات نوا" />
+          <div class="chat-locked-copy">
+            <strong id="chat-locked-name">نوا</strong>
+            <p id="chat-locked-text">وقتی که فصل دوم رو شروع کردی میتونی با هم گپ بزنیم</p>
+            <a class="chat-locked-link" href="courses.html?v=11">رفتن به دوره‌ها</a>
+          </div>
+        </section>
         <div class="welcome-message"><strong>سلام <span id="student-name">دوست من</span>!</strong><p>من نوا هستم. می‌توانم در مسیر یادگیری هوش مصنوعی کنارت باشم.</p></div>
         <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
         <div class="voice-recording" id="voice-recording" role="status" aria-live="polite" hidden><span class="voice-recording-dot" aria-hidden="true"></span><div class="voice-bars" id="voice-bars" aria-hidden="true"></div><span class="voice-recording-text">در حال ضبط صدا… برای پایان، دوباره میکروفن را بزن</span></div>

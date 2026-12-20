@@ -78,11 +78,11 @@ function learnerId(value) {
 }
 
 function publicLearner(learner) {
-  return { id: learner.id, name: learner.name, profile: learner.profile || {}, character: learner.character || null, lessons: learner.lessons, quizzes: learner.quizzes, challenges: learner.challenges, updatedAt: learner.updatedAt };
+  return { id: learner.id, name: learner.name, profile: learner.profile || {}, character: learner.character || null, fullAccess: Boolean(learner.fullAccess), lessons: learner.lessons, quizzes: learner.quizzes, challenges: learner.challenges, updatedAt: learner.updatedAt };
 }
 
 function learnerProgress(learner) {
-  return { id: learner.id, name: learner.name, profile: { firstName: learner.profile?.firstName || learner.name, gender: learner.profile?.gender || '' }, lessons: learner.lessons || {}, quizzes: learner.quizzes || {}, challenges: learner.challenges || {}, updatedAt: learner.updatedAt };
+  return { id: learner.id, name: learner.name, profile: { firstName: learner.profile?.firstName || learner.name, gender: learner.profile?.gender || '' }, fullAccess: Boolean(learner.fullAccess), lessons: learner.lessons || {}, quizzes: learner.quizzes || {}, challenges: learner.challenges || {}, updatedAt: learner.updatedAt };
 }
 
 function serveStatic(request, response) {
@@ -378,6 +378,11 @@ const server = http.createServer(async (request, response) => {
       }
       const id = learnerId(body.learnerId);
       const learner = upsertLearner(id, typeof body.name === 'string' ? body.name.trim().slice(0, 50) : '');
+      // چت با نوا فقط برای خریداران حداقل فصل دوم باز است.
+      if (!learner.fullAccess) {
+        sendJson(response, 403, { error: 'وقتی که فصل دوم رو شروع کردی میتونی با هم گپ بزنیم', locked: true });
+        return;
+      }
       const reply = await generateReply(body.message, learner.name) || replyFor(body.message, learner.name);
       addMessage(id, 'user', body.message.trim());
       addMessage(id, 'assistant', reply);

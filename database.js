@@ -60,7 +60,7 @@ function getLearner(id) {
 
 function upsertLearner(id, name, profile = {}, character = null) {
   const database = read();
-  const learner = database.learners[id] || { id, name: 'دوست من', profile: {}, character: null, lessons: {}, quizzes: {}, challenges: {}, messages: [], createdAt: new Date().toISOString() };
+  const learner = database.learners[id] || { id, name: 'دوست من', profile: {}, character: null, fullAccess: false, lessons: {}, quizzes: {}, challenges: {}, messages: [], createdAt: new Date().toISOString() };
   learner.name = name || learner.name;
   learner.profile = { ...learner.profile, ...profile };
   if (character) learner.character = character;
@@ -95,6 +95,8 @@ function saveProgress(id, progress) {
   learner.challenges = progress.challenges || learner.challenges;
   learner.profile = { ...learner.profile, ...(progress.profile || {}) };
   if (progress.character) learner.character = progress.character;
+  // خرید فصل دوم و بازشدن بخش چت: فقط اعطای دسترسی پذیرفته می‌شود و با درخواست‌های بعدی پاک نمی‌شود.
+  if (progress.fullAccess === true) learner.fullAccess = true;
   learner.activity = learner.activity.slice(-1000);
   learner.updatedAt = timestamp;
   write(database);

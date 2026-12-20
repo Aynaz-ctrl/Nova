@@ -67,9 +67,39 @@ paymentForm.addEventListener('submit', (event) => {
     return;
   }
   localStorage.setItem('aynovaFullAccess', 'true');
+  // پیام خوش‌آمد ربات انتخاب‌شده در داشبورد هم یک‌بار نشان داده می‌شود.
+  localStorage.setItem('aynovaNavaWelcomePending', '1');
   closePayment();
   unlockCourses();
+  showNavaWelcome();
+  // خرید همان‌جا به سرور هم فرستاده می‌شود تا بخش چت بدون معطلی برای این کاربر باز شود.
+  window.aynovaSync?.save?.();
 });
+
+// پیام ربات انتخاب‌شده بعد از خرید فصل دوم؛ تصویر و نام همان رباتی است که کاربر انتخاب کرده.
+function showNavaWelcome() {
+  const card = document.querySelector('#nava-welcome');
+  if (!card) return;
+  const identity = window.NavaIdentity;
+  const robot = identity
+    ? identity.selected()
+    : { id: 'nava', name: 'نوا', src: 'assets/nava-standing.png?v=12' };
+  const image = document.querySelector('#nava-welcome-image');
+  const robotName = document.querySelector('#nava-welcome-name');
+  const text = document.querySelector('#nava-welcome-text');
+  if (image) {
+    image.src = robot.src;
+    image.alt = robot.id === 'nava' ? 'ربات نوا' : `ربات نوا در شخصیت ${robot.name}`;
+  }
+  if (robotName) robotName.textContent = robot.id === 'nava' ? 'نوا' : `نوا · ${robot.name}`;
+  if (text) {
+    text.textContent = identity
+      ? identity.CHAT_WELCOME_MESSAGE
+      : 'سلام به فصل دوم خوش اومدی بخش صحبت با نوا فعال شده هر وقت خواستی می تونیم باهم گپ بزنیم';
+  }
+  card.hidden = false;
+  if (typeof card.scrollIntoView === 'function') card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
 function unlockCourses() {
   document.querySelectorAll('.chapter.locked').forEach((chapter) => {
