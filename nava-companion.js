@@ -1,25 +1,43 @@
-// همهٔ حالت‌ها ویدیوی شفاف (بدون پس‌زمینه) هستند تا نوا همیشه در حال حرکت باشد
-// و دور او هیچ کادر یا زمینهٔ رنگی دیده نشود. اگر مرورگری ویدیو را نپذیرفت، تصویر شفاف جایگزین می‌شود.
+// حالت‌های متحرک نوا: صحنه‌های گل/میز/نقاشی با ویدیوهای اصلی قبلی و حالت‌های شفاف
+// مبل، نشسته و ایستاده با نسخهٔ WebM بدون پس‌زمینه نمایش داده می‌شوند.
 const navaStates = [
   {
     key: 'sofa',
     type: 'video',
+    transparent: true,
     src: 'assets/nava-sofa-tea-motion.webm?v=3',
     fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
     label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای',
     className: 'sofa-state'
   },
   {
+    key: 'desk',
+    type: 'video',
+    src: 'assets/nava-desk-laptop-motion.mp4?v=1',
+    label: 'ربات نوا پشت میز در حال کار با لپ‌تاپ',
+    className: 'desk-state'
+  },
+  {
+    key: 'garden',
+    type: 'video',
+    src: 'assets/nava-watering-flower.mp4?v=1',
+    label: 'ربات نوا در حال آب دادن به گل‌ها',
+    theme: 'garden',
+    className: 'garden-state'
+  },
+  {
     key: 'painting',
     type: 'video',
-    src: 'assets/nava-painting-motion.webm?v=2',
-    fallback: 'assets/nava-painting.png?v=2',
-    label: 'ربات نوا در حال نقاشی',
+    src: 'assets/nava-painting-reference-exact.mp4?v=2',
+    poster: 'assets/nava-painting-reference-exact-poster.jpg?v=1',
+    fallback: 'assets/nava-painting-reference-exact-poster.jpg?v=1',
+    label: 'ربات نوا در حال کشیدن لوگوی ای‌نوا',
     className: 'painting-state'
   },
   {
     key: 'sitting',
     type: 'video',
+    transparent: true,
     src: 'assets/nava-sitting-motion.webm?v=2',
     fallback: 'assets/nava-sitting-home.png?v=1',
     label: 'ربات نوا در حال نشستن',
@@ -28,6 +46,7 @@ const navaStates = [
   {
     key: 'standing',
     type: 'video',
+    transparent: true,
     src: 'assets/nava-standing-motion.webm?v=2',
     fallback: 'assets/nava-standing.png?v=12',
     label: 'ربات نوا در حال ایستادن',
@@ -142,7 +161,7 @@ function initNavaCompanion() {
   let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
 
   const pickButton = () => document.querySelector('.nava-pick');
-  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'painting-state', 'personality-state'];
+  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'painting-state', 'desk-state', 'garden-state', 'personality-state'];
 
   // در نسخهٔ موبایل حالت‌های نشسته و ایستاده کلاً کنار گذاشته می‌شوند.
   const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
@@ -225,6 +244,7 @@ function initNavaCompanion() {
       : state.label;
 
     video.src = playerSrc;
+    video.poster = variantReady ? '' : (state.poster || '');
     video.setAttribute('aria-label', videoLabel);
     video.muted = true;
     video.defaultMuted = true;
@@ -263,6 +283,10 @@ function initNavaCompanion() {
       showImage(state.fallback, state.label, state.className);
     };
     video.addEventListener('error', fallback, { once: true });
+
+    // بررسی شفافیت فقط برای ویدیوهای شفاف (WebM با کانال آلفا) انجام می‌شود؛
+    // ویدیوهای صحنه‌ای گل، میز و نقاشی پس‌زمینه دارند و نباید به تصویر ثابت برگردند.
+    if (!state.transparent) return;
 
     // اگر مرورگر کانال شفاف ویدیو را پشتیبانی نکند، همان تصویر شفاف نمایش داده می‌شود
     // تا هرگز زمینهٔ مشکی یا کادر رنگی دور نوا دیده نشود. بررسی باید روی فریم کامل
