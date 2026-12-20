@@ -71,9 +71,29 @@ paymentForm.addEventListener('submit', (event) => {
   localStorage.setItem('aynovaNavaWelcomePending', '1');
   closePayment();
   unlockCourses();
+  showNavaWelcome();
   // خرید همان‌جا به سرور هم فرستاده می‌شود تا بخش چت بدون معطلی برای این کاربر باز شود.
   window.aynovaSync?.save?.();
 });
+
+// پیام ربات انتخاب‌شده بعد از خرید فصل دوم؛ مثل پیام‌های تبریک در یک باکس نمایش داده می‌شود.
+function showNavaWelcome() {
+  const identity = window.NavaIdentity;
+  const robot = identity
+    ? identity.selected()
+    : { id: 'nava', name: 'نوا', src: 'assets/nava-standing.png?v=12' };
+  const message = identity
+    ? identity.CHAT_WELCOME_MESSAGE
+    : 'سلام به فصل دوم خوش اومدی بخش صحبت با نوا فعال شده هر وقت خواستی می تونیم باهم گپ بزنیم';
+  window.aynovaCelebration?.open?.({
+    notice: true,
+    eyebrow: 'فصل دوم',
+    title: robot.id === 'nava' ? 'نوا' : `نوا · ${robot.name}`,
+    message,
+    href: 'chatbot.html?v=4',
+    label: 'شروع گپ با نوا'
+  });
+}
 
 function unlockCourses() {
   document.querySelectorAll('.chapter.locked').forEach((chapter) => {

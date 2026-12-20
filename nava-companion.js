@@ -35,6 +35,15 @@ const navaStates = [
     className: 'painting-state'
   },
   {
+    key: 'sitting',
+    type: 'video',
+    transparent: true,
+    src: 'assets/nava-sitting-motion.webm?v=2',
+    fallback: 'assets/nava-sitting-home.png?v=1',
+    label: 'ربات نوا در حال نشستن',
+    className: 'sitting-state'
+  },
+  {
     key: 'standing',
     type: 'video',
     transparent: true,
@@ -152,7 +161,7 @@ function initNavaCompanion() {
   let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
 
   const pickButton = () => document.querySelector('.nava-pick');
-  const stateClasses = ['garden-theme', 'standing-state', 'sofa-state', 'painting-state', 'desk-state', 'garden-state', 'personality-state'];
+  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'painting-state', 'desk-state', 'garden-state', 'personality-state'];
 
   // در نسخهٔ موبایل حالت‌های نشسته و ایستاده کلاً کنار گذاشته می‌شوند.
   const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
@@ -207,8 +216,10 @@ function initNavaCompanion() {
     const button = pickButton();
     if (button) button.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
 
-    // نوا در داشبورد همیشه ایستاده و بدون قاب و پس‌زمینه در گوشهٔ صفحه می‌ماند.
-    const state = navaStates.find((item) => item.key === 'standing') || availableStates()[0];
+    const states = availableStates();
+    const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % states.length;
+    const state = states[stateIndex];
+    localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % states.length));
 
     const gardenActive = state.theme === 'garden' && Boolean(document.querySelector('.garden-decor'));
     if (gardenActive) document.body.classList.add('garden-theme');
@@ -345,7 +356,7 @@ function initNavaCompanion() {
   });
 
   // «صحبت با نوا» فقط وقتی باز می‌شود که فصل دوم خریده شده باشد؛ در غیر این صورت
-  // همان ربات انتخاب‌شده همین‌جا پیام می‌دهد و کاربر به صفحهٔ چت نمی‌رود.
+  // همان ربات انتخاب‌شده پیام را در یک باکس (مثل پیام‌های تبریک) نشان می‌دهد و کاربر به صفحهٔ چت نمی‌رود.
   const chatLink = document.querySelector('.nava-menu a[href^="chatbot.html"]');
   if (chatLink) {
     chatLink.addEventListener('click', (event) => {
@@ -354,19 +365,17 @@ function initNavaCompanion() {
       if (unlocked) return;
       event.preventDefault();
       setMenuOpen(false);
-      stateClasses.forEach((name) => document.body.classList.remove(name));
-      // همان ربات انتخاب‌شده پیام را می‌دهد: تصویرش هم روی صحنه می‌آید تا مشخص باشد از طرف اوست.
-      if (personality) {
-        showImage(personality.src, `ربات نوا در شخصیت ${personality.name}`, 'personality-state');
-      } else {
-        showImage('assets/nava-standing.png?v=12', 'ربات نوا', 'standing-state');
-      }
-      const say = document.querySelector('#nava-say');
-      if (!say) return;
-      say.textContent = identity
-        ? identity.CHAT_LOCKED_MESSAGE
-        : 'وقتی که فصل دوم رو شروع کردی میتونی با هم گپ بزنیم';
-      say.hidden = false;
+      const robotName = personality ? `نوا · ${personality.name}` : 'نوا';
+      window.aynovaCelebration?.open?.({
+        notice: true,
+        eyebrow: 'صحبت با نوا',
+        title: robotName,
+        message: identity
+          ? identity.CHAT_LOCKED_MESSAGE
+          : 'وقتی که فصل دوم رو شروع کردی میتونی با هم گپ بزنیم',
+        href: 'courses.html?v=11',
+        label: 'رفتن به دوره‌ها'
+      });
     }, true);
   }
 

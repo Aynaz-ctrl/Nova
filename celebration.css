@@ -126,3 +126,13 @@
   .celebration.is-chapter #celebration-title { color: #17506b; background: none; -webkit-text-fill-color: #17506b; }
 }
 @media (max-width: 600px) { .celebration { padding: 14px; } .celebration-card { padding: 22px 16px 18px; border-radius: 24px; max-height: calc(100dvh - 28px); } .celebration.is-chapter .celebration-card { width: 100%; } .celebration-badge { width: 92px; height: 92px; } .badge-trophy { width: 54px; height: 54px; } .celebration-card h2 { font-size: 1.28rem; } .celebration-card #celebration-message { font-size: .82rem; } .celebration-nava img { height: 104px; } .nava-cheer { font-size: .85rem; padding: 9px 12px; } .chapter-extras { margin-top: 13px; gap: 10px; } .chapter-rating, .chapter-feedback { padding: 12px 11px; border-radius: 16px; } .rating-star { width: 38px; height: 38px; } .rating-star svg { width: 24px; height: 24px; } .chapter-feedback textarea { font-size: .82rem; } }
+
+/* ---------- باکس پیام نوا (اعلان‌های فصل دوم و فعال‌شدن گفت‌وگو) ---------- */
+.celebration.is-notice .celebration-badge { display: none; }
+.celebration.is-notice .celebration-card { width: min(100%, 380px); padding: 24px 24px 20px; }
+.celebration.is-notice .celebration-eyebrow { margin-top: 0; }
+.celebration.is-notice .celebration-card h2 { font-size: 1.35rem; }
+.celebration.is-notice .celebration-card #celebration-message { color: #17506b; font-size: .95rem; font-weight: 700; line-height: 2; }
+.celebration.is-notice .celebration-nava { display: flex; width: 100%; box-sizing: border-box; margin-top: 16px; border-style: solid; }
+.celebration.is-notice .celebration-nava img { height: clamp(120px, 30vw, 168px); max-width: 60%; }
+.celebration.is-notice .nava-cheer { display: none; }

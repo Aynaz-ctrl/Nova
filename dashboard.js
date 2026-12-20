@@ -126,13 +126,20 @@ if (navaSay) {
   const pendingWelcome = localStorage.getItem('aynovaNavaWelcomePending') === '1'
     && localStorage.getItem('aynovaFullAccess') === 'true';
   if (pendingWelcome) {
-    // بعد از خرید فصل دوم، همان ربات انتخاب‌شده پیام خوش‌آمد را می‌دهد.
+    // بعد از خرید فصل دوم، همان ربات انتخاب‌شده پیام خوش‌آمد را در باکس پیام می‌دهد.
     localStorage.removeItem('aynovaNavaWelcomePending');
-    navaSay.textContent = window.NavaIdentity
-      ? window.NavaIdentity.CHAT_WELCOME_MESSAGE
-      : 'سلام به فصل دوم خوش اومدی بخش صحبت با نوا فعال شده هر وقت خواستی می تونیم باهم گپ بزنیم';
-  } else {
-    navaSay.textContent = navaLine();
+    const robot = window.NavaIdentity ? window.NavaIdentity.selected() : { id: 'nava', name: 'نوا' };
+    window.aynovaCelebration?.open?.({
+      notice: true,
+      eyebrow: 'فصل دوم',
+      title: robot.id === 'nava' ? 'نوا' : `نوا · ${robot.name}`,
+      message: window.NavaIdentity
+        ? window.NavaIdentity.CHAT_WELCOME_MESSAGE
+        : 'سلام به فصل دوم خوش اومدی بخش صحبت با نوا فعال شده هر وقت خواستی می تونیم باهم گپ بزنیم',
+      href: 'chatbot.html?v=3',
+      label: 'شروع گپ با نوا'
+    });
   }
+  navaSay.textContent = navaLine();
   navaSay.hidden = false;
 }

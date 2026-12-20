@@ -158,11 +158,12 @@
     if (event.key === 'Escape' && !root.hidden) close();
   });
 
-  function open({ chapter = 0, eyebrow = 'آفرین!', title, message, href, label, chapterMode = false, onClose: afterClose = null }) {
-    root.classList.toggle('is-chapter', chapterMode);
-    if (extrasEl) extrasEl.hidden = !chapterMode;
-    if (certLink) certLink.hidden = !chapterMode;
-    if (chapterMode) loadExtras(chapter);
+  function open({ chapter = 0, eyebrow = 'آفرین!', title, message, href, label, chapterMode = false, notice = false, onClose: afterClose = null }) {
+    root.classList.toggle('is-chapter', chapterMode && !notice);
+    root.classList.toggle('is-notice', notice);
+    if (extrasEl) extrasEl.hidden = !chapterMode || notice;
+    if (certLink) certLink.hidden = !chapterMode || notice;
+    if (chapterMode && !notice) loadExtras(chapter);
 
     eyebrowEl.textContent = eyebrow;
     titleEl.textContent = title;
