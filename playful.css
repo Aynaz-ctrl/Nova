@@ -166,7 +166,7 @@ body:not(.garden-theme) .form-title-row > span {
 }
 
 /* ---------- ۴) کارت‌ها: سفیدِ ساده در حالت عادی، رنگی با آمدن موس ---------- */
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best),
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best):not(.form-card),
 body:not(.garden-theme) .chapter {
   --nv-accent: #59bfdf;
   --nv-tint: #f5fcff;
@@ -179,7 +179,7 @@ body:not(.garden-theme) .chapter {
   background-image: none;
   box-shadow: inset 0 5px 0 #e6f1f7, 0 16px 34px rgba(15, 30, 63, 0.08);
 }
-body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best):hover {
+body:not(.garden-theme) [class*="card"]:not(.character-card):not(.card-copy):not(.picker-option):not(.quiz-cards):not(.challenge-cards):not(.room-card):not(.coin-card):not(.logout-dialog-card):not(.preview-card):not(.room-hint-card):not(.challenge-best):not(.form-card):hover {
   transform: translateY(-4px);
   border-color: var(--nv-accent) !important;
   background-image:
@@ -517,13 +517,28 @@ body:not(.garden-theme) .logout-confirm {
 }
 
 /* ---------- ۱۱) فرم‌ها و ورود/ثبت‌نام ---------- */
+/* باکس اطلاعات: سفیدِ ساده در حالت عادی (بدون هالهٔ سفید و کادر تودرتو)،
+   و با آمدن موس همان تغییر رنگ ریز بقیهٔ کارت‌ها را می‌گیرد. */
 body:not(.garden-theme) .form-card {
-  border-color: #d8eef8 !important;
+  border-color: #e1edf4 !important;
+  background: #ffffff !important;
+  box-shadow: inset 0 5px 0 #e6f1f7, 0 16px 34px rgba(15, 30, 63, 0.08) !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+body:not(.garden-theme) .form-card:hover {
+  border-color: #9fdcf1 !important;
   background-image:
-    radial-gradient(300px 200px at 100% 0%, rgba(89, 191, 223, 0.16), rgba(89, 191, 223, 0) 70%),
-    radial-gradient(240px 170px at 0% 100%, rgba(15, 30, 63, 0.10), rgba(15, 30, 63, 0) 70%),
-    linear-gradient(180deg, #ffffff 0%, #f8fdff 100%) !important;
-  box-shadow: 0 26px 60px rgba(15, 30, 63, 0.12), 0 0 0 8px rgba(255, 255, 255, 0.65) !important;
+    radial-gradient(320px 200px at 100% 0%, rgba(89, 191, 223, 0.16), rgba(89, 191, 223, 0) 70%),
+    linear-gradient(168deg, #ffffff 0%, #f5fcff 100%) !important;
+  box-shadow: inset 0 5px 0 #59bfdf, 0 20px 42px rgba(15, 30, 63, 0.12) !important;
+}
+/* فرم‌های داخل کارت (ورود، ساخت حساب، رمز تازه) کادر و سایهٔ جدا نمی‌گیرند
+   تا دور باکس اطلاعات مربع سفید دیده نشود. */
+body:not(.garden-theme) .auth-panel {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 body:not(.garden-theme) .auth-chip {
   border-color: #bfe7f5 !important;
