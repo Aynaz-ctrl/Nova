@@ -380,7 +380,7 @@ button { font: inherit; }
 /* نسبت تصویر نوا روی خود لایه ثابت است؛ در بندانگشتی و پیش‌نمایش که عرض auto دارند
    هم عرض لایه از روی همین نسبت محاسبه می‌شود و تصویر هرگز صفر/نامرئی نمی‌شود. */
 .nava-look { position: relative; display: block; width: 100%; height: 100%; aspect-ratio: 752 / 2093; animation: robot-breathe 6.2s ease-in-out infinite; }
-.nava-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; user-select: none; }
+.nava-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; user-select: none; }
 .nava-layer.body { filter: var(--tint, hue-rotate(0deg)); }
 .nava-layer.cloth, .nava-layer.acc { transition: opacity .22s ease; }
 .room-robot.is-waving .nava-look { animation: robot-wave 1s cubic-bezier(.3, .9, .3, 1); }
@@ -421,9 +421,11 @@ button { font: inherit; }
 .place-toolbar button:active { transform: translateY(0) scale(.96); }
 
 /* --- پیش‌نمایش: قاب رندر پریمیوم --- */
-.preview-stage .nava-look { flex: 0 0 auto; height: calc(var(--stage-h) - 30px); width: auto; margin-inline: auto; }
-.preview-stage.is-room .nava-look { height: calc(var(--stage-h) - 40px); }
-.item-thumb .nava-look { flex: 0 0 auto; height: calc(var(--thumb-h) - 6px); width: auto; }
+/* نسبت 752/2093 ≈ 0.359293؛ عرض را صریح از همان ارتفاع حساب می‌کنیم تا در مرورگرهایی که
+   aspect-ratio یا اندازهٔ خودکار را در فلکس درست حساب نمی‌کنند، تصویر عرض صفر نگیرد. */
+.preview-stage .nava-look { --look-h: calc(var(--stage-h) - 30px); flex: 0 0 auto; height: var(--look-h); width: calc(var(--look-h) * 0.359293); aspect-ratio: auto; margin-inline: auto; }
+.preview-stage.is-room .nava-look { --look-h: calc(var(--stage-h) - 40px); }
+.item-thumb .nava-look { --look-h: calc(var(--thumb-h) - 6px); flex: 0 0 auto; height: var(--look-h); width: calc(var(--look-h) * 0.359293); aspect-ratio: auto; }
 .preview-stage svg, .item-thumb svg { filter: drop-shadow(0 8px 10px rgb(15 36 60 / 18%)); }
 /* --- کف چوبی مچ‌دار (عمق و جلا) --- */
 .room-floor { background: linear-gradient(178deg, #9fcce7 0%, #7dafd3 34%, #6495bd 68%, #50789f 100%); }
@@ -438,7 +440,7 @@ button { font: inherit; }
 /* --- بندانگشتی آیتم‌های ظاهر: نمای نزدیک سر نوا --- */
 .item-thumb.is-look { background: radial-gradient(90% 90% at 50% 12%, #eef8ff, #dbeef9 70%); }
 .item-thumb.is-look::after { display: none; }
-.item-thumb.is-look .nava-look { height: calc(var(--thumb-h) * 3.3); width: auto; transform: translateY(33%); }
+.item-thumb.is-look .nava-look { --look-h: calc(var(--thumb-h) * 3.3); height: var(--look-h); width: calc(var(--look-h) * 0.359293); transform: translateY(33%); }
 
 /* --- حرکت نرم: برداشتن، کشیدن و جاافتادن با فنر ملایم --- */
 .placed { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) translate(-50%, -100%) skewY(var(--skew, 0deg)) scaleX(var(--flip, 1)) scaleX(var(--cx, 1)) scaleY(var(--cy, 1)) scale(var(--pop, 1)); transition: transform .3s cubic-bezier(.2, .9, .28, 1), filter .2s ease; }
