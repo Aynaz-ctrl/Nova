@@ -263,9 +263,12 @@ button { font: inherit; }
 .item-card { display: grid; gap: 6px; padding: 11px; border: 1px solid #e1eaf0; border-radius: 16px; background: #fff; text-align: center; }
 .item-card.is-owned { border-color: #bfe9f7; background: #f6fdff; }
 .item-card.is-locked { opacity: .78; }
-.item-thumb { position: relative; height: 82px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(120% 90% at 50% 100%, #dff2fa, #eefaff 70%); font-size: 2rem; }
+/* ارتفاع کارت با متغیر ثابت است و تصویر داخل آن با flex و اندازهٔ مشخص (نه درصدِ نامعین
+   در گرید) وسط‌چین می‌شود؛ وگرنه ارتفاع درصدی به صفر می‌رسید و جای تصویر خالی می‌ماند. */
+.item-thumb { --thumb-h: 82px; position: relative; height: var(--thumb-h); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; background: radial-gradient(120% 90% at 50% 100%, #dff2fa, #eefaff 70%); font-size: 2rem; }
 .item-thumb::after { content: ""; position: absolute; inset: auto 0 6px; height: 10px; background: radial-gradient(60% 100% at 50% 50%, rgb(15 40 66 / 18%), transparent 72%); }
-.item-thumb svg { width: auto; max-width: 82%; height: 92%; }
+.item-thumb svg { flex: 0 0 auto; width: auto; max-width: 82%; height: calc(var(--thumb-h) - 12px); }
+.item-thumb .placed-art { flex: 0 0 auto; width: auto; height: auto; max-width: 82%; max-height: calc(var(--thumb-h) - 12px); }
 .item-card b { color: #173a55; font-size: .8rem; }
 .item-card small { color: #6d8497; font-size: .66rem; }
 .item-price { display: inline-flex; align-items: center; gap: 5px; justify-self: center; padding: 3px 9px; border-radius: 999px; color: #0b4b6b; background: #eaf8fc; font-size: .68rem; font-weight: 800; }
@@ -293,8 +296,9 @@ button { font: inherit; }
 .preview-card .sheet-close { position: absolute; top: 14px; left: 14px; }
 .preview-eyebrow { margin: 0 0 3px; color: #4c8eaa; font-size: .72rem; font-weight: 800; }
 .preview-card h2 { margin: 0 0 11px; font-size: 1.35rem; }
-.preview-stage { height: 240px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: radial-gradient(90% 80% at 50% 10%, #f2fbff, #dff2fa); }
-.preview-stage svg { height: 86%; max-width: 88%; }
+.preview-stage { --stage-h: 240px; height: var(--stage-h); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 18px; background: radial-gradient(90% 80% at 50% 10%, #f2fbff, #dff2fa); }
+.preview-stage svg { flex: 0 0 auto; width: auto; height: calc(var(--stage-h) - 34px); max-width: 88%; }
+.preview-stage .placed-art { flex: 0 0 auto; width: auto; height: auto; max-width: 85%; max-height: calc(var(--stage-h) - 34px); }
 .preview-stage.is-room { background: linear-gradient(178deg, #e9f6fc 0 62%, #cfe4ee 63% 100%); }
 .preview-desc { margin: 11px 0 0; color: #5b7b90; font-size: .8rem; line-height: 1.8; }
 .preview-status { margin: 8px 0 0; padding: 8px 12px; border-radius: 11px; color: #236a89; background: #eaf8fc; font-size: .76rem; font-weight: 700; }
@@ -332,7 +336,7 @@ button { font: inherit; }
   .sheet-tabs { padding: 2px 15px 10px; }
   .sheet-body { padding: 2px 15px 15px; }
   .item-grid { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px; }
-  .item-thumb { height: 70px; }
+  .item-thumb { --thumb-h: 70px; height: var(--thumb-h); }
   .robot-caption { padding: 5px 9px; }
   .robot-caption b { font-size: .66rem; }
   .robot-caption span { font-size: .56rem; }
@@ -417,9 +421,9 @@ button { font: inherit; }
 .place-toolbar button:active { transform: translateY(0) scale(.96); }
 
 /* --- پیش‌نمایش: قاب رندر پریمیوم --- */
-.preview-stage .nava-look { height: 92%; width: auto; margin-inline: auto; }
-.preview-stage.is-room .nava-look { height: 88%; }
-.item-thumb .nava-look { height: 96%; width: auto; }
+.preview-stage .nava-look { flex: 0 0 auto; height: calc(var(--stage-h) - 30px); width: auto; margin-inline: auto; }
+.preview-stage.is-room .nava-look { height: calc(var(--stage-h) - 40px); }
+.item-thumb .nava-look { flex: 0 0 auto; height: calc(var(--thumb-h) - 6px); width: auto; }
 .preview-stage svg, .item-thumb svg { filter: drop-shadow(0 8px 10px rgb(15 36 60 / 18%)); }
 /* --- کف چوبی مچ‌دار (عمق و جلا) --- */
 .room-floor { background: linear-gradient(178deg, #9fcce7 0%, #7dafd3 34%, #6495bd 68%, #50789f 100%); }
@@ -434,7 +438,7 @@ button { font: inherit; }
 /* --- بندانگشتی آیتم‌های ظاهر: نمای نزدیک سر نوا --- */
 .item-thumb.is-look { background: radial-gradient(90% 90% at 50% 12%, #eef8ff, #dbeef9 70%); }
 .item-thumb.is-look::after { display: none; }
-.item-thumb.is-look .nava-look { height: 330%; width: auto; transform: translateY(33%); }
+.item-thumb.is-look .nava-look { height: calc(var(--thumb-h) * 3.3); width: auto; transform: translateY(33%); }
 
 /* --- حرکت نرم: برداشتن، کشیدن و جاافتادن با فنر ملایم --- */
 .placed { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) translate(-50%, -100%) skewY(var(--skew, 0deg)) scaleX(var(--flip, 1)) scaleX(var(--cx, 1)) scaleY(var(--cy, 1)) scale(var(--pop, 1)); transition: transform .3s cubic-bezier(.2, .9, .28, 1), filter .2s ease; }
