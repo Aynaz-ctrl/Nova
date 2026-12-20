@@ -263,7 +263,7 @@ textarea:focus {
   outline: none !important;
   border-color: #59bfdf !important;
   background-color: #fff !important;
-  box-shadow: 0 0 0 4px rgba(89, 191, 223, 0.18) !important;
+  box-shadow: 0 0 0 4px rgba(89, 191, 223, 0.28) !important;
 }
 
 /* ---------- progress bars ---------- */

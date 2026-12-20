@@ -58,9 +58,11 @@ body:not(.garden-theme) .intro-notice {
 :where(.primary-button, .score-pill, .sidebar nav a.active):focus-visible {
   outline-color: var(--nvp-focus-on-navy);
 }
+/* کادرهای فرم یک حلقهٔ فوکوس تمیز (لبهٔ آبی + هالهٔ ملایم) دارند؛
+   خط دور اضافهٔ مرورگر روی آن نمی‌افتد تا کادر دوخطی دیده نشود. */
 body:not(.garden-theme) :where(input, select, textarea):focus-visible {
-  outline: 3px solid var(--nvp-focus) !important;
-  outline-offset: 2px !important;
+  outline: none !important;
+  outline-offset: 0 !important;
 }
 
 /* ---------- لنگرها زیر نوار امتیاز ثابت نمانند ---------- */

@@ -520,24 +520,31 @@ body:not(.garden-theme) .logout-confirm {
 /* باکس اطلاعات: سفیدِ ساده در حالت عادی (بدون هالهٔ سفید و کادر تودرتو)،
    و با آمدن موس همان تغییر رنگ ریز بقیهٔ کارت‌ها را می‌گیرد. */
 body:not(.garden-theme) .form-card {
+  --nv-accent: #59bfdf;
+  --nv-tint: #edf9ff;
   border-color: #e1edf4 !important;
-  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
   box-shadow: inset 0 5px 0 #e6f1f7, 0 16px 34px rgba(15, 30, 63, 0.08) !important;
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
-body:not(.garden-theme) .form-card:hover {
-  border-color: #9fdcf1 !important;
+body:not(.garden-theme) .form-card:hover,
+body:not(.garden-theme) .form-card:focus-within {
+  border-color: #59bfdf !important;
   background-image:
-    radial-gradient(320px 200px at 100% 0%, rgba(89, 191, 223, 0.16), rgba(89, 191, 223, 0) 70%),
-    linear-gradient(168deg, #ffffff 0%, #f5fcff 100%) !important;
-  box-shadow: inset 0 5px 0 #59bfdf, 0 20px 42px rgba(15, 30, 63, 0.12) !important;
+    radial-gradient(360px 220px at 100% 0%, rgba(89, 191, 223, 0.22), rgba(89, 191, 223, 0) 72%),
+    linear-gradient(168deg, #ffffff 0%, #ebf8fe 100%) !important;
+  box-shadow: inset 0 5px 0 #59bfdf, 0 22px 46px rgba(15, 30, 63, 0.13), 0 0 0 4px rgba(89, 191, 223, 0.12) !important;
 }
-/* فرم‌های داخل کارت (ورود، ساخت حساب، رمز تازه) کادر و سایهٔ جدا نمی‌گیرند
-   تا دور باکس اطلاعات مربع سفید دیده نشود. */
-body:not(.garden-theme) .auth-panel {
+/* فرم‌های داخل کارت (ورود، ساخت حساب، رمز تازه) کادر، سایه و زمینهٔ جدا
+   نمی‌گیرند تا هنگام رنگی‌شدن کارت، مربع سفیدِ تودرتو دیده نشود. */
+body:not(.garden-theme) .auth-panel,
+body:not(.garden-theme) .auth-panel > form,
+body:not(.garden-theme) .auth-panel > .auth-switch {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none !important;
 }
 body:not(.garden-theme) .auth-chip {
@@ -552,6 +559,10 @@ body:not(.garden-theme) .auth-avatar {
 body:not(.garden-theme) .choice {
   background: #fbfdff;
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+body:not(.garden-theme) .choice:not(:has(input:checked)):hover {
+  border-color: #9fdcf1 !important;
+  background: linear-gradient(168deg, #ffffff 0%, #edf9ff 100%) !important;
 }
 body:not(.garden-theme) .choice:has(input:checked) {
   border-color: #2f9dc6 !important;
