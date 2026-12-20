@@ -7,17 +7,6 @@
 .nava-state { position: fixed; left: max(16px, calc(var(--nava-edge) / 2 + 20px - var(--dot-step))); bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); z-index: 4; width: var(--nava-rail); max-width: var(--nava-rail); pointer-events: auto; user-select: none; } .nava-state img { display: block; width: auto; height: auto; max-width: 100%; max-height: clamp(300px, 46vh, 460px); margin-left: auto; margin-right: 0; object-fit: contain; object-position: bottom right; } .nava-state video { display: block; width: auto; max-width: 100%; height: auto; max-height: clamp(300px, 46vh, 460px); margin-left: auto; margin-right: 0; object-fit: contain; object-position: bottom right; } .nava-state img[hidden], .nava-state video[hidden] { display: none; } .nava-blink, .nava-smile, .nava-heart { display: none; }
 .nava-menu { position: absolute; left: calc(100% + 10px); bottom: 18px; z-index: 2; width: 158px; display: grid; gap: 4px; padding: 11px; border: 1px solid #dceaf0; border-radius: 16px; background: #fff; box-shadow: 0 12px 28px rgb(15 30 63 / 16%); opacity: 0; visibility: hidden; transform: translateX(-8px) scale(.96); transform-origin: bottom left; transition: opacity .18s ease, transform .18s ease, visibility .18s; }
 .nava-menu strong { padding: 2px 5px 6px; color: #0f1e3f; font-size: .82rem; }.nava-menu a { padding: 8px 7px; border-radius: 9px; color: #42627d; font-size: .79rem; font-weight: 700; text-decoration: none; }.nava-menu a:hover, .nava-menu a:focus-visible { color: #0f1e3f; background: #eaf8fc; outline: none; }.nava-state:hover .nava-menu, .nava-state:focus-within .nava-menu, .nava-state.is-open .nava-menu { opacity: 1; visibility: visible; transform: translateX(0) scale(1); }
-.sitting-state .nava-state img { animation: nava-sitting-breathe 2.8s ease-in-out infinite; }
-.sitting-state .nava-blink { position: absolute; left: 35%; top: 24%; width: 13px; height: 4px; border-radius: 99px; background: #0f1e3f; display: block; opacity: 0; animation: nava-blink 4.2s ease-in-out infinite; }
-.sitting-state .nava-smile { position: absolute; left: 39%; top: 28%; display: block; color: #0f1e3f; font: 700 1.1rem/1 Arial, sans-serif; animation: nava-smile 3.6s ease-in-out infinite; }
-.sitting-state .nava-heart { position: absolute; left: 38%; bottom: 48%; display: block; color: #43bde4; font: 700 1.35rem/1 Arial, sans-serif; animation: nava-heart-float 3.2s ease-in-out infinite; }
-.standing-state .nava-smile { position: absolute; left: 39%; top: 28%; display: block; color: #0f1e3f; font: 700 1.1rem/1 Arial, sans-serif; animation: nava-standing-smile 3.8s ease-in-out infinite; }
-.standing-state .nava-blink { position: absolute; left: 35%; top: 24%; width: 13px; height: 4px; border-radius: 99px; background: #0f1e3f; display: block; opacity: 0; animation: nava-blink 4.2s ease-in-out infinite; }
-@keyframes nava-sitting-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes nava-blink { 0%, 42%, 46%, 100% { opacity: 0; transform: scaleY(1); } 43%, 45% { opacity: 1; transform: scaleY(.35); } }
-@keyframes nava-smile { 0%, 35%, 100% { opacity: .35; transform: scale(.9); } 48%, 72% { opacity: 1; transform: scale(1); } }
-@keyframes nava-standing-smile { 0%, 30%, 100% { opacity: .45; transform: scale(.9); } 45%, 75% { opacity: 1; transform: scale(1); } }
-@keyframes nava-heart-float { 0%, 100% { opacity: 0; transform: translate(0, 8px) scale(.7); } 20%, 70% { opacity: 1; } 80% { opacity: 0; transform: translate(12px, -48px) scale(1.15); } }
 .sofa-state .nava-state { width: var(--nava-rail); max-width: var(--nava-rail); }.sofa-state .nava-state img { width: auto; height: auto; max-width: 100%; max-height: clamp(280px, 43vh, 430px); object-fit: contain; animation: nava-sofa-breathe 4.2s ease-in-out infinite; }
 .painting-state .nava-state img { animation: nava-sofa-breathe 4.6s ease-in-out infinite; }
 .standing-state .nava-state img { animation: nava-sofa-breathe 4.8s ease-in-out infinite; }
@@ -49,7 +38,7 @@ body.nava-picker-open { overflow: hidden; }
   body > main.dashboard { margin-block: 0; padding-bottom: 18px; }
   body > .site-footer { order: 2; }
   body > .nava-state { order: 1; }
-  .nava-state { position: relative; left: auto; right: auto; bottom: auto; z-index: 4; flex: 0 0 auto; width: 100%; max-width: none; display: grid; justify-items: center; align-content: end; gap: 6px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #e1edf2; background: linear-gradient(180deg, #f9fcfe 0%, #e7f7fd 100%); }
+  .nava-state { position: relative; left: auto; right: auto; bottom: auto; z-index: 4; flex: 0 0 auto; width: 100%; max-width: none; display: grid; justify-items: center; align-content: end; gap: 6px; padding: 0 12px calc(10px + env(safe-area-inset-bottom)); background: transparent; }
   .nava-state img { display: block; width: auto; height: auto; max-width: min(88vw, 380px); max-height: min(74vw, 370px); margin: 0 auto; object-fit: contain; object-position: bottom center; }
   .nava-state video { display: block; width: auto; max-width: min(88vw, 380px); height: auto; max-height: min(74vw, 370px); margin: 0 auto; object-fit: contain; object-position: bottom center; }
   .sofa-state .nava-state, .personality-state .nava-state { width: 100%; max-width: none; }

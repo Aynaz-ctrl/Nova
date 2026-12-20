@@ -14,12 +14,3 @@
 .notebook-chip:hover, .notebook-chip:focus-visible { transform: translateY(-2px); border-color: #59bfdf; box-shadow: 0 14px 26px rgb(15 30 63 / 11%); outline: none; }
 @media (max-width: 760px) { .notebook-chip { position: static; margin-top: 14px; padding: 9px 14px; font-size: .8rem; } }
 /* پیام ربات انتخاب‌شده بعد از خرید فصل دوم */
-.nava-welcome { display: flex; align-items: center; gap: 16px; margin-top: 24px; padding: 16px 18px; border: 1px solid #cfeaf5; border-radius: 22px; background: linear-gradient(180deg, #f4fcff, #e9f8fd); box-shadow: 0 15px 34px rgb(15 30 63 / 6%); }
-.nava-welcome[hidden] { display: none; }
-.nava-welcome-image { flex: 0 0 auto; width: 104px; height: 132px; object-fit: contain; object-position: 50% 100%; border-radius: 16px; background: radial-gradient(100% 90% at 50% 15%, #ffffff, #dff2fa 78%); }
-.nava-welcome-copy { display: grid; gap: 8px; justify-items: start; min-width: 0; }
-.nava-welcome-copy strong { color: #0f1e3f; font-size: 1rem; }
-.nava-welcome-copy p { margin: 0; color: #14586f; font-size: .9rem; font-weight: 600; line-height: 2; }
-.nava-welcome-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 999px; color: #fff !important; background: linear-gradient(100deg, #0f1e3f 0%, #1b3157 100%); box-shadow: 0 12px 24px rgb(15 30 63 / 22%); font-size: .84rem; font-weight: 800; }
-.nava-welcome-link:hover { background: #172b55; }
-@media (max-width: 760px) { .nava-welcome { flex-direction: column; align-items: center; text-align: center; padding: 14px; }.nava-welcome-copy { justify-items: center; }.nava-welcome-image { width: 88px; height: 112px; } }

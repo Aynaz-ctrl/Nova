@@ -35,15 +35,6 @@ const navaStates = [
     className: 'painting-state'
   },
   {
-    key: 'sitting',
-    type: 'video',
-    transparent: true,
-    src: 'assets/nava-sitting-motion.webm?v=2',
-    fallback: 'assets/nava-sitting-home.png?v=1',
-    label: 'ربات نوا در حال نشستن',
-    className: 'sitting-state'
-  },
-  {
     key: 'standing',
     type: 'video',
     transparent: true,
@@ -161,7 +152,7 @@ function initNavaCompanion() {
   let personality = navaPersonalities.find((item) => item.id === localStorage.getItem(PERSONALITY_KEY)) || null;
 
   const pickButton = () => document.querySelector('.nava-pick');
-  const stateClasses = ['garden-theme', 'sitting-state', 'standing-state', 'sofa-state', 'painting-state', 'desk-state', 'garden-state', 'personality-state'];
+  const stateClasses = ['garden-theme', 'standing-state', 'sofa-state', 'painting-state', 'desk-state', 'garden-state', 'personality-state'];
 
   // در نسخهٔ موبایل حالت‌های نشسته و ایستاده کلاً کنار گذاشته می‌شوند.
   const mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
@@ -216,10 +207,8 @@ function initNavaCompanion() {
     const button = pickButton();
     if (button) button.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
 
-    const states = availableStates();
-    const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % states.length;
-    const state = states[stateIndex];
-    localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % states.length));
+    // نوا در داشبورد همیشه ایستاده و بدون قاب و پس‌زمینه در گوشهٔ صفحه می‌ماند.
+    const state = navaStates.find((item) => item.key === 'standing') || availableStates()[0];
 
     const gardenActive = state.theme === 'garden' && Boolean(document.querySelector('.garden-decor'));
     if (gardenActive) document.body.classList.add('garden-theme');
