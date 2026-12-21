@@ -2,23 +2,12 @@
 // مبل، نشسته و ایستاده با نسخهٔ WebM بدون پس‌زمینه نمایش داده می‌شوند.
 const navaStates = [
   {
-    key: 'standing',
-    type: 'video',
-    transparent: true,
-    src: 'assets/nava-standing-motion.webm?v=2',
-    fallback: 'assets/nava-standing.png?v=12',
-    label: 'ربات نوا در حال ایستادن',
-    name: 'ایستاده',
-    className: 'standing-state'
-  },
-  {
     key: 'sofa',
     type: 'video',
     transparent: true,
     src: 'assets/nava-sofa-tea-motion.webm?v=3',
     fallback: 'assets/nava-sofa-tea-transparent.png?v=1',
     label: 'ربات نوا روی مبل در حال استراحت و نوشیدن چای',
-    name: 'روی مبل',
     className: 'sofa-state'
   },
   {
@@ -26,7 +15,6 @@ const navaStates = [
     type: 'video',
     src: 'assets/nava-desk-laptop-motion.mp4?v=1',
     label: 'ربات نوا پشت میز در حال کار با لپ‌تاپ',
-    name: 'پشت میز',
     className: 'desk-state'
   },
   {
@@ -34,7 +22,6 @@ const navaStates = [
     type: 'video',
     src: 'assets/nava-watering-flower.mp4?v=1',
     label: 'ربات نوا در حال آب دادن به گل‌ها',
-    name: 'آب دادن به گل‌ها',
     theme: 'garden',
     className: 'garden-state'
   },
@@ -45,7 +32,6 @@ const navaStates = [
     poster: 'assets/nava-painting-reference-exact-poster.jpg?v=1',
     fallback: 'assets/nava-painting-reference-exact-poster.jpg?v=1',
     label: 'ربات نوا در حال کشیدن لوگوی ای‌نوا',
-    name: 'نقاشی',
     className: 'painting-state'
   },
   {
@@ -55,8 +41,16 @@ const navaStates = [
     src: 'assets/nava-sitting-motion.webm?v=2',
     fallback: 'assets/nava-sitting-home.png?v=1',
     label: 'ربات نوا در حال نشستن',
-    name: 'نشسته',
     className: 'sitting-state'
+  },
+  {
+    key: 'standing',
+    type: 'video',
+    transparent: true,
+    src: 'assets/nava-standing-motion.webm?v=2',
+    fallback: 'assets/nava-standing.png?v=12',
+    label: 'ربات نوا در حال ایستادن',
+    className: 'standing-state'
   }
 ];
 
@@ -179,40 +173,6 @@ function initNavaCompanion() {
     mobileQuery.addEventListener('change', () => render());
   }
 
-  // انتخاب حالت نوا از منوی خودش؛ پیش‌فرض «ایستاده» است تا کاربر همیشه همان
-  // ربات ایستاده در گوشه را ببیند و با منو ویدیوهای دیگر (میز، گل، مبل، نقاشی) را ببیند.
-  const STATE_KEY = 'aynovaNavaStateKey';
-  let chosenState = localStorage.getItem(STATE_KEY) || 'standing';
-  const stateButtons = new Map();
-  const menu = aside ? aside.querySelector('.nava-menu') : null;
-  if (menu) {
-    const list = document.createElement('div');
-    list.className = 'nava-state-list';
-    const title = document.createElement('strong');
-    title.textContent = 'حالت نوا';
-    list.append(title);
-    availableStates().forEach((item) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'nava-state-pick';
-      btn.dataset.navaState = item.key;
-      btn.textContent = item.name || item.label;
-      btn.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        chosenState = item.key;
-        localStorage.setItem(STATE_KEY, item.key);
-        setMenuOpen(false);
-        render();
-      });
-      stateButtons.set(item.key, btn);
-      list.append(btn);
-    });
-    const anchor = menu.querySelector('strong');
-    if (anchor && anchor.nextSibling) menu.insertBefore(list, anchor.nextSibling);
-    else menu.append(list);
-  }
-
   // لمس کاراکتر روی موبایل، همان منوی دسکتاپ را باز و بسته می‌کند.
   const setMenuOpen = (open) => {
     aside.classList.toggle('is-open', open);
@@ -257,8 +217,9 @@ function initNavaCompanion() {
     if (button) button.textContent = personality ? 'تغییر ربات' : 'انتخاب ربات';
 
     const states = availableStates();
-    const state = states.find((item) => item.key === chosenState) || states[0] || navaStates[0];
-    stateButtons.forEach((btn, key) => btn.setAttribute('aria-pressed', String(key === state.key)));
+    const stateIndex = Number(localStorage.getItem('aynovaNavaState') || 0) % states.length;
+    const state = states[stateIndex];
+    localStorage.setItem('aynovaNavaState', String((stateIndex + 1) % states.length));
 
     const gardenActive = state.theme === 'garden' && Boolean(document.querySelector('.garden-decor'));
     if (gardenActive) document.body.classList.add('garden-theme');
