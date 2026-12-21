@@ -210,7 +210,7 @@ button[type="submit"],
 .payment-submit,
 .welcome-start,
 .courses a,
-.chat-form button {
+.chat-form button:not(.voice-input):not(.voice-mode-toggle) {
   color: #fff !important;
   border: 0 !important;
   border-radius: 999px !important;
@@ -229,7 +229,7 @@ button[type="submit"]:hover,
 .payment-submit:hover,
 .welcome-start:hover,
 .courses a:hover,
-.chat-form button:hover {
+.chat-form button:not(.voice-input):not(.voice-mode-toggle):hover {
   transform: translateY(-2px);
   background: linear-gradient(100deg, #17325c 0%, #2f9dc6 100%) !important;
   box-shadow: 0 16px 30px rgba(47, 157, 198, 0.34) !important;
@@ -244,7 +244,7 @@ button[type="submit"]:hover,
 }
 
 /* ---------- forms ---------- */
-input, select, textarea {
+input:not([type="radio"]):not([type="checkbox"]), select, textarea {
   border-color: #dbe9f1 !important;
   border-radius: 14px !important;
   background-color: #fff !important;
@@ -257,7 +257,7 @@ textarea:hover {
   border-color: #bfe7f5 !important;
   background-color: #f7fcff !important;
 }
-input:focus,
+input:not([type="radio"]):not([type="checkbox"]):focus,
 select:focus,
 textarea:focus {
   outline: none !important;
