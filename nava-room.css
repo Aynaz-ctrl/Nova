@@ -122,13 +122,17 @@ button { font: inherit; }
 .room-tip { position: absolute; bottom: 10px; left: 12px; z-index: 320; margin: 0; padding: 4px 10px; border-radius: 999px; color: #eef9ff; background: rgb(12 26 45 / 38%); font-size: .68rem; backdrop-filter: blur(6px); }
 
 /* نوار ابزار انتخاب وسیله */
-.place-toolbar { position: absolute; left: 50%; bottom: 12px; z-index: 330; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 7px 9px 7px 14px; transform: translateX(-50%); border: 1px solid rgb(255 255 255 / 40%); border-radius: 16px; background: rgb(11 24 43 / 74%); color: #f2fbff; backdrop-filter: blur(10px); box-shadow: 0 18px 36px -20px rgb(4 12 26 / 75%); }
-.place-toolbar b { max-width: 118px; overflow: hidden; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
-.place-tools { display: flex; gap: 5px; }
-.place-tools button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 22%); border-radius: 10px; color: #eef9ff; background: rgb(255 255 255 / 10%); font-size: .9rem; font-weight: 700; cursor: pointer; }
-.place-tools button:hover { background: rgb(255 255 255 / 20%); }
-.place-tools button.danger { color: #dcf2fc; border-color: rgb(176 224 249 / 32%); background: rgb(60 133 200 / 22%); }
-.place-tools button.done { width: auto; padding: 0 12px; color: #0b2b3f; border-color: transparent; background: #7fe0f5; font-size: .78rem; }
+.place-toolbar { position: absolute; left: 50%; bottom: 12px; z-index: 330; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 16px); padding: 8px 12px; transform: translateX(-50%); border: 1.5px solid #59bfdf; border-radius: 16px; background: #0f1e3f; color: #59bfdf; backdrop-filter: blur(10px); box-shadow: 0 18px 36px -18px rgb(15 30 63 / 75%); }
+.place-toolbar b { max-width: 110px; overflow: hidden; padding-inline-end: 10px; border-inline-end: 1px solid rgb(89 191 223 / 45%); color: #59bfdf; font-size: .8rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.place-tools { display: flex; align-items: center; gap: 6px; }
+.place-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 36px; height: 36px; padding: 0 10px; border: 1.5px solid #59bfdf; border-radius: 10px; color: #59bfdf; background: transparent; font-family: inherit; font-size: .76rem; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; }
+.place-tools button .tool-glyph { font-size: 1rem; font-weight: 900; line-height: 1; }
+.place-tools button:hover { color: #0f1e3f; background: #59bfdf; }
+.place-tools button:focus-visible { outline: 2px solid #59bfdf; outline-offset: 2px; }
+.place-tools button:active { transform: translateY(1px); }
+.place-tools button.danger { border-style: dashed; }
+.place-tools button.done { padding: 0 12px; border-color: #59bfdf; color: #0f1e3f; background: #59bfdf; }
+.place-tools button.done:hover { color: #0f1e3f; background: #59bfdf; border-color: #59bfdf; }
 
 /* ================= لایهٔ ارتقای کیفیت صحنه ================= */
 /* اتاق مثل یک بازی کوچک: نور، عمق، بافت و حرکت ظریف؛ همه با CSS و بدون تصویر سنگین. */
@@ -341,9 +345,12 @@ button { font: inherit; }
   .robot-caption b { font-size: .66rem; }
   .robot-caption span { font-size: .56rem; }
   .room-tip, .robot-caption { display: none; }
-  .place-toolbar { gap: 6px; padding: 5px 6px 5px 10px; }
-  .place-toolbar b { max-width: 74px; font-size: .68rem; }
-  .place-tools button { width: 30px; height: 30px; }
+  .place-toolbar { gap: 6px; padding: 6px 8px; }
+  .place-toolbar b { display: none; }
+  .place-tools { gap: 4px; }
+  .place-tools button { min-width: 32px; height: 32px; padding: 0 7px; gap: 3px; font-size: .68rem; }
+  .place-tools button .tool-glyph { font-size: .86rem; }
+  .place-tools button.done { padding: 0 9px; }
 }
 
 /* در این صفحه امتیاز در کارت بالای اتاق نشان داده می‌شود؛ نشان شناور تکراری لازم نیست. */
@@ -415,8 +422,8 @@ button { font: inherit; }
 .placed:active { cursor: grabbing; }
 .placed:hover { filter: brightness(1.06) drop-shadow(0 10px 14px rgb(10 26 46 / 22%)); }
 .placed.is-selected, .placed.is-dragging { filter: drop-shadow(0 0 0 1.5px rgb(96 200 236 / 85%)) drop-shadow(0 16px 20px rgb(10 26 46 / 28%)); }
-.place-toolbar { backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 55%); background: linear-gradient(180deg, rgb(255 255 255 / 95%), rgb(232 246 252 / 92%)); box-shadow: 0 16px 30px -14px rgb(10 26 46 / 46%); }
-.place-toolbar button { transition: transform .14s ease, background .14s ease, color .14s ease; }
+.place-toolbar { backdrop-filter: blur(10px); border: 1.5px solid #59bfdf; background: #0f1e3f; box-shadow: 0 16px 30px -14px rgb(15 30 63 / 55%); }
+.place-toolbar button { transition: transform .14s ease, background .14s ease, color .14s ease, border-color .14s ease; }
 .place-toolbar button:hover { transform: translateY(-1px); }
 .place-toolbar button:active { transform: translateY(0) scale(.96); }
 

@@ -869,9 +869,12 @@
     if (!item) return;
     $('#place-name').textContent = item.name;
     const rect = cachedSize ? { ...cachedSize } : stageSize();
-    const left = clamp((entry.x / 100) * rect.width, 110, Math.max(110, rect.width - 110));
+    const half = Math.max(110, (toolbar.offsetWidth || 220) / 2 + 8);
+    const minLeft = Math.min(half, rect.width / 2);
+    const maxLeft = Math.max(minLeft, rect.width - half);
+    const left = clamp((entry.x / 100) * rect.width, minLeft, maxLeft);
     toolbar.style.left = `${left}px`;
-    toolbar.style.bottom = `${clamp(rect.height - (entry.y / 100) * rect.height + 44, 12, Math.max(12, rect.height - 40))}px`;
+    toolbar.style.bottom = `${clamp(rect.height - (entry.y / 100) * rect.height + 44, 12, Math.max(12, rect.height - 66))}px`;
   }
 
   function nudge(entry, key) {
