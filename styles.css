@@ -316,7 +316,7 @@ a { color: inherit; text-decoration: none; }
 .journey-steps li:nth-child(2) b { background: var(--sky-strong); }
 .journey-steps li:nth-child(3) b { background: var(--sky); color: var(--navy); }
 .journey-steps li:nth-child(4) b { background: var(--navy-soft); color: #fff; }
-.journey-steps li:not(:last-child) b { box-shadow: 80px 0 0 -19px #bfe9f7, 0 8px 16px rgba(15, 30, 63, .2); }
+.journey-steps li:not(:last-child) b { box-shadow: -80px 0 0 -19px #bfe9f7, 0 8px 16px rgba(15, 30, 63, .2); }
 
 /* ---------- contact ---------- */
 .contact {
@@ -424,13 +424,12 @@ a { color: inherit; text-decoration: none; }
 }
 .reveal { opacity: 0; }
 .reveal.is-in { animation: aynRise .8s cubic-bezier(.22, .8, .3, 1) var(--reveal-delay, 0s) both; }
-.hero-visual.is-in { animation: aynRise .9s cubic-bezier(.22, .8, .3, 1) both, aynFloat 8s ease-in-out 1.1s infinite; }
+.hero-visual.is-in { animation: aynRise .9s .12s cubic-bezier(.22, .8, .3, 1) both, aynFloat 8s ease-in-out 1.1s infinite; }
 .about-spotlight.is-in { animation: aynRise .9s .18s cubic-bezier(.22, .8, .3, 1) both; }
 @keyframes aynFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
-.hero-visual { animation-delay: .12s; }
 .hero-copy > *:nth-child(1) { animation-delay: .02s; }
 .hero-copy > *:nth-child(2) { animation-delay: .1s; }
 .hero-copy > *:nth-child(3) { animation-delay: .18s; }
@@ -466,7 +465,7 @@ a { color: inherit; text-decoration: none; }
   .journey { display: grid; }
   .journey-steps { justify-content: space-between; }
   .journey-steps li { width: 66px; font-size: .66rem; }
-  .journey-steps li:not(:last-child) b { box-shadow: 26px 0 0 -19px #bfe9f7, 0 8px 16px rgba(15, 30, 63, .2); }
+  .journey-steps li:not(:last-child) b { box-shadow: -26px 0 0 -19px #bfe9f7, 0 8px 16px rgba(15, 30, 63, .2); }
   .contact { grid-template-columns: 1fr; gap: 26px; padding: 50px 0; }
   .question-form { padding: 20px; border-radius: 22px; }
   .site-footer { min-height: 92px; }
