@@ -1,0 +1,112 @@
+/* AyNova — نوار اعتماد و نشان اینماد در پایین همهٔ صفحه‌ها */
+.ay-trust-footer {
+  width: min(100% - 64px, 1120px);
+  margin: 38px auto 0;
+  padding: 22px 0 30px;
+  border-top: 1px solid #cfeaf5;
+}
+
+.ay-trust-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.ay-trust-text {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+  color: #5c7290;
+  font-size: .82rem;
+  line-height: 1.7;
+}
+
+.ay-trust-text strong {
+  color: #0f1e3f;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.ay-enamad {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border: 1px solid #d8e9f6;
+  border-radius: 16px;
+  color: inherit;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(15 30 63 / 6%);
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.ay-enamad:hover,
+.ay-enamad:focus-visible {
+  transform: translateY(-2px);
+  border-color: #9fd8ef;
+  box-shadow: 0 12px 26px rgb(15 30 63 / 10%);
+}
+
+.ay-enamad:focus-visible {
+  outline: 3px solid rgb(89 191 223 / 45%);
+  outline-offset: 3px;
+}
+
+.ay-enamad img {
+  display: block;
+  width: 84px;
+  height: auto;
+  flex: none;
+}
+
+.ay-enamad-copy {
+  display: grid;
+  gap: 2px;
+  line-height: 1.5;
+}
+
+.ay-enamad-copy b {
+  color: #0f1e3f;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.ay-enamad-copy small {
+  color: #5c7290;
+  font-size: .68rem;
+}
+
+@media (max-width: 760px) {
+  .ay-trust-footer {
+    width: min(100% - 32px, 560px);
+    margin-top: 26px;
+    padding: 18px 0 22px;
+  }
+
+  .ay-trust-inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ay-trust-text {
+    justify-items: center;
+  }
+
+  .ay-enamad {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ay-enamad,
+  .ay-enamad:hover,
+  .ay-enamad:focus-visible {
+    transition: none;
+    transform: none;
+  }
+}
