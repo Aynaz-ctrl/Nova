@@ -251,7 +251,7 @@
     if (status === 'available') return rule.type === 'free' || rule.type === 'season' ? 'رایگان' : 'قابل دریافت';
     if (status === 'buyable') return 'قابل دریافت';
     if (status === 'short') return 'نیازمند امتیاز بیشتر';
-    if (status === 'season') return 'فصل دوم';
+    if (status === 'season') return 'ویژهٔ فصل ۲';
     return 'قفل‌شده';
   }
 
@@ -1133,7 +1133,14 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `sheet-tab${tab.id === sheetTab ? ' active' : ''}`;
+      const tabSeason = tab.id !== 'paint' && CATALOG.items.some((item) => item.cat === tab.id && ruleOf(item).type === 'season');
       button.textContent = tab.label;
+      if (tabSeason) {
+        const pill = document.createElement('span');
+        pill.className = 'tab-season';
+        pill.textContent = 'فصل ۲';
+        button.append(pill);
+      }
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(tab.id === sheetTab));
       button.addEventListener('click', () => {
@@ -1209,23 +1216,48 @@
   }
 
   function renderItemGrid(items, mode) {
+    const wrap = document.createElement('div');
+    wrap.className = 'item-grid-wrap';
+    const seasonCount = items.filter((item) => ruleOf(item).type === 'season').length;
+    if (seasonCount > 0) {
+      const banner = document.createElement('div');
+      banner.className = 'season-banner';
+      const strong = document.createElement('b');
+      strong.textContent = '✦ ویژهٔ فصل ۲';
+      const text = document.createElement('span');
+      text.textContent = seasonCount * 2 > items.length
+        ? 'بیشتر آیتم‌های این بخش نشان‌دار فصل دوم‌اند و با شروع فصل دوم رایگان باز می‌شوند.'
+        : `${seasonCount.toLocaleString('fa-IR')} آیتم این بخش نشان‌دار فصل دوم‌اند و با شروع فصل دوم رایگان باز می‌شوند.`;
+      banner.append(strong, text);
+      wrap.append(banner);
+    }
     const grid = document.createElement('div');
     grid.className = 'item-grid';
     items.forEach((item) => grid.append(renderItemCard(item, mode)));
-    return grid;
+    wrap.append(grid);
+    return wrap;
   }
 
   function renderItemCard(item, mode) {
     const status = statusOf(item);
+    const rule = ruleOf(item);
+    const isSeason = rule.type === 'season';
     const card = document.createElement('article');
     card.className = `item-card is-${statusClass(item)}`;
     if (status === 'owned') card.classList.add('is-owned');
+    if (isSeason) card.classList.add('is-season');
     if (status === 'locked' || status === 'level' || status === 'short' || status === 'season') card.classList.add('is-locked');
 
     const thumb = document.createElement('div');
     thumb.className = 'item-thumb';
     if (['clothing', 'accessory', 'color'].includes(item.cat)) thumb.classList.add('is-look');
     thumb.innerHTML = itemArt(item);
+    if (isSeason) {
+      const ribbon = document.createElement('span');
+      ribbon.className = 'season-ribbon';
+      ribbon.textContent = 'فصل ۲';
+      thumb.append(ribbon);
+    }
     card.append(thumb);
 
     const name = document.createElement('b');
@@ -1237,14 +1269,13 @@
     card.append(hint);
 
     const price = document.createElement('span');
-    const rule = ruleOf(item);
     price.className = `item-price${rule.type === 'free' ? ' free' : status === 'short' ? ' short' : ''}`;
     price.textContent = priceLabel(item);
     card.append(price);
 
     const equipped = isEquipped(item);
     const badge = document.createElement('span');
-    badge.className = `item-badge ${equipped ? 'owned' : statusClass(item)}`;
+    badge.className = `item-badge ${isSeason && !equipped ? 'season' : equipped ? 'owned' : statusClass(item)}`;
     badge.textContent = equipped ? 'روی نوا / اتاق' : statusLabel(item);
     card.append(badge);
 
