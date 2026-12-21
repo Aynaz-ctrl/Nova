@@ -20,7 +20,6 @@
     <script src="nava-speech.js?v=2" defer></script>
     <script src="nava-identity.js?v=1" defer></script>
     <script src="chatbot.js?v=23" defer></script>
-      <link rel="stylesheet" href="enamad.css?v=1" />
   </head>
   <body>
     <aside class="sidebar">
@@ -45,21 +44,6 @@
         <div class="voice-recording" id="voice-recording" role="status" aria-live="polite" hidden><span class="voice-recording-dot" aria-hidden="true"></span><div class="voice-bars" id="voice-bars" aria-hidden="true"></div><span class="voice-recording-text">در حال ضبط صدا… برای پایان، دوباره میکروفن را بزن</span></div>
         <form class="chat-form" id="chat-form"><label class="sr-only" for="chat-input">پیامت را بنویس</label><input id="chat-input" autocomplete="off" placeholder="سوالت را اینجا بنویس..." /><button class="voice-input" id="voice-input" type="button" aria-label="گفتن پیام با صدا" title="گفتن پیام با صدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v5a3.5 3.5 0 0 0 3.5 3.5Z"/><path d="M18 10.5a6 6 0 0 1-12 0M12 16.5v4M8.5 20.5h7"/></svg></button><button class="voice-mode-toggle" id="voice-mode-toggle" type="button" aria-label="حالت گفت‌وگوی صوتی" title="حالت گفت‌وگوی صوتی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5"/><path d="M12 11.5a.5.5 0 1 0 .01 0"/></svg></button><button type="submit">ارسال</button></form>
       </section>
-    <footer class="ay-trust-footer" aria-label="نشان اعتماد الکترونیکی آی‌نوا">
-      <div class="ay-trust-inner">
-        <p class="ay-trust-text">
-          <strong>آی‌نوا AyNova</strong>
-          <span>آموزش هوش مصنوعی برای کودکان و نوجوانان</span>
-        </p>
-        <a class="ay-enamad" href="https://trustseal.enamad.ir/?id=9363513&amp;Code=m9VoWCxPsk3UTPLZfoSZfXzQS7DMq3lp" target="_blank" rel="noopener" referrerpolicy="origin" title="مشاهدهٔ شناسنامهٔ اینماد آی‌نوا">
-          <img src="assets/enamad-badge.png" alt="نشان رسمی نماد اعتماد الکترونیکی (اینماد) آی‌نوا" width="84" height="29" loading="lazy" />
-          <span class="ay-enamad-copy">
-            <b>نماد اعتماد الکترونیکی</b>
-            <small>شناسنامهٔ تأییدشدهٔ novalearnai.ir</small>
-          </span>
-        </a>
-      </div>
-    </footer>
     </main>
     <section class="voice-mode" id="voice-mode" role="dialog" aria-modal="true" aria-labelledby="voice-mode-title" hidden>
       <button class="voice-mode-close" id="voice-mode-close" type="button" aria-label="بستن حالت گفت‌وگوی صوتی">×</button>
