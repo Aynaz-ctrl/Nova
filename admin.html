@@ -7,16 +7,69 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="admin.css?v=7" /><link rel="stylesheet" href="theme.css?v=12" /><link rel="stylesheet" href="playful.css?v=9" /><link rel="stylesheet" href="principles.css?v=3" /><link rel="stylesheet" href="icons.css?v=1" />
+    <link rel="stylesheet" href="admin.css?v=8" /><link rel="stylesheet" href="theme.css?v=12" /><link rel="stylesheet" href="playful.css?v=9" /><link rel="stylesheet" href="principles.css?v=3" /><link rel="stylesheet" href="icons.css?v=2" />
     <script src="api.js?v=2" defer></script>
     <script src="errors.js?v=2" defer></script><script src="auth.js?v=6" defer></script>
-    <script src="admin.js?v=5" defer></script>
+    <script src="class-utils.js?v=1" defer></script>
+    <script src="admin.js?v=6" defer></script>
   </head>
   <body>
     <main class="admin-page">
       <section class="dashboard" id="dashboard">
         <header><div><p>پنل خصوصی</p><h1>مدیریت آی‌نوا</h1><span id="updated-at">اطلاعات ثبت‌شدهٔ دانش‌آموزان و سؤال‌ها</span></div><button id="logout" type="button">خروج</button></header>
-        <section class="summary" aria-label="خلاصه"><article><span>دانش‌آموز</span><strong id="learner-count">۰</strong></article><article><span>سؤال ثبت‌شده</span><strong id="question-count">۰</strong></article></section>
+        <section class="summary" aria-label="خلاصه"><article><span>دانش‌آموز</span><strong id="learner-count">۰</strong></article><article><span>سؤال ثبت‌شده</span><strong id="question-count">۰</strong></article><article><span>کلاس آنلاین</span><strong id="class-count">۰</strong></article></section>
+        <section class="panel class-panel" aria-labelledby="class-panel-title">
+          <div class="panel-title">
+            <div>
+              <h2 id="class-panel-title">کلاس‌های آنلاین</h2>
+              <p class="panel-hint">کلاس زنده با دکمهٔ «ورود به کلاس» به اسکای‌روم وصل می‌شود و کلاس برگزارشده ویدئوی ضبط‌شده را نشان می‌دهد.</p>
+            </div>
+          </div>
+          <form id="class-form" class="class-form" novalidate>
+            <input id="class-id" type="hidden" />
+            <div class="class-form-grid">
+              <label class="wide">عنوان کلاس
+                <input id="class-title" type="text" maxlength="120" placeholder="مثلاً: کارگاه ساخت تصویر با هوش مصنوعی" required />
+              </label>
+              <label class="wide">توضیحات کوتاه
+                <textarea id="class-description" rows="2" maxlength="1000" placeholder="اختیاری؛ چند جمله دربارهٔ موضوع کلاس"></textarea>
+              </label>
+              <label>تاریخ برگزاری (شمسی)
+                <input id="class-date" type="text" inputmode="numeric" maxlength="12" placeholder="۱۴۰۵/۱۰/۰۱" autocomplete="off" required />
+              </label>
+              <label>ساعت برگزاری
+                <input id="class-time" type="time" required />
+              </label>
+              <label>وضعیت کلاس
+                <select id="class-status">
+                  <option value="scheduled">به‌زودی (ثبت‌شده)</option>
+                  <option value="live">در حال اجرا</option>
+                  <option value="ended">برگزار شده</option>
+                </select>
+              </label>
+              <label class="wide">لینک ورود به اسکای‌روم
+                <input id="class-skyroom" type="url" dir="ltr" maxlength="1000" placeholder="https://www.skyroom.online/ch/..." autocomplete="off" />
+              </label>
+              <label class="wide">لینک ویدئوی ضبط‌شده
+                <input id="class-recording" type="text" dir="ltr" maxlength="1000" placeholder="https://.../class.mp4 یا /uploads/classes/....mp4" autocomplete="off" />
+              </label>
+              <div class="wide upload-row">
+                <label class="upload-field">یا فایل ویدئوی ضبط‌شده را از دستگاه انتخاب کن
+                  <input id="class-recording-file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-m4v" />
+                </label>
+                <button id="class-upload" class="class-upload" type="button">بارگذاری ویدئو</button>
+              </div>
+            </div>
+            <p class="class-upload-status" id="class-upload-status" role="status" aria-live="polite" hidden></p>
+            <p class="class-form-hint" id="class-form-hint">تاریخ را به شکل سال/ماه/روز شمسی وارد کن؛ مثل ۱۴۰۵/۱۰/۰۱.</p>
+            <p class="class-form-error" id="class-form-error" role="alert" hidden></p>
+            <div class="class-form-actions">
+              <button id="class-save" class="class-save" type="submit">ثبت کلاس</button>
+              <button id="class-cancel" class="class-cancel" type="button" hidden>انصراف از ویرایش</button>
+            </div>
+          </form>
+          <div class="table-wrap"><table><thead><tr><th>عنوان کلاس</th><th>تاریخ برگزاری</th><th>وضعیت</th><th>لینک‌ها</th><th>عملیات</th></tr></thead><tbody id="classes"></tbody></table></div>
+        </section>
         <section class="panel"><div class="panel-title"><h2>دانش‌آموزان</h2><input id="learner-search" type="search" placeholder="جست‌وجوی نام یا شماره" /></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>شمارهٔ والد</th><th>سن</th><th>درس</th><th>آزمون</th><th>چالش</th><th>آخرین فعالیت</th></tr></thead><tbody id="learners"></tbody></table></div></section>
         <section class="panel"><div class="panel-title"><h2>سؤال‌های تماس</h2></div><div id="questions" class="questions"></div></section>
       </section>

@@ -113,3 +113,5 @@ body:not(.garden-theme) .sidebar nav a b.nv-ic::before { width: 1.15em; height: 
   .chapter-icon .nv-ic { font-size: .95rem; }
   .challenge-number .nv-ic { font-size: 1rem; }
 }
+[data-ico="video"] { --nv-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='12.8' height='12' rx='2.6'/%3E%3Cpath d='m15.8 10.2 5.2-2.8v9.2l-5.2-2.8Z'/%3E%3C/svg%3E"); }
+[data-ico="calendar"] { --nv-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='14.5' rx='2.5'/%3E%3Cpath d='M8 3.5v4M16 3.5v4M4 10h16'/%3E%3C/svg%3E"); }

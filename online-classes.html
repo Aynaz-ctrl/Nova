@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>کلاس‌های آنلاین | AyNova AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="online-classes.css?v=1" />
+    <link rel="stylesheet" href="mobile-nav.css?v=5" />
+    <link rel="stylesheet" href="mobile-layout.css?v=5" />
+    <link rel="stylesheet" href="theme.css?v=12" />
+    <link rel="stylesheet" href="playful.css?v=9" />
+    <link rel="stylesheet" href="principles.css?v=3" />
+    <link rel="stylesheet" href="icons.css?v=2" />
+    <script src="api.js?v=2" defer></script>
+    <script src="errors.js?v=2" defer></script>
+    <script src="scores.js?v=4" defer></script>
+    <script src="session.js?v=4" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
+    <script src="class-utils.js?v=1" defer></script>
+    <script src="online-classes.js?v=1" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html"><span>✦</span> Aynova <em>AI</em></a>
+      <nav aria-label="منوی اصلی">
+        <a href="dashboard.html"><b class="nv-ic" data-ico="home" aria-hidden="true"></b>خانه</a>
+        <a href="courses.html"><b class="nv-ic" data-ico="book" aria-hidden="true"></b>دوره‌ها</a>
+        <a class="active" href="online-classes.html"><b class="nv-ic" data-ico="video" aria-hidden="true"></b>کلاس‌های آنلاین</a>
+        <a href="challenges.html?v=1"><b class="nv-ic" data-ico="star" aria-hidden="true"></b>چالش‌ها</a>
+        <a href="quizzes.html?v=1"><b class="nv-ic" data-ico="checklist" aria-hidden="true"></b>آزمون‌ها</a>
+        <a href="progress.html?v=1"><b class="nv-ic" data-ico="chart" aria-hidden="true"></b>پیشرفت</a>
+        <a href="certificate.html"><b class="nv-ic" data-ico="cap" aria-hidden="true"></b>مدرک</a>
+        <a href="profile.html?v=1"><b class="nv-ic" data-ico="user" aria-hidden="true"></b>پروفایل</a>
+      </nav>
+    </aside>
+
+    <main class="classes-page">
+      <section class="classes-title">
+        <p>کلاس‌های زنده و ضبط‌شده</p>
+        <h1>کلاس‌های آنلاین</h1>
+        <span>زمان برگزاری هر کلاس را ببین؛ وارد کلاس زنده شو و ضبط کلاس‌های گذشته را تماشا کن.</span>
+      </section>
+
+      <p class="classes-status" id="classes-status" role="status" aria-live="polite">در حال دریافت کلاس‌ها…</p>
+
+      <section class="classes-list" id="classes-list" aria-label="فهرست کلاس‌های آنلاین"></section>
+
+      <section class="classes-empty" id="classes-empty" hidden>
+        <b class="nv-ic" data-ico="calendar" aria-hidden="true"></b>
+        <h2>هنوز کلاسی ثبت نشده است</h2>
+        <p>به‌زودی زمان برگزاری کلاس‌ها همین‌جا اعلام می‌شود.</p>
+      </section>
+    </main>
+
+    <div class="class-video-modal" id="class-video-modal" hidden>
+      <section class="class-video-dialog" role="dialog" aria-modal="true" aria-labelledby="class-video-title">
+        <header>
+          <div>
+            <p>ویدئوی ضبط‌شده</p>
+            <h2 id="class-video-title">کلاس آنلاین</h2>
+          </div>
+          <button class="class-video-close" id="class-video-close" type="button" aria-label="بستن ویدئو">×</button>
+        </header>
+        <div class="class-video-frame">
+          <video id="class-video" controls playsinline preload="metadata"></video>
+        </div>
+        <p class="class-video-error" id="class-video-error" role="alert" hidden>پخش این ویدئو ممکن نشد؛ لینک ویدئو را بررسی کن.</p>
+      </section>
+    </div>
+
+    <noscript><p class="classes-noscript">برای دیدن کلاس‌ها، جاوااسکریپت مرورگر را فعال کن.</p></noscript>
+  </body>
+</html>

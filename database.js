@@ -1,5 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const classUtils = require('./class-utils.js');
 
 // مسیر داده به ترتیب: متغیر DATA_DIR، دیسک پایدار لیارا (/data)، پوشهٔ data کنار پروژه.
 // روی لیارا دیسک به /data وصل می‌شود تا دیتابیس بین استقرارها پاک نشود.
@@ -127,6 +129,116 @@ function addFeedback(feedback) {
   database.feedback.push({ ...feedback, createdAt: new Date().toISOString() });
   database.feedback = database.feedback.slice(-1000);
   write(database);
+}
+
+// ---------- کلاس‌های آنلاین ----------
+const CLASS_STATUSES = ['scheduled', 'live', 'ended'];
+
+function cleanClassUrl(value) {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (!text) return '';
+  if (text.length > 1000 || /\s/.test(text)) return null;
+  if (/^https?:\/\/\S+$/i.test(text)) return text;
+  if (/^\/(?!\/)\S+$/.test(text)) return text;
+  if (/^(uploads|assets|outputs)\/\S+$/.test(text)) return `/${text}`;
+  return null;
+}
+
+function normalizeClassInput(raw) {
+  const input = raw && typeof raw === 'object' ? raw : {};
+  const title = typeof input.title === 'string' ? input.title.trim().slice(0, 120) : '';
+  if (!title) return { error: 'عنوان کلاس را وارد کن.' };
+
+  const startsAtDate = input.startsAt ? new Date(input.startsAt) : null;
+  if (!startsAtDate || Number.isNaN(startsAtDate.getTime())) {
+    return { error: 'تاریخ و ساعت برگزاری معتبر نیست.' };
+  }
+
+  const status = CLASS_STATUSES.includes(input.status) ? input.status : 'scheduled';
+  const description = typeof input.description === 'string' ? input.description.trim().slice(0, 1000) : '';
+  const skyroomUrl = cleanClassUrl(input.skyroomUrl);
+  if (skyroomUrl === null) return { error: 'لینک اسکای‌روم معتبر نیست.' };
+  const recordingUrl = cleanClassUrl(input.recordingUrl);
+  if (recordingUrl === null) return { error: 'لینک ویدئوی ضبط‌شده معتبر نیست.' };
+
+  return {
+    value: {
+      title,
+      description,
+      startsAt: startsAtDate.toISOString(),
+      status,
+      skyroomUrl,
+      recordingUrl
+    }
+  };
+}
+
+function sortOnlineClasses(classes) {
+  const rank = { live: 0, scheduled: 1, ended: 2 };
+  return classes.slice().sort((first, second) => {
+    const firstStatus = classUtils.effectiveStatus(first);
+    const secondStatus = classUtils.effectiveStatus(second);
+    if (rank[firstStatus] !== rank[secondStatus]) return rank[firstStatus] - rank[secondStatus];
+    const firstTime = new Date(first.startsAt).getTime() || 0;
+    const secondTime = new Date(second.startsAt).getTime() || 0;
+    return firstStatus === 'scheduled' ? firstTime - secondTime : secondTime - firstTime;
+  });
+}
+
+function listOnlineClasses() {
+  const database = read();
+  const classes = Array.isArray(database.onlineClasses) ? database.onlineClasses : [];
+  const clean = classes
+    .filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.title === 'string' && !Number.isNaN(new Date(item.startsAt).getTime()))
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      description: item.description || '',
+      startsAt: new Date(item.startsAt).toISOString(),
+      status: CLASS_STATUSES.includes(item.status) ? item.status : 'scheduled',
+      skyroomUrl: typeof item.skyroomUrl === 'string' ? item.skyroomUrl : '',
+      recordingUrl: typeof item.recordingUrl === 'string' ? item.recordingUrl : '',
+      createdAt: item.createdAt || item.updatedAt || new Date(item.startsAt).toISOString(),
+      updatedAt: item.updatedAt || item.createdAt || new Date(item.startsAt).toISOString()
+    }));
+  return sortOnlineClasses(clean);
+}
+
+function saveOnlineClass(raw, id) {
+  const parsed = normalizeClassInput(raw);
+  if (parsed.error) return { status: 400, error: parsed.error };
+
+  const database = read();
+  database.onlineClasses = Array.isArray(database.onlineClasses) ? database.onlineClasses : [];
+  const now = new Date().toISOString();
+
+  if (id) {
+    const index = database.onlineClasses.findIndex((item) => item && item.id === id);
+    if (index === -1) return { status: 404, error: 'کلاس پیدا نشد.' };
+    const current = database.onlineClasses[index];
+    const item = { ...current, ...parsed.value, id, createdAt: current.createdAt || now, updatedAt: now };
+    database.onlineClasses[index] = item;
+    write(database);
+    return { status: 200, item };
+  }
+
+  let classId = typeof raw?.id === 'string' && /^[a-zA-Z0-9-]{6,80}$/.test(raw.id) ? raw.id : randomUUID();
+  if (database.onlineClasses.some((item) => item && item.id === classId)) classId = randomUUID();
+  const item = { id: classId, ...parsed.value, createdAt: now, updatedAt: now };
+  database.onlineClasses.push(item);
+  database.onlineClasses = database.onlineClasses.slice(-500);
+  write(database);
+  return { status: 201, item };
+}
+
+function deleteOnlineClass(id) {
+  const database = read();
+  if (!Array.isArray(database.onlineClasses)) return false;
+  const next = database.onlineClasses.filter((item) => item && item.id !== id);
+  if (next.length === database.onlineClasses.length) return false;
+  database.onlineClasses = next;
+  write(database);
+  return true;
 }
 
 function weeklyLeaders() {
@@ -440,6 +552,7 @@ function findLearner({ firstName = '', lastName = '', phone = '' }) {
 }
 
 module.exports = {
-  addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, purchaseRoomItem,
-  roomConfig, roomFor, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders
+  addFeedback, addMessage, addQuestion, adminOverview, deleteOnlineClass, findLearner, getLearner,
+  listOnlineClasses, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom,
+  saveRoomConfig, upsertLearner, weeklyLeaders
 };

@@ -2,3 +2,60 @@
 
 .panel-title > div { display: grid; gap: 3px; }
 .panel-hint { margin: 0; color: #738197; font-size: .78rem; line-height: 1.7; }
+
+/* ---------- مدیریت کلاس‌های آنلاین ---------- */
+.summary { grid-template-columns: repeat(3, minmax(0, 190px)); }
+.class-form { padding: 19px; border-bottom: 1px solid #edf2f5; }
+.class-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.class-form-grid label { display: grid; gap: 6px; color: #3e4d69; font-size: .82rem; font-weight: 700; }
+.class-form-grid label.wide { grid-column: 1 / -1; }
+.class-form-grid input, .class-form-grid select, .class-form-grid textarea { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #d7e4eb; border-radius: 12px; outline: 0; color: #102243; background: #fff; font: inherit; font-size: .84rem; }
+.class-form-grid textarea { min-height: 72px; padding: 11px 12px; resize: vertical; line-height: 1.8; }
+.class-form-grid input:focus, .class-form-grid select:focus, .class-form-grid textarea:focus { border-color: #65c4e4; box-shadow: 0 0 0 4px #b7e4f755; }
+.class-form-hint { margin: 10px 0 0; color: #738197; font-size: .76rem; line-height: 1.8; }
+.class-form-hint.is-success { color: #1e7396; font-weight: 700; }
+.class-form-error { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #a8ddec; border-radius: 12px; color: #236a89; background: #eaf8fc; font-size: .8rem; }
+.class-form-error[hidden] { display: none; }
+.class-form-actions { display: flex; gap: 10px; margin-top: 13px; }
+.class-form-actions button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
+.class-save { color: #fff; background: #102243; }
+.class-save:hover { background: #1b3560; }
+.class-save:disabled { cursor: wait; opacity: .65; }
+.class-cancel { color: #40597a; background: #e9f2f6; }
+.class-cancel[hidden] { display: none; }
+.admin-class-title { display: grid; gap: 3px; min-width: 180px; white-space: normal; }
+.admin-class-title strong { font-size: .84rem; }
+.admin-class-title small { color: #738197; font-size: .74rem; line-height: 1.7; max-width: 280px; }
+.admin-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font-size: .72rem; font-weight: 800; }
+.admin-status.live { color: #fff; background: #102243; }
+.admin-status.scheduled { color: #236a89; background: #e2f4fb; }
+.admin-status.ended { color: #566b83; background: #eef2f6; }
+.admin-status i { width: 7px; height: 7px; border-radius: 50%; background: #59bfdf; }
+.class-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.class-link-chip { display: inline-block; padding: 4px 9px; border-radius: 8px; color: #236a89; background: #eaf7fc; font-size: .7rem; font-weight: 700; }
+a.class-link-chip:hover { background: #d8f1fa; }
+.class-link-none { color: #8b98a8; font-size: .72rem; }
+.row-actions { display: flex; gap: 6px; }
+.row-action { min-height: 34px; padding: 0 11px; border: 0; border-radius: 9px; font: inherit; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.row-action.edit { color: #236a89; background: #e6f5fb; }
+.row-action.delete { color: #2b4d73; background: #edf1f6; }
+.row-action:hover { filter: brightness(.96); }
+@media (max-width: 700px) {
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .class-form-grid { grid-template-columns: 1fr; }
+  .class-form-actions { flex-direction: column; }
+  .class-form-actions button { width: 100%; }
+}
+.class-form-grid .upload-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.upload-row .upload-field { flex: 1 1 260px; min-width: 0; }
+.upload-field input[type="file"] { height: auto; padding: 8px 12px; background: #f8fbfd; }
+.class-upload { min-height: 46px; padding: 0 18px; border: 1px solid #b7e3f2; border-radius: 12px; color: #1d6486; background: #e8f7fd; font: inherit; font-size: .82rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.class-upload:hover { background: #d8f1fa; }
+.class-upload:disabled { cursor: wait; opacity: .65; }
+.class-upload-status { margin: 10px 0 0; padding: 9px 12px; border-radius: 11px; color: #236a89; background: #eaf8fc; font-size: .78rem; line-height: 1.8; }
+.class-upload-status[hidden] { display: none; }
+@media (max-width: 700px) {
+  .class-form-grid .upload-row { flex-direction: column; align-items: stretch; }
+  .class-upload { width: 100%; }
+}
+.class-upload-status.is-error { color: #7a3f2f; background: #fdf1ec; border: 1px solid #f0d3c7; }

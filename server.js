@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addFeedback, addMessage, addQuestion, adminOverview, findLearner, getLearner, purchaseRoomItem, roomConfig, roomFor, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders } = require('./database');
+const { addFeedback, addMessage, addQuestion, adminOverview, deleteOnlineClass, findLearner, getLearner, listOnlineClasses, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 const NavaBrain = require('./nava-brain.js');
 const { synthesizeSpeech, stopSpeechWorker } = require('./tts.js');
@@ -10,6 +10,16 @@ const { synthesizeSpeech, stopSpeechWorker } = require('./tts.js');
 const port = Number(process.env.PORT) || 3000;
 const publicDirectory = __dirname;
 const maxMessageLength = 600;
+// ویدئوهای ضبط‌شدهٔ کلاس‌ها در همین پوشه ذخیره و از نشانی /uploads/classes/... سرو می‌شوند.
+const classUploadDirectory = process.env.UPLOADS_DIR ? path.resolve(process.env.UPLOADS_DIR) : path.join(publicDirectory, 'uploads', 'classes');
+const maxClassVideoBytes = 300 * 1024 * 1024;
+const classVideoTypes = {
+  'video/mp4': '.mp4',
+  'video/webm': '.webm',
+  'video/ogg': '.ogv',
+  'video/quicktime': '.mov',
+  'video/x-m4v': '.m4v'
+};
 
 // دامنه‌هایی که اجازه دارند از مرورگر به این API وصل شوند.
 // پیش‌فرض: سایت گیت‌هاب. دامنهٔ دیگر را با ALLOWED_ORIGINS و جدا‌شده با کاما اضافه کنید.
@@ -25,7 +35,7 @@ function applyCors(request, response) {
   if (allowed) {
     response.setHeader('Access-Control-Allow-Origin', origin);
     response.setHeader('Vary', 'Origin');
-    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+    response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     response.setHeader('Access-Control-Max-Age', '86400');
   }
@@ -75,6 +85,90 @@ function readBody(request) {
 
 function learnerId(value) {
   return typeof value === 'string' && /^[a-zA-Z0-9-]{10,80}$/.test(value) ? value : randomUUID();
+}
+
+// بارگذاری مستقیم فایل ویدئوی کلاس؛ فایل با نام تصادفی ذخیره می‌شود تا نام اصلی
+// کاربر مسیر ذخیره را تعیین نکند و فقط فرمت‌های ویدئویی شناخته‌شده پذیرفته شوند.
+function receiveClassVideo(request, response) {
+  return new Promise((resolve) => {
+    const contentType = String(request.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    const extension = classVideoTypes[contentType];
+    if (!extension) {
+      request.resume();
+      sendJson(response, 415, { error: 'فقط فایل ویدئویی MP4، WebM، OGG یا MOV پذیرفته می‌شود.' });
+      resolve();
+      return;
+    }
+    const declaredSize = Number(request.headers['content-length']);
+    if (Number.isFinite(declaredSize) && declaredSize > maxClassVideoBytes) {
+      request.resume();
+      sendJson(response, 413, { error: 'حجم ویدئو بیش از حد مجاز است؛ حداکثر ۳۰۰ مگابایت.' });
+      resolve();
+      return;
+    }
+
+    const fileName = `${randomUUID()}${extension}`;
+    const finalPath = path.join(classUploadDirectory, fileName);
+    const temporaryPath = `${finalPath}.part`;
+    let received = 0;
+    let finished = false;
+    let writable;
+
+    const fail = (status, message) => {
+      if (finished) return;
+      finished = true;
+      if (writable) {
+        request.unpipe(writable);
+        writable.destroy();
+      } else {
+        request.resume();
+      }
+      fs.rm(temporaryPath, { force: true }, () => {});
+      if (!response.headersSent) sendJson(response, status, { error: message });
+      resolve();
+    };
+
+    try {
+      fs.mkdirSync(classUploadDirectory, { recursive: true });
+      writable = fs.createWriteStream(temporaryPath);
+    } catch {
+      request.resume();
+      sendJson(response, 500, { error: 'ذخیرهٔ ویدئو روی سرور ممکن نشد.' });
+      resolve();
+      return;
+    }
+
+    request.on('data', (chunk) => {
+      received += chunk.length;
+      if (received > maxClassVideoBytes) fail(413, 'حجم ویدئو بیش از حد مجاز است؛ حداکثر ۳۰۰ مگابایت.');
+    });
+    request.on('aborted', () => fail(400, 'بارگذاری ویدئو نیمه‌کاره ماند.'));
+    request.on('error', () => fail(400, 'بارگذاری ویدئو انجام نشد.'));
+    writable.on('error', () => fail(500, 'ذخیرهٔ ویدئو روی سرور ممکن نشد.'));
+    writable.on('finish', () => {
+      if (finished) return;
+      if (!received) {
+        finished = true;
+        fs.rm(temporaryPath, { force: true }, () => {});
+        sendJson(response, 400, { error: 'فایلی فرستاده نشد.' });
+        resolve();
+        return;
+      }
+      finished = true;
+      fs.rename(temporaryPath, finalPath, (error) => {
+        if (error) {
+          fs.rm(temporaryPath, { force: true }, () => {});
+          sendJson(response, 500, { error: 'ذخیرهٔ ویدئو روی سرور ممکن نشد.' });
+          resolve();
+          return;
+        }
+        sendJson(response, 201, { url: `/uploads/classes/${fileName}`, size: received });
+        resolve();
+      });
+    });
+
+    request.pipe(writable);
+  });
 }
 
 function publicLearner(learner) {
@@ -213,6 +307,48 @@ const server = http.createServer(async (request, response) => {
 
     if (request.method === 'GET' && url.pathname === '/api/leaderboard') {
       sendJson(response, 200, { leaders: weeklyLeaders() });
+      return;
+    }
+
+    // ---------- کلاس‌های آنلاین ----------
+    if (request.method === 'POST' && url.pathname === '/api/uploads/video') {
+      await receiveClassVideo(request, response);
+      return;
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/classes') {
+      sendJson(response, 200, { classes: listOnlineClasses() });
+      return;
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/classes') {
+      const body = await readBody(request);
+      const result = saveOnlineClass(body);
+      if (result.status !== 201) {
+        sendJson(response, result.status, { error: result.error });
+        return;
+      }
+      sendJson(response, 201, { class: result.item });
+      return;
+    }
+
+    const classMatch = url.pathname.match(/^\/api\/classes\/([a-zA-Z0-9-]{6,80})$/);
+    if (request.method === 'PUT' && classMatch) {
+      const body = await readBody(request);
+      const result = saveOnlineClass(body, classMatch[1]);
+      if (result.status !== 200) {
+        sendJson(response, result.status, { error: result.error });
+        return;
+      }
+      sendJson(response, 200, { class: result.item });
+      return;
+    }
+    if (request.method === 'DELETE' && classMatch) {
+      if (!deleteOnlineClass(classMatch[1])) {
+        sendJson(response, 404, { error: 'کلاس پیدا نشد.' });
+        return;
+      }
+      sendJson(response, 200, { deleted: true });
       return;
     }
 
