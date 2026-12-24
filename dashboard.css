@@ -14,7 +14,9 @@
 
 /* ---------- کارت‌های وضعیت ---------- */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
-.stat-card { display: grid; justify-items: start; gap: 3px; padding: clamp(16px, 1.8vw, 22px); border: 1px solid #cfeaf5; border-radius: 22px; background: #fff; }
+.stat-card { display: grid; justify-items: start; gap: 3px; padding: clamp(16px, 1.8vw, 22px); border: 1px solid #cfeaf5; border-radius: 22px; background: #fff; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.stat-card:hover { transform: translateY(-3px); border-color: #9fdcf1; box-shadow: 0 12px 26px rgb(15 30 63 / 10%); }
+.stat-card:focus-visible { outline: 3px solid #59bfdf; outline-offset: 3px; }
 .stat-icon { width: clamp(38px, 3.2vw, 44px); height: clamp(38px, 3.2vw, 44px); display: grid; place-items: center; margin-bottom: 6px; border-radius: 13px; color: #fff; background: linear-gradient(160deg, #59bfdf, #2f9dc6); font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif; font-size: clamp(1rem, 1.4vw, 1.2rem); }
 .stat-value { color: #0f1e3f; font-size: clamp(1.7rem, 2.6vw, 2.3rem); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .stat-label { color: #40597a; font-size: .88rem; font-weight: 700; }
