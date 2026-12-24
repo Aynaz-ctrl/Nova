@@ -7,17 +7,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="admin.css?v=8" /><link rel="stylesheet" href="theme.css?v=12" /><link rel="stylesheet" href="playful.css?v=9" /><link rel="stylesheet" href="principles.css?v=3" /><link rel="stylesheet" href="icons.css?v=2" />
+    <link rel="stylesheet" href="admin.css?v=9" /><link rel="stylesheet" href="theme.css?v=12" /><link rel="stylesheet" href="playful.css?v=9" /><link rel="stylesheet" href="principles.css?v=3" /><link rel="stylesheet" href="icons.css?v=2" />
     <script src="api.js?v=2" defer></script>
     <script src="errors.js?v=2" defer></script><script src="auth.js?v=6" defer></script>
     <script src="class-utils.js?v=1" defer></script>
-    <script src="admin.js?v=6" defer></script>
+    <script src="admin.js?v=7" defer></script>
   </head>
   <body>
     <main class="admin-page">
       <section class="dashboard" id="dashboard">
         <header><div><p>پنل خصوصی</p><h1>مدیریت آی‌نوا</h1><span id="updated-at">اطلاعات ثبت‌شدهٔ دانش‌آموزان و سؤال‌ها</span></div><button id="logout" type="button">خروج</button></header>
-        <section class="summary" aria-label="خلاصه"><article><span>دانش‌آموز</span><strong id="learner-count">۰</strong></article><article><span>سؤال ثبت‌شده</span><strong id="question-count">۰</strong></article><article><span>کلاس آنلاین</span><strong id="class-count">۰</strong></article></section>
+        <p class="admin-action-status" id="admin-action-status" role="status" aria-live="polite" hidden></p>
+        <section class="summary" aria-label="خلاصه"><article><span>دانش‌آموز</span><strong id="learner-count">۰</strong></article><article><span>سؤال ثبت‌شده</span><strong id="question-count">۰</strong></article><article><span>کلاس آنلاین</span><strong id="class-count">۰</strong></article><article><span>پرداخت در انتظار</span><strong id="pending-payment-count">۰</strong></article></section>
         <section class="panel class-panel" aria-labelledby="class-panel-title">
           <div class="panel-title">
             <div>
@@ -70,7 +71,27 @@
           </form>
           <div class="table-wrap"><table><thead><tr><th>عنوان کلاس</th><th>تاریخ برگزاری</th><th>وضعیت</th><th>لینک‌ها</th><th>عملیات</th></tr></thead><tbody id="classes"></tbody></table></div>
         </section>
-        <section class="panel"><div class="panel-title"><h2>دانش‌آموزان</h2><input id="learner-search" type="search" placeholder="جست‌وجوی نام یا شماره" /></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>شمارهٔ والد</th><th>سن</th><th>درس</th><th>آزمون</th><th>چالش</th><th>آخرین فعالیت</th></tr></thead><tbody id="learners"></tbody></table></div></section>
+        <section class="panel" aria-labelledby="payments-title">
+          <div class="panel-title">
+            <div>
+              <h2 id="payments-title">پرداخت‌های کارت‌به‌کارت</h2>
+              <p class="panel-hint">نام، نام خانوادگی و اسکرین‌شات پرداخت هر دانش‌آموز اینجاست. با «تأیید و باز کردن دسترسی»، فصل‌های ۲ تا ۴ برای دانش‌آموز انتخاب‌شده باز می‌شود.</p>
+            </div>
+            <button id="payments-refresh" class="refresh-btn" type="button">به‌روزرسانی</button>
+          </div>
+          <div class="table-wrap"><table class="payments-table"><thead><tr><th>نام و نام خانوادگی</th><th>تماس</th><th>اسکرین‌شات پرداخت</th><th>تاریخ ارسال</th><th>وضعیت</th><th>دانش‌آموز</th><th>عملیات</th></tr></thead><tbody id="payments"></tbody></table></div>
+        </section>
+        <section class="panel" aria-labelledby="access-title">
+          <div class="panel-title">
+            <div>
+              <h2 id="access-title">دسترسی دانش‌آموزان به فصل‌های ۲ تا ۴</h2>
+              <p class="panel-hint">با «باز کردن دسترسی» فصل‌های ۲ تا ۴ برای آن دانش‌آموز باز می‌شود و با «بستن دسترسی» دوباره قفل می‌شود.</p>
+            </div>
+            <input id="access-search" type="search" placeholder="جست‌وجوی نام یا شماره" />
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>نام و نام خانوادگی</th><th>شمارهٔ والد</th><th>وضعیت دسترسی</th><th>عملیات</th></tr></thead><tbody id="access-learners"></tbody></table></div>
+        </section>
+        <section class="panel"><div class="panel-title"><h2>دانش‌آموزان</h2><input id="learner-search" type="search" placeholder="جست‌وجوی نام یا شماره" /></div><div class="table-wrap"><table><thead><tr><th>نام</th><th>شمارهٔ والد</th><th>سن</th><th>دسترسی</th><th>درس</th><th>آزمون</th><th>چالش</th><th>آخرین فعالیت</th></tr></thead><tbody id="learners"></tbody></table></div></section>
         <section class="panel"><div class="panel-title"><h2>سؤال‌های تماس</h2></div><div id="questions" class="questions"></div></section>
       </section>
     </main>

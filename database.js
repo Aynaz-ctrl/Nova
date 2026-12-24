@@ -97,8 +97,7 @@ function saveProgress(id, progress) {
   learner.challenges = progress.challenges || learner.challenges;
   learner.profile = { ...learner.profile, ...(progress.profile || {}) };
   if (progress.character) learner.character = progress.character;
-  // خرید فصل دوم و بازشدن بخش چت: فقط اعطای دسترسی پذیرفته می‌شود و با درخواست‌های بعدی پاک نمی‌شود.
-  if (progress.fullAccess === true) learner.fullAccess = true;
+  // دسترسی فصل‌های ۲ تا ۴ فقط از پنل مدیریت داده می‌شود؛ کلاینت نمی‌تواند خودش باز کند.
   learner.activity = learner.activity.slice(-1000);
   learner.updatedAt = timestamp;
   write(database);
@@ -241,6 +240,158 @@ function deleteOnlineClass(id) {
   return true;
 }
 
+// ---------- پرداخت کارت‌به‌کارت و دسترسی دانش‌آموزان ----------
+// تا راه‌افتادن درگاه پرداخت، دانش‌آموز اسکرین‌شات واریز را می‌فرستد و مدیر
+// از پنل، درخواست را بررسی و دسترسی فصل‌های ۲ تا ۴ را برای حساب دانش‌آموز باز می‌کند.
+const PAYMENT_STATUSES = ['pending', 'approved', 'rejected'];
+const PAYMENT_PLAN = 'chapters-2-4';
+const PAYMENT_AMOUNT = 1500000;
+// نشانی اسکرین‌شات فقط از پوشهٔ خودمان و با نام تصادفی ساخته‌شده در سرور پذیرفته می‌شود.
+const PAYMENT_SHOT_PATTERN = /^\/uploads\/payments\/[a-zA-Z0-9-]{6,80}\.(jpg|png|webp)$/;
+
+function cleanPersonName(value, max = 50) {
+  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : '';
+}
+
+function normalizePaymentInput(raw) {
+  const input = raw && typeof raw === 'object' ? raw : {};
+  const firstName = cleanPersonName(input.firstName);
+  const lastName = cleanPersonName(input.lastName);
+  if (!firstName || !lastName) return { error: 'نام و نام خانوادگی را کامل وارد کن.' };
+
+  const phone = normalizePhone(input.phone).slice(0, 11);
+  if (phone && !/^09\d{9}$/.test(phone)) return { error: 'شمارهٔ تماس معتبر نیست.' };
+
+  const screenshotUrl = typeof input.screenshotUrl === 'string' ? input.screenshotUrl.trim() : '';
+  if (!PAYMENT_SHOT_PATTERN.test(screenshotUrl)) return { error: 'اسکرین‌شات پرداخت را دوباره بارگذاری کن.' };
+
+  const learnerId = typeof input.learnerId === 'string' && /^[a-zA-Z0-9-]{10,80}$/.test(input.learnerId) ? input.learnerId : '';
+  return { value: { firstName, lastName, phone, learnerId, screenshotUrl } };
+}
+
+function cleanPaymentRequest(item) {
+  const status = PAYMENT_STATUSES.includes(item.status) ? item.status : 'pending';
+  return {
+    id: item.id,
+    firstName: item.firstName || '',
+    lastName: item.lastName || '',
+    phone: item.phone || '',
+    learnerId: item.learnerId || '',
+    plan: PAYMENT_PLAN,
+    amount: PAYMENT_AMOUNT,
+    screenshotUrl: PAYMENT_SHOT_PATTERN.test(item.screenshotUrl || '') ? item.screenshotUrl : '',
+    status,
+    grantedLearnerId: item.grantedLearnerId || '',
+    grantedName: item.grantedName || '',
+    createdAt: item.createdAt || item.updatedAt || '',
+    updatedAt: item.updatedAt || item.createdAt || '',
+    reviewedAt: item.reviewedAt || ''
+  };
+}
+
+function listPaymentRequests() {
+  const database = read();
+  const payments = Array.isArray(database.paymentRequests) ? database.paymentRequests : [];
+  return payments
+    .filter((item) => item && typeof item === 'object' && typeof item.id === 'string')
+    .map(cleanPaymentRequest)
+    .sort((first, second) => String(second.createdAt).localeCompare(String(first.createdAt)));
+}
+
+function createPaymentRequest(raw) {
+  const parsed = normalizePaymentInput(raw);
+  if (parsed.error) return { status: 400, error: parsed.error };
+
+  const database = read();
+  database.paymentRequests = Array.isArray(database.paymentRequests) ? database.paymentRequests : [];
+  const now = new Date().toISOString();
+  const item = {
+    id: randomUUID(),
+    ...parsed.value,
+    // اگر حساب دانش‌آموز شناخته‌شده نبود، پیوند خالی می‌ماند تا مدیر خودش انتخاب کند.
+    learnerId: parsed.value.learnerId && database.learners[parsed.value.learnerId] ? parsed.value.learnerId : '',
+    plan: PAYMENT_PLAN,
+    amount: PAYMENT_AMOUNT,
+    status: 'pending',
+    grantedLearnerId: '',
+    grantedName: '',
+    createdAt: now,
+    updatedAt: now,
+    reviewedAt: ''
+  };
+  database.paymentRequests.push(item);
+  database.paymentRequests = database.paymentRequests.slice(-1000);
+  write(database);
+  return { status: 201, item: cleanPaymentRequest(item) };
+}
+
+function updatePaymentRequest(id, raw) {
+  const input = raw && typeof raw === 'object' ? raw : {};
+  const status = input.status;
+  if (!PAYMENT_STATUSES.includes(status)) return { status: 400, error: 'وضعیت درخواست معتبر نیست.' };
+
+  const database = read();
+  const payments = Array.isArray(database.paymentRequests) ? database.paymentRequests : [];
+  const index = payments.findIndex((item) => item && item.id === id);
+  if (index === -1) return { status: 404, error: 'درخواست پرداخت پیدا نشد.' };
+
+  const item = payments[index];
+  const now = new Date().toISOString();
+  let learner = null;
+  let updated = { ...item, status, updatedAt: now };
+
+  if (status === 'approved') {
+    const learnerId = typeof input.learnerId === 'string' && /^[a-zA-Z0-9-]{10,80}$/.test(input.learnerId)
+      ? input.learnerId
+      : item.learnerId;
+    learner = database.learners[learnerId];
+    if (!learner) return { status: 400, error: 'دانش‌آموز انتخاب‌شده پیدا نشد؛ اول حسابش را انتخاب کن.' };
+    learner.fullAccess = true;
+    learner.accessGrantedAt = now;
+    learner.updatedAt = now;
+    updated = {
+      ...updated,
+      learnerId,
+      grantedLearnerId: learnerId,
+      grantedName: `${learner.profile?.firstName || learner.name || ''} ${learner.profile?.lastName || ''}`.trim(),
+      reviewedAt: now
+    };
+  } else if (status === 'rejected') {
+    updated = { ...updated, reviewedAt: now, grantedLearnerId: '', grantedName: '' };
+  } else {
+    updated = { ...updated, reviewedAt: '', grantedLearnerId: '', grantedName: '' };
+  }
+
+  payments[index] = updated;
+  database.paymentRequests = payments;
+  write(database);
+  return { status: 200, item: cleanPaymentRequest(updated), learner };
+}
+
+function deletePaymentRequest(id) {
+  const database = read();
+  if (!Array.isArray(database.paymentRequests)) return null;
+  const index = database.paymentRequests.findIndex((item) => item && item.id === id);
+  if (index === -1) return null;
+  const [removed] = database.paymentRequests.splice(index, 1);
+  write(database);
+  return { screenshotUrl: typeof removed.screenshotUrl === 'string' ? removed.screenshotUrl : '' };
+}
+
+// دسترسی فصل‌های ۲ تا ۴ را مدیر از پنل باز یا بسته می‌کند.
+function setLearnerAccess(id, fullAccess) {
+  const database = read();
+  const learner = database.learners[id];
+  if (!learner) return null;
+  const now = new Date().toISOString();
+  learner.fullAccess = Boolean(fullAccess);
+  if (learner.fullAccess) learner.accessGrantedAt = now;
+  else delete learner.accessGrantedAt;
+  learner.updatedAt = now;
+  write(database);
+  return learner;
+}
+
 function weeklyLeaders() {
   const database = read();
   const start = new Date();
@@ -277,9 +428,16 @@ function adminOverview() {
     quizScore: Object.values(learner.quizzes || {}).reduce((total, quiz) => total + (quiz.score || 0), 0),
     challengeScore: Object.values(learner.challenges || {}).reduce((total, challenge) => total + (challenge.score || 0), 0),
     messages: (learner.messages || []).length,
+    fullAccess: Boolean(learner.fullAccess),
+    accessGrantedAt: learner.accessGrantedAt || '',
     updatedAt: learner.updatedAt || learner.createdAt
   })).sort((first, second) => new Date(second.updatedAt) - new Date(first.updatedAt));
-  return { learners, questions: [...(database.questions || [])].reverse(), feedback: [...(database.feedback || [])].reverse() };
+  return {
+    learners,
+    questions: [...(database.questions || [])].reverse(),
+    feedback: [...(database.feedback || [])].reverse(),
+    payments: listPaymentRequests()
+  };
 }
 
 // ---------- اتاق نوا ----------
@@ -552,7 +710,8 @@ function findLearner({ firstName = '', lastName = '', phone = '' }) {
 }
 
 module.exports = {
-  addFeedback, addMessage, addQuestion, adminOverview, deleteOnlineClass, findLearner, getLearner,
-  listOnlineClasses, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom,
-  saveRoomConfig, upsertLearner, weeklyLeaders
+  addFeedback, addMessage, addQuestion, adminOverview, createPaymentRequest, dataDirectory, deleteOnlineClass,
+  deletePaymentRequest, findLearner, getLearner, listOnlineClasses, listPaymentRequests, purchaseRoomItem,
+  roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, setLearnerAccess,
+  updatePaymentRequest, upsertLearner, weeklyLeaders
 };

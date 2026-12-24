@@ -41,8 +41,9 @@ function applyServerLearner(learner) {
   if (profile.parentPhone) localStorage.setItem('aynovaParentPhone', profile.parentPhone);
   if (profile.gender) localStorage.setItem('aynovaGender', profile.gender);
   if (learner.character?.gender) localStorage.setItem('aynovaCharacter', learner.character.gender);
-  // دسترسی خریداری‌شده از سرور برمی‌گردد تا با پاک‌شدن حافظهٔ مرورگر از دست نرود.
+  // دسترسی فصل‌های ۲ تا ۴ را مدیر از پنل باز می‌کند و از سرور برمی‌گردد؛ پس با پاک‌شدن حافظهٔ مرورگر هم از دست نمی‌رود.
   if (learner.fullAccess === true) localStorage.setItem('aynovaFullAccess', 'true');
+  else localStorage.removeItem('aynovaFullAccess');
   localStorage.setItem('aynovaLessons', JSON.stringify(learner.lessons || {}));
   Object.entries(learner.quizzes || {}).forEach(([id, result]) => localStorage.setItem(`aynovaQuiz${id}`, JSON.stringify(result)));
   Object.entries(learner.challenges || {}).forEach(([id, result]) => localStorage.setItem(`aynovaChallenge${id}`, JSON.stringify(result)));
@@ -70,8 +71,7 @@ async function saveLearnerData() {
       body: JSON.stringify({
         ...progress,
         profile,
-        character,
-        fullAccess: localStorage.getItem('aynovaFullAccess') === 'true'
+        character
       })
     });
   } catch {
@@ -87,10 +87,10 @@ async function startLearnerSync() {
       if (response.ok) {
         const data = await response.json();
         applyServerLearner(data.learner);
-        // اگر خرید در این مرورگر ثبت شده ولی سرور هنوز خبر ندارد، همان‌جا به سرور فرستاده می‌شود.
-        if (localStorage.getItem('aynovaFullAccess') === 'true' && data.learner?.fullAccess !== true) {
-          await saveLearnerData();
-        }
+        // صفحه‌های باز (مثل دوره‌ها) با همین رویداد از بازشدن دسترسی باخبر می‌شوند.
+        try {
+          window.dispatchEvent(new CustomEvent('aynova:access-changed', { detail: { fullAccess: data.learner?.fullAccess === true } }));
+        } catch {}
         return;
       }
     }

@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addFeedback, addMessage, addQuestion, adminOverview, deleteOnlineClass, findLearner, getLearner, listOnlineClasses, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, upsertLearner, weeklyLeaders } = require('./database');
+const { addFeedback, addMessage, addQuestion, adminOverview, createPaymentRequest, dataDirectory, deleteOnlineClass, deletePaymentRequest, findLearner, getLearner, listOnlineClasses, listPaymentRequests, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, setLearnerAccess, updatePaymentRequest, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 const NavaBrain = require('./nava-brain.js');
 const { synthesizeSpeech, stopSpeechWorker } = require('./tts.js');
@@ -19,6 +19,15 @@ const classVideoTypes = {
   'video/ogg': '.ogv',
   'video/quicktime': '.mov',
   'video/x-m4v': '.m4v'
+};
+// اسکرین‌شات‌های پرداخت کارت‌به‌کارت کنار دیتابیس (DATA_DIR) ذخیره می‌شوند تا
+// جدا از کد برنامه بمانند و با استقرار تازه پاک نشوند.
+const paymentUploadDirectory = path.join(dataDirectory, 'uploads', 'payments');
+const maxPaymentImageBytes = 8 * 1024 * 1024;
+const paymentImageTypes = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp'
 };
 
 // دامنه‌هایی که اجازه دارند از مرورگر به این API وصل شوند.
@@ -171,6 +180,141 @@ function receiveClassVideo(request, response) {
   });
 }
 
+// امضای ابتدای فایل تصویری را بررسی می‌کنیم تا فایل غیرتصویری با پسوند تصویر ذخیره نشود.
+function matchesImageSignature(buffer, extension) {
+  if (extension === '.jpg') return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (extension === '.png') {
+    return buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  }
+  if (extension === '.webp') {
+    return buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+  }
+  return false;
+}
+
+// بارگذاری اسکرین‌شات پرداخت (JPG/PNG/WebP تا ۸ مگابایت) با نام تصادفی در پوشهٔ داده.
+function receivePaymentImage(request, response) {
+  return new Promise((resolve) => {
+    const contentType = String(request.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    const extension = paymentImageTypes[contentType];
+    if (!extension) {
+      request.resume();
+      sendJson(response, 415, { error: 'فقط تصویر JPG، PNG یا WebP پذیرفته می‌شود.' });
+      resolve();
+      return;
+    }
+    const declaredSize = Number(request.headers['content-length']);
+    if (Number.isFinite(declaredSize) && declaredSize > maxPaymentImageBytes) {
+      request.resume();
+      sendJson(response, 413, { error: 'حجم تصویر بیش از حد مجاز است؛ حداکثر ۸ مگابایت.' });
+      resolve();
+      return;
+    }
+
+    const fileName = `${randomUUID()}${extension}`;
+    const finalPath = path.join(paymentUploadDirectory, fileName);
+    const temporaryPath = `${finalPath}.part`;
+    let received = 0;
+    let finished = false;
+    let writable;
+
+    const fail = (status, message) => {
+      if (finished) return;
+      finished = true;
+      if (writable) {
+        request.unpipe(writable);
+        writable.destroy();
+      } else {
+        request.resume();
+      }
+      fs.rm(temporaryPath, { force: true }, () => {});
+      if (!response.headersSent) sendJson(response, status, { error: message });
+      resolve();
+    };
+
+    try {
+      fs.mkdirSync(paymentUploadDirectory, { recursive: true });
+      writable = fs.createWriteStream(temporaryPath);
+    } catch {
+      request.resume();
+      sendJson(response, 500, { error: 'ذخیرهٔ تصویر روی سرور ممکن نشد.' });
+      resolve();
+      return;
+    }
+
+    request.on('data', (chunk) => {
+      received += chunk.length;
+      if (received > maxPaymentImageBytes) fail(413, 'حجم تصویر بیش از حد مجاز است؛ حداکثر ۸ مگابایت.');
+    });
+    request.on('aborted', () => fail(400, 'بارگذاری تصویر نیمه‌کاره ماند.'));
+    request.on('error', () => fail(400, 'بارگذاری تصویر انجام نشد.'));
+    writable.on('error', () => fail(500, 'ذخیرهٔ تصویر روی سرور ممکن نشد.'));
+    writable.on('finish', () => {
+      if (finished) return;
+      if (!received) {
+        finished = true;
+        fs.rm(temporaryPath, { force: true }, () => {});
+        sendJson(response, 400, { error: 'فایلی فرستاده نشد.' });
+        resolve();
+        return;
+      }
+      let signatureOk = false;
+      try {
+        const header = Buffer.alloc(16);
+        const descriptor = fs.openSync(temporaryPath, 'r');
+        const readBytes = fs.readSync(descriptor, header, 0, 16, 0);
+        fs.closeSync(descriptor);
+        signatureOk = matchesImageSignature(header.subarray(0, readBytes), extension);
+      } catch {
+        signatureOk = false;
+      }
+      if (!signatureOk) {
+        finished = true;
+        fs.rm(temporaryPath, { force: true }, () => {});
+        sendJson(response, 415, { error: 'فایل انتخاب‌شده تصویر معتبری نیست.' });
+        resolve();
+        return;
+      }
+      finished = true;
+      fs.rename(temporaryPath, finalPath, (error) => {
+        if (error) {
+          fs.rm(temporaryPath, { force: true }, () => {});
+          sendJson(response, 500, { error: 'ذخیرهٔ تصویر روی سرور ممکن نشد.' });
+          resolve();
+          return;
+        }
+        sendJson(response, 201, { url: `/uploads/payments/${fileName}`, size: received });
+        resolve();
+      });
+    });
+
+    request.pipe(writable);
+  });
+}
+
+// نمایش اسکرین‌شات پرداخت برای پنل مدیریت؛ فقط نام‌های تصادفی ساخته‌شده در سرور پذیرفته می‌شوند.
+function servePaymentImage(request, response, fileName) {
+  const types = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+  const extension = path.extname(fileName).toLowerCase();
+  const filePath = path.join(paymentUploadDirectory, fileName);
+  if (!/^[a-zA-Z0-9-]{6,80}\.(jpg|png|webp)$/.test(fileName) || !types[extension] || !fs.existsSync(filePath)) {
+    sendJson(response, 404, { error: 'تصویر پیدا نشد.' });
+    return;
+  }
+  const size = fs.statSync(filePath).size;
+  response.writeHead(200, {
+    'Content-Type': types[extension],
+    'Content-Length': size,
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  if (request.method === 'HEAD') {
+    response.end();
+    return;
+  }
+  fs.createReadStream(filePath).pipe(response);
+}
+
 function publicLearner(learner) {
   return { id: learner.id, name: learner.name, profile: learner.profile || {}, character: learner.character || null, fullAccess: Boolean(learner.fullAccess), lessons: learner.lessons, quizzes: learner.quizzes, challenges: learner.challenges, updatedAt: learner.updatedAt };
 }
@@ -302,6 +446,77 @@ const server = http.createServer(async (request, response) => {
 
     if (request.method === 'GET' && url.pathname === '/api/admin/overview') {
       sendJson(response, 200, adminOverview());
+      return;
+    }
+
+    // ---------- پرداخت کارت‌به‌کارت و دسترسی دانش‌آموزان ----------
+    if (request.method === 'POST' && url.pathname === '/api/uploads/payment') {
+      await receivePaymentImage(request, response);
+      return;
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/payments') {
+      const body = await readBody(request);
+      const result = createPaymentRequest(body);
+      if (result.status !== 201) {
+        sendJson(response, result.status, { error: result.error });
+        return;
+      }
+      sendJson(response, 201, { payment: result.item });
+      return;
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/admin/payments') {
+      sendJson(response, 200, { payments: listPaymentRequests() });
+      return;
+    }
+
+    const paymentMatch = url.pathname.match(/^\/api\/admin\/payments\/([a-zA-Z0-9-]{6,80})$/);
+    if (request.method === 'PUT' && paymentMatch) {
+      const body = await readBody(request);
+      const result = updatePaymentRequest(paymentMatch[1], body);
+      if (result.status !== 200) {
+        sendJson(response, result.status, { error: result.error });
+        return;
+      }
+      sendJson(response, 200, {
+        payment: result.item,
+        learner: result.learner ? { id: result.learner.id, fullAccess: Boolean(result.learner.fullAccess) } : null
+      });
+      return;
+    }
+    if (request.method === 'DELETE' && paymentMatch) {
+      const removed = deletePaymentRequest(paymentMatch[1]);
+      if (!removed) {
+        sendJson(response, 404, { error: 'درخواست پرداخت پیدا نشد.' });
+        return;
+      }
+      // فایل اسکرین‌شات هم پاک می‌شود تا تصویر بی‌استفاده روی سرور نماند.
+      const fileMatch = /^\/uploads\/payments\/([a-zA-Z0-9-]{6,80}\.(?:jpg|png|webp))$/.exec(removed.screenshotUrl || '');
+      if (fileMatch) fs.rm(path.join(paymentUploadDirectory, fileMatch[1]), { force: true }, () => {});
+      sendJson(response, 200, { deleted: true });
+      return;
+    }
+
+    const accessMatch = url.pathname.match(/^\/api\/admin\/learners\/([a-zA-Z0-9-]{10,80})\/access$/);
+    if (request.method === 'PUT' && accessMatch) {
+      const body = await readBody(request);
+      if (typeof body.fullAccess !== 'boolean') {
+        sendJson(response, 400, { error: 'وضعیت دسترسی معتبر نیست.' });
+        return;
+      }
+      const learner = setLearnerAccess(accessMatch[1], body.fullAccess);
+      if (!learner) {
+        sendJson(response, 404, { error: 'دانش‌آموز پیدا نشد.' });
+        return;
+      }
+      sendJson(response, 200, { learner: { id: learner.id, fullAccess: Boolean(learner.fullAccess) } });
+      return;
+    }
+
+    const paymentImageMatch = url.pathname.match(/^\/uploads\/payments\/([^/]+)$/);
+    if ((request.method === 'GET' || request.method === 'HEAD') && paymentImageMatch) {
+      servePaymentImage(request, response, decodeURIComponent(paymentImageMatch[1]));
       return;
     }
 

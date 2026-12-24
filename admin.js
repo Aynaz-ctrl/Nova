@@ -23,8 +23,16 @@ const classCount = document.querySelector('#class-count');
 const defaultClassHint = 'تاریخ را به شکل سال/ماه/روز شمسی وارد کن؛ مثل ۱۴۰۵/۱۰/۰۱.';
 const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-m4v'];
 const maxVideoBytes = 300 * 1024 * 1024;
-let overview = { learners: [], questions: [] };
+const paymentsTable = document.querySelector('#payments');
+const pendingPaymentCount = document.querySelector('#pending-payment-count');
+const paymentsRefreshButton = document.querySelector('#payments-refresh');
+const accessTable = document.querySelector('#access-learners');
+const accessSearch = document.querySelector('#access-search');
+const actionStatus = document.querySelector('#admin-action-status');
+let overview = { learners: [], questions: [], feedback: [], payments: [] };
 let classItems = [];
+let paymentItems = [];
+const paymentLearnerChoice = {};
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -39,8 +47,8 @@ function renderLearners() {
   const term = searchField.value.trim();
   const learners = overview.learners.filter((learner) => !term || `${learner.firstName} ${learner.lastName} ${learner.parentPhone}`.includes(term));
   learnerTable.innerHTML = learners.length
-    ? learners.map((learner) => `<tr><td>${escapeHtml(learner.firstName)} ${escapeHtml(learner.lastName)}</td><td dir="ltr">${escapeHtml(learner.parentPhone || '—')}</td><td>${escapeHtml(learner.age || '—')}</td><td>${learner.lessons.toLocaleString('fa-IR')}</td><td>${learner.quizScore.toLocaleString('fa-IR')}</td><td>${learner.challengeScore.toLocaleString('fa-IR')}</td><td>${formatDate(learner.updatedAt)}</td></tr>`).join('')
-    : '<tr><td class="empty" colspan="7">دانش‌آموزی پیدا نشد.</td></tr>';
+    ? learners.map((learner) => `<tr><td>${escapeHtml(learner.firstName)} ${escapeHtml(learner.lastName)}</td><td dir="ltr">${escapeHtml(learner.parentPhone || '—')}</td><td>${escapeHtml(learner.age || '—')}</td><td><span class="admin-status access ${learner.fullAccess ? 'open' : 'closed'}">${learner.fullAccess ? 'باز' : 'بسته'}</span></td><td>${learner.lessons.toLocaleString('fa-IR')}</td><td>${learner.quizScore.toLocaleString('fa-IR')}</td><td>${learner.challengeScore.toLocaleString('fa-IR')}</td><td>${formatDate(learner.updatedAt)}</td></tr>`).join('')
+    : '<tr><td class="empty" colspan="8">دانش‌آموزی پیدا نشد.</td></tr>';
 }
 
 function renderQuestions() {
@@ -49,19 +57,172 @@ function renderQuestions() {
     : '<p class="empty">هنوز سؤالی ثبت نشده است.</p>';
 }
 
+function learnerLabel(learner) {
+  return `${learner.firstName || ''} ${learner.lastName || ''}`.trim() || 'بدون نام';
+}
+
+function showActionStatus(message, isError = false) {
+  actionStatus.textContent = message;
+  actionStatus.classList.toggle('is-error', isError);
+  actionStatus.hidden = false;
+}
+
+function paymentStatusLabel(status) {
+  return status === 'approved' ? 'تأییدشده' : status === 'rejected' ? 'ردشده' : 'در انتظار بررسی';
+}
+
+// ---------- پرداخت‌های کارت‌به‌کارت ----------
+function renderPayments() {
+  const pending = paymentItems.filter((item) => item.status === 'pending').length;
+  if (pendingPaymentCount) pendingPaymentCount.textContent = pending.toLocaleString('fa-IR');
+  if (!paymentItems.length) {
+    paymentsTable.innerHTML = '<tr><td class="empty" colspan="7">هنوز درخواست پرداختی ثبت نشده است.</td></tr>';
+    return;
+  }
+  paymentsTable.innerHTML = paymentItems.map((item) => {
+    const fullName = `${item.firstName} ${item.lastName}`.trim();
+    const shotUrl = item.screenshotUrl ? aynApi(item.screenshotUrl) : '';
+    const shot = shotUrl
+      ? `<a class="payment-shot-link" href="${escapeHtml(shotUrl)}" target="_blank" rel="noopener noreferrer"><img class="payment-shot" src="${escapeHtml(shotUrl)}" alt="اسکرین‌شات پرداخت ${escapeHtml(fullName)}" loading="lazy" /><span>بزرگ‌نمایی</span></a>`
+      : '<span class="class-link-none">—</span>';
+    const selected = paymentLearnerChoice[item.id] || item.grantedLearnerId || item.learnerId || '';
+    const learnerOptions = ['<option value="">انتخاب دانش‌آموز…</option>']
+      .concat(overview.learners.map((learner) => `<option value="${escapeHtml(learner.id)}"${learner.id === selected ? ' selected' : ''}>${escapeHtml(learnerLabel(learner))}${learner.parentPhone ? ` — ${escapeHtml(learner.parentPhone)}` : ''}</option>`))
+      .join('');
+    const actions = [];
+    if (item.status !== 'approved') actions.push(`<button class="row-action approve" type="button" data-approve-payment="${escapeHtml(item.id)}">تأیید و باز کردن دسترسی</button>`);
+    if (item.status === 'pending') actions.push(`<button class="row-action reject" type="button" data-reject-payment="${escapeHtml(item.id)}">رد</button>`);
+    actions.push(`<button class="row-action delete" type="button" data-delete-payment="${escapeHtml(item.id)}">حذف</button>`);
+    return `<tr>
+      <td><div class="admin-class-title"><strong>${escapeHtml(fullName || '—')}</strong>${item.grantedName ? `<small>دسترسی داده‌شده به: ${escapeHtml(item.grantedName)}</small>` : ''}</div></td>
+      <td dir="ltr">${escapeHtml(item.phone || '—')}</td>
+      <td>${shot}</td>
+      <td>${formatDate(item.createdAt)}</td>
+      <td><span class="admin-status payment-${item.status}">${escapeHtml(paymentStatusLabel(item.status))}</span></td>
+      <td><select class="payment-learner-select" data-payment-learner="${escapeHtml(item.id)}" aria-label="انتخاب دانش‌آموز برای ${escapeHtml(fullName || 'این پرداخت')}">${learnerOptions}</select></td>
+      <td><div class="row-actions">${actions.join('')}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadPayments() {
+  try {
+    const response = await fetch(aynApi('/api/admin/payments'), { cache: 'no-store' });
+    if (!response.ok) throw new Error('payments-request-failed');
+    const data = await response.json();
+    paymentItems = Array.isArray(data.payments) ? data.payments : [];
+    renderPayments();
+  } catch {
+    paymentsTable.innerHTML = '<tr><td class="empty" colspan="7">دریافت درخواست‌های پرداخت انجام نشد؛ دوباره تلاش کن.</td></tr>';
+  }
+}
+
+async function approvePayment(id) {
+  const select = paymentsTable.querySelector(`[data-payment-learner="${id}"]`);
+  const learnerId = select ? select.value : '';
+  if (!learnerId) {
+    showActionStatus('اول در ستون «دانش‌آموز» مشخص کن این پرداخت مربوط به کدام حساب است.', true);
+    if (select) select.focus();
+    return;
+  }
+  try {
+    const response = await fetch(aynApi(`/api/admin/payments/${encodeURIComponent(id)}`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'approved', learnerId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'تأیید پرداخت انجام نشد.');
+    delete paymentLearnerChoice[id];
+    showActionStatus(`پرداخت تأیید شد و فصل‌های ۲ تا ۴ برای «${data.payment?.grantedName || 'دانش‌آموز'}» باز شد.`);
+    await loadOverview().catch(() => {});
+  } catch (error) {
+    showActionStatus(error?.message || 'تأیید پرداخت انجام نشد.', true);
+  }
+}
+
+async function rejectPayment(id) {
+  try {
+    const response = await fetch(aynApi(`/api/admin/payments/${encodeURIComponent(id)}`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'rejected' })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'رد درخواست انجام نشد.');
+    delete paymentLearnerChoice[id];
+    showActionStatus('درخواست پرداخت رد شد.');
+    await loadOverview().catch(() => {});
+  } catch (error) {
+    showActionStatus(error?.message || 'رد درخواست انجام نشد.', true);
+  }
+}
+
+async function deletePayment(id) {
+  if (!id || !window.confirm('این درخواست پرداخت و اسکرین‌شاتش حذف شود؟')) return;
+  try {
+    const response = await fetch(aynApi(`/api/admin/payments/${encodeURIComponent(id)}`), { method: 'DELETE' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'حذف درخواست انجام نشد.');
+    delete paymentLearnerChoice[id];
+    showActionStatus('درخواست پرداخت حذف شد.');
+    await loadOverview().catch(() => {});
+  } catch (error) {
+    showActionStatus(error?.message || 'حذف درخواست انجام نشد.', true);
+  }
+}
+
+// ---------- دسترسی دانش‌آموزان به فصل‌های ۲ تا ۴ ----------
+function renderAccess() {
+  const term = accessSearch.value.trim();
+  const learners = overview.learners.filter((learner) => !term || `${learner.firstName} ${learner.lastName} ${learner.parentPhone}`.includes(term));
+  accessTable.innerHTML = learners.length
+    ? learners.map((learner) => `<tr>
+        <td>${escapeHtml(learnerLabel(learner))}</td>
+        <td dir="ltr">${escapeHtml(learner.parentPhone || '—')}</td>
+        <td><span class="admin-status access ${learner.fullAccess ? 'open' : 'closed'}">${learner.fullAccess ? 'باز (فصل‌های ۲ تا ۴)' : 'بسته'}</span></td>
+        <td><button class="row-action ${learner.fullAccess ? 'close-access' : 'approve'}" type="button" data-toggle-access="${escapeHtml(learner.id)}">${learner.fullAccess ? 'بستن دسترسی' : 'باز کردن دسترسی'}</button></td>
+      </tr>`).join('')
+    : '<tr><td class="empty" colspan="4">دانش‌آموزی پیدا نشد.</td></tr>';
+}
+
+async function toggleLearnerAccess(id) {
+  const learner = overview.learners.find((item) => item.id === id);
+  if (!learner) return;
+  const next = !learner.fullAccess;
+  try {
+    const response = await fetch(aynApi(`/api/admin/learners/${encodeURIComponent(id)}/access`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullAccess: next })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'تغییر دسترسی انجام نشد.');
+    showActionStatus(next
+      ? `دسترسی فصل‌های ۲ تا ۴ برای «${learnerLabel(learner)}» باز شد.`
+      : `دسترسی «${learnerLabel(learner)}» بسته شد.`);
+    await loadOverview().catch(() => {});
+  } catch (error) {
+    showActionStatus(error?.message || 'تغییر دسترسی انجام نشد.', true);
+  }
+}
+
 function showDashboard() {
   dashboard.hidden = false;
   document.querySelector('#learner-count').textContent = overview.learners.length.toLocaleString('fa-IR');
   document.querySelector('#question-count').textContent = overview.questions.length.toLocaleString('fa-IR');
   renderLearners();
   renderQuestions();
+  renderPayments();
+  renderAccess();
 }
 
 async function loadOverview() {
   const response = await fetch(aynApi('/api/admin/overview'));
   if (!response.ok) throw new Error('اطلاعات پنل خوانده نشد.');
   const data = await response.json();
-  overview = { learners: Array.isArray(data.learners) ? data.learners : [], questions: Array.isArray(data.questions) ? data.questions : [], feedback: Array.isArray(data.feedback) ? data.feedback : [] };
+  overview = { learners: Array.isArray(data.learners) ? data.learners : [], questions: Array.isArray(data.questions) ? data.questions : [], feedback: Array.isArray(data.feedback) ? data.feedback : [], payments: Array.isArray(data.payments) ? data.payments : [] };
+  paymentItems = overview.payments;
   showDashboard();
 }
 
@@ -308,6 +469,35 @@ classCancelButton.addEventListener('click', resetClassForm);
 classUploadButton.addEventListener('click', uploadClassVideo);
 
 searchField.addEventListener('input', renderLearners);
+
+// ---------- رویدادهای پرداخت کارت‌به‌کارت و دسترسی ----------
+paymentsTable.addEventListener('change', (event) => {
+  const select = event.target.closest('[data-payment-learner]');
+  if (select) paymentLearnerChoice[select.dataset.paymentLearner] = select.value;
+});
+
+paymentsTable.addEventListener('click', (event) => {
+  const approveButton = event.target.closest('[data-approve-payment]');
+  if (approveButton) {
+    approvePayment(approveButton.dataset.approvePayment);
+    return;
+  }
+  const rejectButton = event.target.closest('[data-reject-payment]');
+  if (rejectButton) {
+    rejectPayment(rejectButton.dataset.rejectPayment);
+    return;
+  }
+  const deleteButton = event.target.closest('[data-delete-payment]');
+  if (deleteButton) deletePayment(deleteButton.dataset.deletePayment);
+});
+
+if (paymentsRefreshButton) paymentsRefreshButton.addEventListener('click', loadPayments);
+
+accessTable.addEventListener('click', (event) => {
+  const toggleButton = event.target.closest('[data-toggle-access]');
+  if (toggleButton) toggleLearnerAccess(toggleButton.dataset.toggleAccess);
+});
+if (accessSearch) accessSearch.addEventListener('input', renderAccess);
 
 loadOverview().catch((error) => {
   // صفحهٔ خالی و بی‌توضیح نمی‌گذاریم؛ به مدیر می‌گوییم مشکل کجاست.

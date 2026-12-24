@@ -7,6 +7,19 @@ const courseData = {
 const modal = document.querySelector('#payment-modal');
 const paymentForm = document.querySelector('#payment-form');
 const paymentError = document.querySelector('#payment-error');
+const paymentDone = document.querySelector('#payment-done');
+const paymentFirstName = document.querySelector('#payment-first-name');
+const paymentLastName = document.querySelector('#payment-last-name');
+const paymentPhone = document.querySelector('#payment-phone');
+const paymentShot = document.querySelector('#payment-shot');
+const paymentPreview = document.querySelector('#payment-preview');
+const paymentPreviewImg = document.querySelector('#payment-preview-img');
+const paymentSubmit = document.querySelector('#payment-submit');
+const paymentDoneClose = document.querySelector('#payment-done-close');
+const maxPaymentImageBytes = 8 * 1024 * 1024;
+const allowedPaymentImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
+let paymentPreviewUrl = '';
+let paymentBusy = false;
 
 function updateChecks(scope = document) {
   scope.querySelectorAll('.check').forEach((mark) => {
@@ -38,12 +51,49 @@ if (lessonCount) {
   lessonCount.textContent = `${done.toLocaleString('fa-IR')} از ${marks.length.toLocaleString('fa-IR')} درس تکمیل شده`;
 }
 
+function showPaymentError(message) {
+  paymentError.textContent = message;
+  paymentError.hidden = false;
+}
+
+function clearPaymentPreview() {
+  if (paymentPreviewUrl) URL.revokeObjectURL(paymentPreviewUrl);
+  paymentPreviewUrl = '';
+  paymentPreview.hidden = true;
+  paymentPreviewImg.removeAttribute('src');
+}
+
+function resetPaymentForm() {
+  paymentForm.reset();
+  paymentError.hidden = true;
+  paymentDone.hidden = true;
+  paymentForm.hidden = false;
+  clearPaymentPreview();
+  paymentSubmit.disabled = false;
+  paymentSubmit.textContent = 'ارسال اسکرین‌شات پرداخت';
+  paymentBusy = false;
+}
+
 function closePayment() {
+  if (paymentBusy) return;
   modal.hidden = true;
   paymentError.hidden = true;
 }
 
+// باز کردن بخش پرداخت کارت‌به‌کارت برای فصل‌های قفل‌شده (۲ تا ۴).
+function openPaymentModal() {
+  resetPaymentForm();
+  paymentFirstName.value = localStorage.getItem('aynovaFirstName') || '';
+  paymentLastName.value = localStorage.getItem('aynovaLastName') || '';
+  paymentPhone.value = localStorage.getItem('aynovaParentPhone') || '';
+  modal.hidden = false;
+  if (!paymentFirstName.value) paymentFirstName.focus();
+  else if (!paymentLastName.value) paymentLastName.focus();
+  else paymentShot.focus();
+}
+
 document.querySelector('#payment-close').addEventListener('click', closePayment);
+paymentDoneClose.addEventListener('click', closePayment);
 modal.addEventListener('click', (event) => {
   if (event.target === modal) closePayment();
 });
@@ -54,26 +104,130 @@ document.querySelectorAll('.locked-head').forEach((head) => {
       unlockCourses();
       return;
     }
-    modal.hidden = false;
-    document.querySelector('#card-number').focus();
+    openPaymentModal();
   });
 });
 
-paymentForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const fields = [...paymentForm.querySelectorAll('input')];
-  if (fields.some((field) => !field.value.trim())) {
-    paymentError.hidden = false;
+function paymentPhoneDigits(value) {
+  return String(value || '').replace(/[۰-۹]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)).replace(/\D/g, '');
+}
+
+paymentShot.addEventListener('change', () => {
+  paymentError.hidden = true;
+  clearPaymentPreview();
+  const file = paymentShot.files && paymentShot.files[0];
+  if (!file) return;
+  if (!allowedPaymentImageTypes.includes((file.type || '').toLowerCase())) {
+    paymentShot.value = '';
+    showPaymentError('فقط تصویر JPG، PNG یا WebP مجاز است.');
     return;
   }
-  localStorage.setItem('aynovaFullAccess', 'true');
-  // پیام خوش‌آمد ربات انتخاب‌شده در داشبورد هم یک‌بار نشان داده می‌شود.
-  localStorage.setItem('aynovaNavaWelcomePending', '1');
-  closePayment();
+  if (file.size > maxPaymentImageBytes) {
+    paymentShot.value = '';
+    showPaymentError('حجم تصویر بیش از حد مجاز است؛ حداکثر ۸ مگابایت.');
+    return;
+  }
+  paymentPreviewUrl = URL.createObjectURL(file);
+  paymentPreviewImg.src = paymentPreviewUrl;
+  paymentPreview.hidden = false;
+});
+
+// اسکرین‌شات اول روی سرور بارگذاری می‌شود و بعد نشانی‌اش همراه مشخصات ثبت می‌شود.
+function uploadPaymentImage(file) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', aynApi('/api/uploads/payment'));
+    xhr.setRequestHeader('Content-Type', file.type || 'image/png');
+    xhr.upload.addEventListener('progress', (event) => {
+      if (!event.lengthComputable) return;
+      const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+      paymentSubmit.textContent = `در حال بارگذاری… ${percent.toLocaleString('fa-IR')}٪`;
+    });
+    xhr.addEventListener('load', () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText || '{}');
+      } catch {}
+      if (xhr.status === 201 && data.url) resolve(data);
+      else reject(new Error(data.error || 'بارگذاری اسکرین‌شات انجام نشد؛ دوباره تلاش کن.'));
+    });
+    xhr.addEventListener('error', () => reject(new Error('ارتباط با سرور قطع شد؛ بارگذاری اسکرین‌شات انجام نشد.')));
+    xhr.addEventListener('abort', () => reject(new Error('بارگذاری اسکرین‌شات متوقف شد.')));
+    xhr.send(file);
+  });
+}
+
+paymentForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (paymentBusy) return;
+  paymentError.hidden = true;
+
+  const firstName = paymentFirstName.value.trim();
+  const lastName = paymentLastName.value.trim();
+  const phone = paymentPhoneDigits(paymentPhone.value);
+  const file = paymentShot.files && paymentShot.files[0];
+
+  if (!firstName || !lastName) {
+    showPaymentError('نام و نام خانوادگی را کامل وارد کن.');
+    (firstName ? paymentLastName : paymentFirstName).focus();
+    return;
+  }
+  if (phone && !/^09\d{9}$/.test(phone)) {
+    showPaymentError('شمارهٔ تماس را درست وارد کن؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.');
+    paymentPhone.focus();
+    return;
+  }
+  if (!file) {
+    showPaymentError('اسکرین‌شات پرداخت را انتخاب کن.');
+    paymentShot.focus();
+    return;
+  }
+  if (!allowedPaymentImageTypes.includes((file.type || '').toLowerCase())) {
+    showPaymentError('فقط تصویر JPG، PNG یا WebP مجاز است.');
+    return;
+  }
+  if (file.size > maxPaymentImageBytes) {
+    showPaymentError('حجم تصویر بیش از حد مجاز است؛ حداکثر ۸ مگابایت.');
+    return;
+  }
+
+  paymentBusy = true;
+  paymentSubmit.disabled = true;
+  paymentSubmit.textContent = 'در حال بارگذاری…';
+  try {
+    const uploaded = await uploadPaymentImage(file);
+    paymentSubmit.textContent = 'در حال ثبت درخواست…';
+    const response = await fetch(aynApi('/api/payments'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        phone,
+        learnerId: localStorage.getItem('aynovaLearnerId') || '',
+        screenshotUrl: uploaded.url
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'ثبت درخواست پرداخت انجام نشد؛ دوباره تلاش کن.');
+    // پرداخت فقط پس از بررسی و تأیید مدیر باز می‌شود؛ این‌جا فقط درخواست ثبت می‌شود.
+    paymentForm.hidden = true;
+    paymentDone.hidden = false;
+    paymentDoneClose.focus();
+  } catch (error) {
+    showPaymentError(error?.message || 'ارسال اسکرین‌شات انجام نشد؛ دوباره تلاش کن.');
+  } finally {
+    paymentBusy = false;
+    paymentSubmit.disabled = false;
+    paymentSubmit.textContent = 'ارسال اسکرین‌شات پرداخت';
+  }
+});
+
+// اگر مدیر همین حالا دسترسی را باز کرده باشد، فصل‌های ۲ تا ۴ بدون رفرش باز می‌شوند.
+window.addEventListener('aynova:access-changed', (event) => {
+  if (event.detail?.fullAccess !== true) return;
   unlockCourses();
-  showNavaWelcome();
-  // خرید همان‌جا به سرور هم فرستاده می‌شود تا بخش چت بدون معطلی برای این کاربر باز شود.
-  window.aynovaSync?.save?.();
+  if (!paymentBusy) modal.hidden = true;
 });
 
 // پیام ربات انتخاب‌شده بعد از خرید فصل دوم؛ مثل پیام‌های تبریک در یک باکس نمایش داده می‌شود.

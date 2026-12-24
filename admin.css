@@ -59,3 +59,25 @@ a.class-link-chip:hover { background: #d8f1fa; }
   .class-upload { width: 100%; }
 }
 .class-upload-status.is-error { color: #7a3f2f; background: #fdf1ec; border: 1px solid #f0d3c7; }
+
+/* ---------- پرداخت‌های کارت‌به‌کارت و دسترسی دانش‌آموزان ---------- */
+.summary { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 820px; }
+.admin-action-status { margin-top: 16px; padding: 11px 14px; border: 1px solid #d8ecf3; border-radius: 12px; color: #1f5f7d; background: #eef9fd; font-size: .82rem; }
+.admin-action-status.is-error { border-color: #f1d9d3; color: #8a3b2a; background: #fdf3ef; }
+.admin-action-status[hidden] { display: none; }
+.admin-status.payment-pending { color: #8a6214; background: #fdf3d8; }
+.admin-status.payment-approved { color: #1d6b4b; background: #e1f6ec; }
+.admin-status.payment-rejected { color: #8a3b2a; background: #fbe9e4; }
+.admin-status.access.open { color: #1d6b4b; background: #e1f6ec; }
+.admin-status.access.closed { color: #566b83; background: #eef2f6; }
+.payment-learner-select { height: 38px; min-width: 180px; max-width: 240px; padding: 0 10px; border: 1px solid #d7e4eb; border-radius: 10px; outline: 0; color: #102243; background: #fff; font: inherit; font-size: .78rem; }
+.payment-learner-select:focus { border-color: #65c4e4; box-shadow: 0 0 0 4px #b7e4f755; }
+.payment-shot-link { display: inline-grid; justify-items: center; gap: 4px; color: #4b6a85; font-size: .68rem; text-decoration: none; }
+.payment-shot-link:hover span { text-decoration: underline; }
+.payment-shot { width: 74px; height: 54px; border: 1px solid #dfeaf0; border-radius: 9px; object-fit: cover; background: #f6fafc; }
+.row-action.approve { color: #1d6b4b; background: #e1f6ec; }
+.row-action.reject { color: #8a6214; background: #fdf3d8; }
+.row-action.close-access { color: #8a3b2a; background: #fbe9e4; }
+.payments-table { min-width: 980px; }
+#access-search { width: min(100%, 280px); height: 40px; font-size: .82rem; }
+@media (max-width: 600px) { .summary { grid-template-columns: 1fr 1fr; } #access-search { width: 100%; } }
