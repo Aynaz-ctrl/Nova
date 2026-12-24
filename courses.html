@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="courses.css?v=30" />
+    <link rel="stylesheet" href="courses.css?v=31" />
     <link rel="stylesheet" href="celebration.css?v=5" />
     <link rel="stylesheet" href="mobile-nav.css?v=5" />
     <link rel="stylesheet" href="mobile-layout.css?v=5" /><link rel="stylesheet" href="theme.css?v=12" /><link rel="stylesheet" href="playful.css?v=9" /><link rel="stylesheet" href="principles.css?v=3" /><link rel="stylesheet" href="icons.css?v=2" />
@@ -18,7 +18,7 @@
     <script src="mobile-nav.js?v=3" defer></script>
     <script src="celebration.js?v=4" defer></script>
     <script src="nava-identity.js?v=1" defer></script>
-    <script src="courses.js?v=16" defer></script>
+    <script src="courses.js?v=17" defer></script>
       <link rel="stylesheet" href="enamad.css?v=1" />
   </head>
   <body>
@@ -69,13 +69,14 @@
         <button class="payment-close" id="payment-close" type="button" aria-label="بستن">×</button>
         <p class="payment-eyebrow">پرداخت کارت به کارت</p>
         <h2 id="payment-title">باز کردن فصل‌های ۲ تا ۴</h2>
-        <div class="payment-plan"><strong>دسترسی به فصل‌های ۲ تا ۴</strong><span>مبلغ: ۱٬۵۰۰٬۰۰۰ تومان</span></div>
-        <div class="payment-card-box">
+        <div class="payment-plan" data-payment-only><strong>دسترسی به فصل‌های ۲ تا ۴</strong><span>مبلغ: ۱٬۵۰۰٬۰۰۰ تومان</span></div>
+        <div class="payment-card-box" data-payment-only>
           <span>مبلغ را به این شماره کارت واریز کن</span>
           <strong class="payment-card-number" dir="ltr">**** **** **** ****</strong>
           <small>شماره کارت به‌زودی همین‌جا قرار می‌گیرد.</small>
         </div>
-        <p class="payment-note">بعد از واریز، اسکرین‌شات پرداخت را همین‌جا بارگذاری کن تا بررسی شود و فصل‌های ۲ تا ۴ برایت باز شود.</p>
+        <p class="payment-note" data-payment-only>بعد از واریز، اسکرین‌شات پرداخت را همین‌جا بارگذاری کن تا بررسی شود و فصل‌های ۲ تا ۴ برایت باز شود.</p>
+        <p class="payment-resubmit-note" id="payment-resubmit-note" hidden>اسکرین‌شات جدیدی که بفرستی جای درخواست قبلی را می‌گیرد و دوباره بررسی می‌شود.</p>
         <form id="payment-form" novalidate>
           <div class="payment-fields">
             <label>نام<input id="payment-first-name" type="text" maxlength="50" autocomplete="given-name" required /></label>
@@ -89,10 +90,32 @@
           <p class="payment-error" id="payment-error" role="alert" hidden></p>
           <button class="payment-submit" id="payment-submit" type="submit">ارسال اسکرین‌شات پرداخت</button>
         </form>
+        <div class="payment-status" id="payment-status" hidden>
+          <span class="payment-status-icon" id="payment-status-icon" aria-hidden="true"></span>
+          <p class="payment-eyebrow" id="payment-status-eyebrow"></p>
+          <strong class="payment-status-title" id="payment-status-title"></strong>
+          <p class="payment-status-text" id="payment-status-text"></p>
+          <p class="payment-status-date" id="payment-status-date" hidden></p>
+          <button class="payment-submit" id="payment-status-resubmit" type="button">اشتباه ارسال کردم؛ اسکرین‌شات جدید می‌فرستم</button>
+          <button class="payment-submit payment-submit-ghost" id="payment-status-close" type="button">باشه</button>
+        </div>
         <div class="payment-done" id="payment-done" hidden>
           <strong>درخواستت ثبت شد ✅</strong>
-          <p>اسکرین‌شات پرداختت برای بررسی فرستاده شد. بعد از تأیید، فصل‌های ۲ تا ۴ برایت باز می‌شود؛ کافی است بعداً صفحه را دوباره باز کنی.</p>
+          <p>اسکرین‌شات پرداختت برای بررسی فرستاده شد. هر وقت روی فصل‌های قفل‌شده بزنی، وضعیت بررسی را می‌بینی؛ بعد از تأیید، فصل‌های ۲ تا ۴ خودکار برایت باز می‌شود.</p>
           <button class="payment-submit" id="payment-done-close" type="button">باشه</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="payment-overlay" id="payment-notice" hidden>
+      <section class="payment-modal payment-notice" role="dialog" aria-modal="true" aria-labelledby="payment-notice-title">
+        <div class="payment-notice-icon" id="payment-notice-icon" aria-hidden="true"></div>
+        <p class="payment-eyebrow">پرداخت کارت به کارت</p>
+        <h2 id="payment-notice-title"></h2>
+        <p class="payment-notice-text" id="payment-notice-text"></p>
+        <div class="payment-notice-actions">
+          <button class="payment-submit" id="payment-notice-resubmit" type="button" hidden>اشتباه ارسال کردم؛ اسکرین‌شات جدید می‌فرستم</button>
+          <button class="payment-submit payment-submit-ghost" id="payment-notice-close" type="button">باشه</button>
         </div>
       </section>
     </div>

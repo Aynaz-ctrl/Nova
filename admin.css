@@ -68,6 +68,10 @@ a.class-link-chip:hover { background: #d8f1fa; }
 .admin-status.payment-pending { color: #8a6214; background: #fdf3d8; }
 .admin-status.payment-approved { color: #1d6b4b; background: #e1f6ec; }
 .admin-status.payment-rejected { color: #8a3b2a; background: #fbe9e4; }
+.admin-status.payment-replaced { color: #566b83; background: #eef2f6; }
+.payment-status-note { display: block; margin-top: 4px; color: #8493a8; font-size: .68rem; }
+.payment-tag { display: inline-block; padding: 2px 8px; border-radius: 99px; color: #236a89; background: #e2f4fb; font-size: .66rem; font-weight: 800; }
+.payments-table tr.is-replaced td { opacity: .68; }
 .admin-status.access.open { color: #1d6b4b; background: #e1f6ec; }
 .admin-status.access.closed { color: #566b83; background: #eef2f6; }
 .payment-learner-select { height: 38px; min-width: 180px; max-width: 240px; padding: 0 10px; border: 1px solid #d7e4eb; border-radius: 10px; outline: 0; color: #102243; background: #fff; font: inherit; font-size: .78rem; }

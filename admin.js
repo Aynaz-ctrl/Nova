@@ -68,7 +68,7 @@ function showActionStatus(message, isError = false) {
 }
 
 function paymentStatusLabel(status) {
-  return status === 'approved' ? 'تأییدشده' : status === 'rejected' ? 'ردشده' : 'در انتظار بررسی';
+  return status === 'approved' ? 'تأییدشده' : status === 'rejected' ? 'ردشده' : status === 'replaced' ? 'جایگزین‌شده' : 'در انتظار بررسی';
 }
 
 // ---------- پرداخت‌های کارت‌به‌کارت ----------
@@ -90,15 +90,20 @@ function renderPayments() {
       .concat(overview.learners.map((learner) => `<option value="${escapeHtml(learner.id)}"${learner.id === selected ? ' selected' : ''}>${escapeHtml(learnerLabel(learner))}${learner.parentPhone ? ` — ${escapeHtml(learner.parentPhone)}` : ''}</option>`))
       .join('');
     const actions = [];
-    if (item.status !== 'approved') actions.push(`<button class="row-action approve" type="button" data-approve-payment="${escapeHtml(item.id)}">تأیید و باز کردن دسترسی</button>`);
+    if (item.status !== 'approved' && item.status !== 'replaced') actions.push(`<button class="row-action approve" type="button" data-approve-payment="${escapeHtml(item.id)}">تأیید و باز کردن دسترسی</button>`);
     if (item.status === 'pending') actions.push(`<button class="row-action reject" type="button" data-reject-payment="${escapeHtml(item.id)}">رد</button>`);
     actions.push(`<button class="row-action delete" type="button" data-delete-payment="${escapeHtml(item.id)}">حذف</button>`);
-    return `<tr>
-      <td><div class="admin-class-title"><strong>${escapeHtml(fullName || '—')}</strong>${item.grantedName ? `<small>دسترسی داده‌شده به: ${escapeHtml(item.grantedName)}</small>` : ''}</div></td>
+    const statusNote = item.status === 'replaced'
+      ? '<small class="payment-status-note">با اسکرین‌شات جدیدتر جایگزین شد</small>'
+      : item.reviewedAt
+        ? `<small class="payment-status-note">${formatDate(item.reviewedAt)}</small>`
+        : '';
+    return `<tr${item.status === 'replaced' ? ' class="is-replaced"' : ''}>
+      <td><div class="admin-class-title"><strong>${escapeHtml(fullName || '—')}</strong>${item.resubmitted ? '<small><span class="payment-tag">ارسال مجدد</span></small>' : ''}${item.grantedName ? `<small>دسترسی داده‌شده به: ${escapeHtml(item.grantedName)}</small>` : ''}</div></td>
       <td dir="ltr">${escapeHtml(item.phone || '—')}</td>
       <td>${shot}</td>
       <td>${formatDate(item.createdAt)}</td>
-      <td><span class="admin-status payment-${item.status}">${escapeHtml(paymentStatusLabel(item.status))}</span></td>
+      <td><span class="admin-status payment-${item.status}">${escapeHtml(paymentStatusLabel(item.status))}</span>${statusNote}</td>
       <td><select class="payment-learner-select" data-payment-learner="${escapeHtml(item.id)}" aria-label="انتخاب دانش‌آموز برای ${escapeHtml(fullName || 'این پرداخت')}">${learnerOptions}</select></td>
       <td><div class="row-actions">${actions.join('')}</div></td>
     </tr>`;
@@ -113,7 +118,7 @@ async function loadPayments() {
     paymentItems = Array.isArray(data.payments) ? data.payments : [];
     renderPayments();
   } catch {
-    paymentsTable.innerHTML = '<tr><td class="empty" colspan="7">دریافت درخواست‌های پرداخت انجام نشد؛ دوباره تلاش کن.</td></tr>';
+    if (!paymentItems.length) paymentsTable.innerHTML = '<tr><td class="empty" colspan="7">دریافت درخواست‌های پرداخت انجام نشد؛ دوباره تلاش کن.</td></tr>';
   }
 }
 
@@ -492,6 +497,10 @@ paymentsTable.addEventListener('click', (event) => {
 });
 
 if (paymentsRefreshButton) paymentsRefreshButton.addEventListener('click', loadPayments);
+// لیست پرداخت‌ها هر ۲۰ ثانیه خودکار تازه می‌شود تا اسکرین‌شات تازه‌ای که دانش‌آموز فرستاده در پنل ظاهر شود.
+setInterval(() => {
+  if (!document.hidden) loadPayments();
+}, 20000);
 
 accessTable.addEventListener('click', (event) => {
   const toggleButton = event.target.closest('[data-toggle-access]');

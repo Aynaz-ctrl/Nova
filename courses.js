@@ -16,10 +16,30 @@ const paymentPreview = document.querySelector('#payment-preview');
 const paymentPreviewImg = document.querySelector('#payment-preview-img');
 const paymentSubmit = document.querySelector('#payment-submit');
 const paymentDoneClose = document.querySelector('#payment-done-close');
+const paymentStatus = document.querySelector('#payment-status');
+const paymentStatusIcon = document.querySelector('#payment-status-icon');
+const paymentStatusEyebrow = document.querySelector('#payment-status-eyebrow');
+const paymentStatusTitle = document.querySelector('#payment-status-title');
+const paymentStatusText = document.querySelector('#payment-status-text');
+const paymentStatusDate = document.querySelector('#payment-status-date');
+const paymentStatusResubmit = document.querySelector('#payment-status-resubmit');
+const paymentStatusClose = document.querySelector('#payment-status-close');
+const paymentResubmitNote = document.querySelector('#payment-resubmit-note');
+const paymentOnlyParts = [...modal.querySelectorAll('[data-payment-only]')];
+const notice = document.querySelector('#payment-notice');
+const noticeIcon = document.querySelector('#payment-notice-icon');
+const noticeTitle = document.querySelector('#payment-notice-title');
+const noticeText = document.querySelector('#payment-notice-text');
+const noticeResubmit = document.querySelector('#payment-notice-resubmit');
+const noticeClose = document.querySelector('#payment-notice-close');
 const maxPaymentImageBytes = 8 * 1024 * 1024;
 const allowedPaymentImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
 let paymentPreviewUrl = '';
 let paymentBusy = false;
+let paymentState = null;
+let paymentStateRequest = null;
+let paymentResubmitMode = false;
+let paymentFormTouched = false;
 
 function updateChecks(scope = document) {
   scope.querySelectorAll('.check').forEach((mark) => {
@@ -63,15 +83,130 @@ function clearPaymentPreview() {
   paymentPreviewImg.removeAttribute('src');
 }
 
+function paymentStatusInfo(status) {
+  if (status === 'approved') {
+    return {
+      icon: '✓',
+      eyebrow: 'تأیید شد',
+      title: 'پرداختت تأیید شد ✅',
+      text: 'اسکرین‌شات پرداختت بررسی و تأیید شد. فصل‌های ۲ تا ۴ برایت باز شد؛ می‌تونی همین حالا شروع کنی.',
+      resubmit: false,
+      closeLabel: 'شروع فصل‌ها'
+    };
+  }
+  if (status === 'rejected') {
+    return {
+      icon: '✕',
+      eyebrow: 'بررسی شد',
+      title: 'اسکرین‌شاتت تأیید نشد',
+      text: 'اسکرین‌شات پرداختت بررسی شد ولی تأیید نشد. اگه اشتباهی فرستادی یا اسکرین‌شات درست نبود، می‌تونی دوباره بفرستی تا دوباره بررسی شود.',
+      resubmit: true,
+      resubmitLabel: 'ارسال دوبارهٔ اسکرین‌شات',
+      closeLabel: 'باشه'
+    };
+  }
+  return {
+    icon: '⏳',
+    eyebrow: 'در حال بررسی',
+    title: 'اسکرین‌شاتت در حال بررسیه',
+    text: 'اسکرین‌شات پرداختت ثبت شده و داره بررسی می‌شه. به‌محض تأیید، فصل‌های ۲ تا ۴ خودکار برات باز می‌شه؛ لازم نیست دوباره بفرستی.',
+    resubmit: true,
+    resubmitLabel: 'اشتباه ارسال کردم؛ اسکرین‌شات جدید می‌فرستم',
+    closeLabel: 'باشه'
+  };
+}
+
+function setPaymentView(view) {
+  paymentForm.hidden = view !== 'form';
+  paymentDone.hidden = view !== 'done';
+  paymentStatus.hidden = view !== 'status';
+  paymentOnlyParts.forEach((part) => { part.hidden = view !== 'form'; });
+  if (view === 'status') renderPaymentStatus();
+  if (paymentResubmitNote) paymentResubmitNote.hidden = !(view === 'form' && paymentResubmitMode);
+}
+
+function renderPaymentStatus() {
+  const status = paymentState?.status || 'pending';
+  const info = paymentStatusInfo(status);
+  paymentStatusIcon.textContent = info.icon;
+  paymentStatusIcon.className = `payment-status-icon is-${status}`;
+  paymentStatusEyebrow.textContent = info.eyebrow;
+  paymentStatusTitle.textContent = info.title;
+  paymentStatusText.textContent = info.text;
+  paymentStatusResubmit.textContent = info.resubmitLabel || '';
+  paymentStatusResubmit.hidden = !info.resubmit;
+  paymentStatusClose.textContent = info.closeLabel;
+  if (paymentState?.createdAt) {
+    paymentStatusDate.textContent = `تاریخ ارسال: ${new Date(paymentState.createdAt).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+    paymentStatusDate.hidden = false;
+  } else {
+    paymentStatusDate.hidden = true;
+  }
+}
+
+function showPaymentNotice(status) {
+  const info = paymentStatusInfo(status);
+  noticeIcon.textContent = info.icon;
+  noticeIcon.className = `payment-notice-icon is-${status}`;
+  noticeTitle.textContent = status === 'approved' ? 'پرداختت تأیید شد ✅' : 'اسکرین‌شاتت تأیید نشد';
+  noticeText.textContent = info.text;
+  noticeResubmit.textContent = info.resubmitLabel || '';
+  noticeResubmit.hidden = !info.resubmit;
+  if (!paymentBusy) modal.hidden = true;
+  notice.hidden = false;
+  noticeClose.focus();
+}
+
+// نتیجهٔ بررسی (تأیید یا رد) فقط یک‌بار برای دانش‌آموز به‌صورت باکس پیام نشان داده می‌شود.
+function announcePaymentReview() {
+  const status = paymentState?.status;
+  if (status !== 'approved' && status !== 'rejected') return;
+  const key = `${paymentState.id}:${status}`;
+  if (localStorage.getItem('aynovaPaymentSeen') === key) return;
+  localStorage.setItem('aynovaPaymentSeen', key);
+  showPaymentNotice(status);
+}
+
+// وضعیت آخرین درخواست پرداخت دانش‌آموز را از سرور می‌گیرد (در انتظار / تأیید شد / رد شد).
+async function refreshPaymentState() {
+  const learnerId = localStorage.getItem('aynovaLearnerId');
+  if (!learnerId) return paymentState;
+  if (paymentStateRequest) return paymentStateRequest;
+  paymentStateRequest = (async () => {
+    try {
+      const response = await fetch(aynApi(`/api/learners/${encodeURIComponent(learnerId)}/payment`), { cache: 'no-store' });
+      if (!response.ok) return paymentState;
+      const data = await response.json();
+      paymentState = data.payment && typeof data.payment === 'object' ? data.payment : null;
+      if (data.fullAccess === true) {
+        localStorage.setItem('aynovaFullAccess', 'true');
+        unlockCourses();
+      }
+      const status = paymentState?.status;
+      if (!modal.hidden && !paymentBusy && !paymentResubmitMode && !paymentFormTouched && (status === 'pending' || status === 'rejected' || status === 'approved')) {
+        setPaymentView('status');
+      }
+      announcePaymentReview();
+      return paymentState;
+    } catch {
+      return paymentState;
+    } finally {
+      paymentStateRequest = null;
+    }
+  })();
+  return paymentStateRequest;
+}
+
 function resetPaymentForm() {
   paymentForm.reset();
   paymentError.hidden = true;
-  paymentDone.hidden = true;
-  paymentForm.hidden = false;
+  paymentResubmitMode = false;
+  paymentFormTouched = false;
   clearPaymentPreview();
   paymentSubmit.disabled = false;
   paymentSubmit.textContent = 'ارسال اسکرین‌شات پرداخت';
   paymentBusy = false;
+  setPaymentView('form');
 }
 
 function closePayment() {
@@ -80,22 +215,68 @@ function closePayment() {
   paymentError.hidden = true;
 }
 
-// باز کردن بخش پرداخت کارت‌به‌کارت برای فصل‌های قفل‌شده (۲ تا ۴).
-function openPaymentModal() {
-  resetPaymentForm();
-  paymentFirstName.value = localStorage.getItem('aynovaFirstName') || '';
-  paymentLastName.value = localStorage.getItem('aynovaLastName') || '';
-  paymentPhone.value = localStorage.getItem('aynovaParentPhone') || '';
-  modal.hidden = false;
+function focusPaymentFirstField() {
   if (!paymentFirstName.value) paymentFirstName.focus();
   else if (!paymentLastName.value) paymentLastName.focus();
   else paymentShot.focus();
 }
 
+// باز کردن پنجرهٔ پرداخت؛ اگر قبلاً اسکرین‌شات فرستاده باشد، وضعیت بررسی‌اش نشان داده می‌شود.
+function openPaymentModal({ resubmit = false } = {}) {
+  resetPaymentForm();
+  paymentFirstName.value = localStorage.getItem('aynovaFirstName') || '';
+  paymentLastName.value = localStorage.getItem('aynovaLastName') || '';
+  paymentPhone.value = localStorage.getItem('aynovaParentPhone') || '';
+  modal.hidden = false;
+  const status = paymentState?.status;
+  if (!resubmit && (status === 'pending' || status === 'rejected' || status === 'approved')) {
+    setPaymentView('status');
+    paymentStatusClose.focus();
+  } else {
+    if (resubmit) {
+      paymentResubmitMode = true;
+      setPaymentView('form');
+    }
+    focusPaymentFirstField();
+  }
+  refreshPaymentState();
+}
+
+// دکمهٔ «اشتباه ارسال کردم» فرم را برمی‌گرداند تا اسکرین‌شات جدید فرستاده شود.
+function startPaymentResubmit() {
+  paymentResubmitMode = true;
+  paymentFormTouched = true;
+  paymentError.hidden = true;
+  setPaymentView('form');
+  focusPaymentFirstField();
+}
+
+paymentForm.addEventListener('input', () => { paymentFormTouched = true; });
+
 document.querySelector('#payment-close').addEventListener('click', closePayment);
 paymentDoneClose.addEventListener('click', closePayment);
+paymentStatusClose.addEventListener('click', () => {
+  closePayment();
+  if (paymentState?.status === 'approved') unlockCourses();
+});
+paymentStatusResubmit.addEventListener('click', startPaymentResubmit);
 modal.addEventListener('click', (event) => {
   if (event.target === modal) closePayment();
+});
+
+noticeClose.addEventListener('click', () => {
+  notice.hidden = true;
+  if (paymentState?.status === 'approved') unlockCourses();
+});
+noticeResubmit.addEventListener('click', () => {
+  notice.hidden = true;
+  openPaymentModal({ resubmit: true });
+});
+notice.addEventListener('click', (event) => {
+  if (event.target === notice) notice.hidden = true;
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !notice.hidden) notice.hidden = true;
 });
 
 document.querySelectorAll('.locked-head').forEach((head) => {
@@ -113,6 +294,7 @@ function paymentPhoneDigits(value) {
 }
 
 paymentShot.addEventListener('change', () => {
+  paymentFormTouched = true;
   paymentError.hidden = true;
   clearPaymentPreview();
   const file = paymentShot.files && paymentShot.files[0];
@@ -211,8 +393,10 @@ paymentForm.addEventListener('submit', async (event) => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'ثبت درخواست پرداخت انجام نشد؛ دوباره تلاش کن.');
     // پرداخت فقط پس از بررسی و تأیید مدیر باز می‌شود؛ این‌جا فقط درخواست ثبت می‌شود.
-    paymentForm.hidden = true;
-    paymentDone.hidden = false;
+    paymentState = data.payment && typeof data.payment === 'object'
+      ? data.payment
+      : { id: '', status: 'pending', createdAt: new Date().toISOString() };
+    setPaymentView('done');
     paymentDoneClose.focus();
   } catch (error) {
     showPaymentError(error?.message || 'ارسال اسکرین‌شات انجام نشد؛ دوباره تلاش کن.');
@@ -225,10 +409,14 @@ paymentForm.addEventListener('submit', async (event) => {
 
 // اگر مدیر همین حالا دسترسی را باز کرده باشد، فصل‌های ۲ تا ۴ بدون رفرش باز می‌شوند.
 window.addEventListener('aynova:access-changed', (event) => {
-  if (event.detail?.fullAccess !== true) return;
-  unlockCourses();
-  if (!paymentBusy) modal.hidden = true;
+  if (event.detail?.fullAccess === true) {
+    unlockCourses();
+    if (!paymentBusy) modal.hidden = true;
+  }
+  refreshPaymentState();
 });
+
+if (localStorage.getItem('aynovaLearnerId')) refreshPaymentState();
 
 // پیام ربات انتخاب‌شده بعد از خرید فصل دوم؛ مثل پیام‌های تبریک در یک باکس نمایش داده می‌شود.
 function showNavaWelcome() {

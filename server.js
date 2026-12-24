@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { addFeedback, addMessage, addQuestion, adminOverview, createPaymentRequest, dataDirectory, deleteOnlineClass, deletePaymentRequest, findLearner, getLearner, listOnlineClasses, listPaymentRequests, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, setLearnerAccess, updatePaymentRequest, upsertLearner, weeklyLeaders } = require('./database');
+const { addFeedback, addMessage, addQuestion, adminOverview, createPaymentRequest, dataDirectory, deleteOnlineClass, deletePaymentRequest, findLearner, getLearner, latestPaymentForLearner, listOnlineClasses, listPaymentRequests, purchaseRoomItem, roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, setLearnerAccess, updatePaymentRequest, upsertLearner, weeklyLeaders } = require('./database');
 const { generateReply } = require('./ai-client');
 const NavaBrain = require('./nava-brain.js');
 const { synthesizeSpeech, stopSpeechWorker } = require('./tts.js');
@@ -668,6 +668,18 @@ const server = http.createServer(async (request, response) => {
         return;
       }
       sendJson(response, 200, { learner: publicLearner(learner) });
+      return;
+    }
+
+    // وضعیت آخرین درخواست پرداخت دانش‌آموز برای نمایش «در حال بررسی / تأیید شد / رد شد».
+    const learnerPaymentMatch = url.pathname.match(/^\/api\/learners\/([a-zA-Z0-9-]{10,80})\/payment$/);
+    if (request.method === 'GET' && learnerPaymentMatch) {
+      const learner = getLearner(learnerPaymentMatch[1]);
+      if (!learner) {
+        sendJson(response, 404, { error: 'پروفایل پیدا نشد.' });
+        return;
+      }
+      sendJson(response, 200, { payment: latestPaymentForLearner(learnerPaymentMatch[1]), fullAccess: Boolean(learner.fullAccess) });
       return;
     }
 

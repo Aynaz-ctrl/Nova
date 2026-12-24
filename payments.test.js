@@ -95,3 +95,32 @@ test('ذخیرهٔ پیشرفت از سمت دانش‌آموز دسترسی ب�
   assert.equal(Boolean(updated.fullAccess), false);
   assert.equal(updated.lessons['1-1'], true);
 });
+
+test('ارسال دوبارهٔ اسکرین‌شات، درخواست قبلی را جایگزین و نسخهٔ جدید را ثبت می‌کند', () => {
+  const learner = makeLearner('رضا', 'نوری');
+  const first = database.createPaymentRequest({ firstName: 'رضا', lastName: 'نوری', learnerId: learner.id, screenshotUrl: sampleShot });
+  assert.equal(first.item.status, 'pending');
+  assert.equal(first.item.resubmitted, false);
+  assert.equal(database.latestPaymentForLearner(learner.id).id, first.item.id);
+
+  const secondShot = '/uploads/payments/aaaa1111-bbbb-2222-cccc-333344445555.png';
+  const second = database.createPaymentRequest({ firstName: 'رضا', lastName: 'نوری', learnerId: learner.id, screenshotUrl: secondShot });
+  assert.equal(second.item.status, 'pending');
+  assert.equal(second.item.resubmitted, true);
+  assert.equal(second.item.screenshotUrl, secondShot);
+
+  const mine = database.listPaymentRequests().filter((item) => item.firstName === 'رضا' && item.lastName === 'نوری');
+  assert.equal(mine.length, 2);
+  assert.equal(mine.find((item) => item.id === first.item.id).status, 'replaced');
+  assert.equal(database.latestPaymentForLearner(learner.id).id, second.item.id);
+  assert.equal(database.latestPaymentForLearner(learner.id).screenshotUrl, secondShot);
+
+  database.updatePaymentRequest(second.item.id, { status: 'rejected' });
+  assert.equal(database.latestPaymentForLearner(learner.id).status, 'rejected');
+  assert.equal(database.latestPaymentForLearner('missing-learner-id'), null);
+
+  const approved = database.createPaymentRequest({ firstName: 'رضا', lastName: 'نوری', learnerId: learner.id, screenshotUrl: sampleShot });
+  const ok = database.updatePaymentRequest(approved.item.id, { status: 'approved', learnerId: learner.id });
+  assert.equal(ok.status, 200);
+  assert.equal(database.latestPaymentForLearner(learner.id).status, 'approved');
+});

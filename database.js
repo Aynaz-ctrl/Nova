@@ -243,7 +243,7 @@ function deleteOnlineClass(id) {
 // ---------- پرداخت کارت‌به‌کارت و دسترسی دانش‌آموزان ----------
 // تا راه‌افتادن درگاه پرداخت، دانش‌آموز اسکرین‌شات واریز را می‌فرستد و مدیر
 // از پنل، درخواست را بررسی و دسترسی فصل‌های ۲ تا ۴ را برای حساب دانش‌آموز باز می‌کند.
-const PAYMENT_STATUSES = ['pending', 'approved', 'rejected'];
+const PAYMENT_STATUSES = ['pending', 'approved', 'rejected', 'replaced'];
 const PAYMENT_PLAN = 'chapters-2-4';
 const PAYMENT_AMOUNT = 1500000;
 // نشانی اسکرین‌شات فقط از پوشهٔ خودمان و با نام تصادفی ساخته‌شده در سرور پذیرفته می‌شود.
@@ -283,6 +283,7 @@ function cleanPaymentRequest(item) {
     status,
     grantedLearnerId: item.grantedLearnerId || '',
     grantedName: item.grantedName || '',
+    resubmitted: Boolean(item.resubmitted),
     createdAt: item.createdAt || item.updatedAt || '',
     updatedAt: item.updatedAt || item.createdAt || '',
     reviewedAt: item.reviewedAt || ''
@@ -305,11 +306,26 @@ function createPaymentRequest(raw) {
   const database = read();
   database.paymentRequests = Array.isArray(database.paymentRequests) ? database.paymentRequests : [];
   const now = new Date().toISOString();
+  // اگر حساب دانش‌آموز شناخته‌شده نبود، پیوند خالی می‌ماند تا مدیر خودش انتخاب کند.
+  const learnerId = parsed.value.learnerId && database.learners[parsed.value.learnerId] ? parsed.value.learnerId : '';
+  // اگر دانش‌آموز دوباره اسکرین‌شات فرستاده باشد (مثلاً اشتباه ارسال کرده)، درخواست‌های
+  // «در انتظار» قبلی‌اش جایگزین‌شده علامت می‌خورند تا مدیر فقط آخرین اسکرین‌شات را بررسی کند.
+  let resubmitted = false;
+  if (learnerId) {
+    database.paymentRequests.forEach((existing) => {
+      if (!existing || existing.learnerId !== learnerId) return;
+      resubmitted = true;
+      if (existing.status === 'pending') {
+        existing.status = 'replaced';
+        existing.updatedAt = now;
+      }
+    });
+  }
   const item = {
     id: randomUUID(),
     ...parsed.value,
-    // اگر حساب دانش‌آموز شناخته‌شده نبود، پیوند خالی می‌ماند تا مدیر خودش انتخاب کند.
-    learnerId: parsed.value.learnerId && database.learners[parsed.value.learnerId] ? parsed.value.learnerId : '',
+    learnerId,
+    resubmitted,
     plan: PAYMENT_PLAN,
     amount: PAYMENT_AMOUNT,
     status: 'pending',
@@ -323,6 +339,21 @@ function createPaymentRequest(raw) {
   database.paymentRequests = database.paymentRequests.slice(-1000);
   write(database);
   return { status: 201, item: cleanPaymentRequest(item) };
+}
+
+// آخرین درخواست پرداخت یک دانش‌آموز برای نشان‌دادن وضعیت به خودش (در انتظار / تأیید / رد).
+function latestPaymentForLearner(learnerId) {
+  if (typeof learnerId !== 'string' || !/^[a-zA-Z0-9-]{10,80}$/.test(learnerId)) return null;
+  const database = read();
+  const payments = Array.isArray(database.paymentRequests) ? database.paymentRequests : [];
+  for (let index = payments.length - 1; index >= 0; index -= 1) {
+    const item = payments[index];
+    if (!item || typeof item !== 'object' || item.learnerId !== learnerId) continue;
+    // درخواستی که با ارسال جدید جایگزین شده دیگر درخواست فعالی نیست.
+    if (item.status === 'replaced') return null;
+    return cleanPaymentRequest(item);
+  }
+  return null;
 }
 
 function updatePaymentRequest(id, raw) {
@@ -711,7 +742,7 @@ function findLearner({ firstName = '', lastName = '', phone = '' }) {
 
 module.exports = {
   addFeedback, addMessage, addQuestion, adminOverview, createPaymentRequest, dataDirectory, deleteOnlineClass,
-  deletePaymentRequest, findLearner, getLearner, listOnlineClasses, listPaymentRequests, purchaseRoomItem,
+  deletePaymentRequest, findLearner, getLearner, latestPaymentForLearner, listOnlineClasses, listPaymentRequests, purchaseRoomItem,
   roomConfig, roomFor, saveOnlineClass, saveProgress, saveRoom, saveRoomConfig, setLearnerAccess,
   updatePaymentRequest, upsertLearner, weeklyLeaders
 };

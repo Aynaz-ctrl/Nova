@@ -30,3 +30,20 @@
 .payment-done strong { color: #0f1e3f; font-size: 1.05rem; }
 .payment-done p { margin: 0; color: #58738b; font-size: .84rem; line-height: 1.9; }
 .payment-submit:disabled { cursor: wait; opacity: .7; }
+.payment-modal [hidden] { display: none !important; }
+.payment-submit-ghost { color: #0f1e3f; background: #eef5f8; }
+.payment-submit-ghost:hover { background: #e2eef3; }
+.payment-resubmit-note { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #f3e0a8; border-radius: 12px; color: #7a5a12; background: #fdf7e3; font-size: .78rem; line-height: 1.8; }
+.payment-status { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.payment-status .payment-submit { width: 100%; }
+.payment-status-icon, .payment-notice-icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; font-size: 1.6rem; font-weight: 800; }
+.payment-status-icon.is-pending { color: #8a6214; background: #fdf3d8; }
+.payment-status-icon.is-approved, .payment-notice-icon.is-approved { color: #1d6b4b; background: #e1f6ec; }
+.payment-status-icon.is-rejected, .payment-notice-icon.is-rejected { color: #8a3b2a; background: #fbe9e4; }
+.payment-status-title { color: #0f1e3f; font-size: 1.08rem; }
+.payment-status-text, .payment-notice-text { margin: 0; color: #58738b; font-size: .86rem; line-height: 1.95; }
+.payment-status-date { margin: 0; color: #8b98ab; font-size: .74rem; }
+.payment-notice { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.payment-notice h2 { margin: 0; font-size: 1.45rem; }
+.payment-notice-actions { display: grid; gap: 8px; width: 100%; margin-top: 6px; }
+.payment-notice-actions .payment-submit { width: 100%; }
