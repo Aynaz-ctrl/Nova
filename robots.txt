@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+Disallow: /progress.html
+Disallow: /notebook.html
+Disallow: /certificate.html
 Disallow: /api/
 
 Sitemap: https://www.novalearnai.ir/sitemap.xml
